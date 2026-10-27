@@ -35,7 +35,7 @@ blog/
 
 | 상황 | 불러올 것 | 산출물 |
 |---|---|---|
-| 새 글 하나 올리기 | `/post <inbox 폴더명>` | research.md → draft.md → 승인 → 네이버 발행 → published/ 이동 |
+| 새 글 하나 올리기 (사진만 있어도 됨) | `/post <inbox 폴더명>` | (info.md 없으면 인터뷰로 작성) → research.md → draft.md → 승인 → 네이버 발행 → published/ 이동 |
 | 문체 재분석 (직접 쓴 글 5~10개 쌓임, 초안 수정 반복, 방향 전환) | `/analyze-style` | `docs/style-guide.md` 갱신, `style-feedback.md` 비움 |
 | 네이버 페이지 읽기·검색·업로드 전부 | `ego-browser` 스킬 (유일한 경로) | — |
 | 질문·결정이 필요할 때 | `grilling` 스킬 | 질문 1개 + 추천안 |
