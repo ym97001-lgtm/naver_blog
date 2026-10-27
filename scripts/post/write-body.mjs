@@ -55,7 +55,8 @@ await page.click("loc=css:article.se-components-wrap .se-component.se-text .se-p
 await page.waitForTimeout(300);
 
 const draft = await fs.readFile(cfg.folder + "draft.md", "utf8");
-const body = draft.split("# 본문", 1)[1] ? draft.split("# 본문")[1] : draft;
+const bodyIdx = draft.indexOf("# 본문");
+const body = bodyIdx >= 0 ? draft.slice(bodyIdx + "# 본문".length) : draft;
 const lines = body.replace(/\r/g, "").split("\n");
 // drop leading blank lines
 while (lines.length && !lines[0].trim()) lines.shift();
