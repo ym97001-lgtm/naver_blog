@@ -20,13 +20,14 @@ description: inbox 폴더 하나(info.md + 사진)로 공뚜니 문체의 네이
 
 ## 1. research (외부 조사)
 
-규칙은 `docs/adr/0003-research-and-secondary-processing.md`. 브라우저는 ego-browser만 (`ego-browser skill` 가이드를 먼저 읽는다). 태스크 스페이스 이름 `eenoeyh post research`.
+규칙은 `docs/adr/0003-research-and-secondary-processing.md`. 브라우저는 ego-browser만 (`ego-browser skill` 가이드를 먼저 읽는다). 스크립트와 실행 순서는 `scripts/post/README.md`에 있다. 태스크 스페이스 이름 `eenoeyh post research`.
 
-한도: 네이버 플레이스 1페이지 + 블로그 검색 1회 + 열람 5개. 캡차가 뜨면 즉시 중단하고 사용자에게 알린다.
+한도: 네이버 플레이스 1페이지 + 블로그 검색 1회 + 열람 8개(공감·댓글 수는 열어야 보이므로 8개를 열고 상위 5개를 근거로 삼는다). 캡차가 뜨면 즉시 중단하고 사용자에게 알린다. 플레이스 첫 진입의 위치 권한 팝업은 사용자가 닫아야 한다.
 
-1. **네이버 플레이스**: `https://m.place.naver.com/restaurant/list?query=<가게명 지역>` → 첫 결과 → 홈 탭에서 주소, 영업시간, 브레이크타임, 라스트오더, 휴무, 전화, 주차, 예약 수단, 메뉴·가격을 읽는다.
-2. **블로그 검색**: `https://search.naver.com/search.naver?where=blog&query=<가게명 지역>` 상위 10개를 보고, 공감+댓글이 많은 순으로 5개를 연다. 제외: `blog.naver.com/eenoeyh` 글, 협찬·제공 표기 글의 평가 부분, 6개월 넘은 글의 가격.
-3. `inbox/<폴더>/research.md`를 아래 형식으로 쓴다. 모든 항목에 출처 URL.
+1. `scripts/post/research.config.json`에 `query`, `blogQuery`, `outDir`를 적는다.
+2. **네이버 플레이스**: `research-place.mjs` → 후보 목록에서 가게를 고르고 `placeId`를 config에 적는다 → `research-place-apollo.mjs`로 주소, 찾아가는 길, 전화, 편의(포장·주차), 메뉴·가격, 리뷰 통계, 플레이스에 연결된 블로그 글을 읽는다. 영업시간이 미등록이면 블로그에서 3곳 이상 일치하는 값을 쓴다.
+3. **블로그 검색**: `research-blogs.mjs` → `blogs-raw.json`을 `blogs-dump.md`로 풀어 **직접 읽는다**. 제외: `eenoeyh` 글, 협찬·제공 표기 글의 평가 부분, 6개월 넘은 글의 가격.
+4. `inbox/<폴더>/research.md`를 아래 형식으로 쓴다. 모든 항목에 출처 URL. 그 다음 research로 확정된 값(가격, 주소, 영업시간)을 `info.md`의 `[확인 필요]` 자리에 `← research` 표시와 함께 채운다. 사용자 평가 항목은 건드리지 않는다.
 
 ```markdown
 # research: <가게명>

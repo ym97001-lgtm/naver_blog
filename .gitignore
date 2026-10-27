@@ -14,6 +14,15 @@ published/**/*.gif
 published/**/*.mp4
 published/**/*.mov
 
+# Raw research dumps hold other people's blog text and large place payloads:
+# keep them local. research.md (our own summary with source URLs) is tracked.
+inbox/**/*.json
+inbox/**/*-dump.md
+inbox/**/*-snapshot.txt
+published/**/*.json
+published/**/*-dump.md
+published/**/*-snapshot.txt
+
 # Crawl archives can get large; the current snapshot in analysis/ is tracked.
 analysis/archive/
 
