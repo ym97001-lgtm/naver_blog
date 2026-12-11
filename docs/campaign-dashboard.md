@@ -13,7 +13,7 @@
 
 - `web/index.html` · `styles.css` · `js/` — 홈 / 목록 / 달력 / 지도 4화면 (해시 라우팅)
 - `web/data/campaigns.json` — 화면이 읽는 유일한 데이터. 손으로 고치지 않는다.
-- `web/config.js` — 네이버 지도 Client ID (공개 키, NCP 콘솔에서 서비스 URL 제한)
+- `web/config.js` — 구글 지도 API 키 (공개 키, Google Cloud 콘솔에서 웹사이트·API 제한). 쓰는 API: Maps JavaScript, Geocoding
 - `scripts/campaigns/collect-*.js` — 체험단 사이트(로그인 상태)에서 신청 내역을 읽는 브라우저 스크립트
 - `analysis/campaigns/<site>-raw.json` — 수집 원본
 - `scripts/campaigns/build-data.mjs` — 원본 → `web/data/campaigns.json`

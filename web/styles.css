@@ -266,7 +266,13 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-
 .row-btn { all: unset; display: flex; align-items: center; gap: 10px; width: 100%; cursor: pointer; }
 .mk { display: flex; align-items: center; gap: 6px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); white-space: nowrap; }
 .mk-main { background: #0f8f83; color: #fff; padding: 8px 12px 8px 10px; border: 2px solid #fff; font-weight: 700; font-size: 13px; position: relative; }
-.mk-main::after { content: ''; position: absolute; left: 14px; bottom: -8px; border: 6px solid transparent; border-top-color: #0f8f83; }
+.mk-main::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); bottom: -8px; border: 6px solid transparent; border-top-color: #0f8f83; }
+/* Google anchors marker content at its bottom centre: main pin tip sits on the spot, sub dot is centred on it. */
+.mk-anchor-main { padding-bottom: 8px; }
+.mk-anchor-sub { transform: translateY(50%); }
+.gm-style .gm-style-iw-c { padding: 0 !important; border-radius: 14px; }
+.gm-style .gm-style-iw-d { overflow: auto !important; padding: 0 !important; }
+.gm-style .map-info { box-shadow: none; }
 .mk-sub { background: #fff; color: #2f5fb3; padding: 6px; border: 2px solid #2f5fb3; }
 .map-info { background: #fff; color: #1b2333; border-radius: 14px; padding: 14px; width: 280px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); font-size: 13px; }
 .map-info-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
