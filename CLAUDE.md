@@ -19,6 +19,13 @@
 | ② 블로그 글 업로드 | 아래 `/post` 흐름 | `ego-browser` (naver.com) |
 | ③ 블로그 활성화 | 이웃신청, 댓글·좋아요(공감) 달기 | `ego-browser` (naver.com). 댓글 문구는 올리기 전 사용자 확인 |
 
+## 0-2. 시스템 지침 유지 (2026-12-11~)
+
+컴퓨터가 망가져도 저장소만으로 다시 세울 수 있게, 시스템별 지침을 `docs/systems/`에 둔다 (총괄: `docs/systems/README.md`).
+- 시스템의 절차·규칙·주소·셀렉터를 바꾸면 **같은 커밋에** 해당 `docs/systems/0N-*.md`도 고친다. 새 시스템이면 문서를 새로 만들고 README 표에 추가한다.
+- 사용자의 새 지시는 `docs/decisions-log.md`에 날짜와 한 줄로 남긴다. 대화 원문은 올리지 않는다 (연락처가 섞임).
+- 예약 작업 프롬프트를 바꾸면 `docs/systems/scheduled-tasks/`의 사본도 같이 바꾼다.
+
 ## 1. 폴더 구조
 
 ```
@@ -30,6 +37,8 @@ blog/
     info-template-food.md   ← 사용자가 채우는 info.md 양식
     posts.md                ← 발행 기록 (중복 확인용)
     style-feedback.md       ← 초안 수정 패턴 누적 → /analyze-style가 흡수
+    systems/                ← 시스템별 지침 (복구·운영용). README.md부터
+    decisions-log.md        ← 사용자 지시·결정 날짜별 기록
     GLOSSARY.md
     adr/
   inbox/<YYYY-MM-DD>_맛집_<가게명>/   ← 대기 중인 글 (info.md + 01.jpg ...)
