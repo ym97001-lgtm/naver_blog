@@ -1,0 +1,34 @@
+# Personal photos never go to the public repository. info.md, research.md, draft.md are kept.
+inbox/**/*.jpg
+inbox/**/*.jpeg
+inbox/**/*.png
+inbox/**/*.heic
+inbox/**/*.gif
+inbox/**/*.mp4
+inbox/**/*.mov
+published/**/*.jpg
+published/**/*.jpeg
+published/**/*.png
+published/**/*.heic
+published/**/*.gif
+published/**/*.mp4
+published/**/*.mov
+
+# Raw research dumps hold other people's blog text and large place payloads:
+# keep them local. research.md (our own summary with source URLs) is tracked.
+inbox/**/*.json
+inbox/**/*-dump.md
+inbox/**/*-snapshot.txt
+published/**/*.json
+published/**/*-dump.md
+published/**/*-snapshot.txt
+
+# Crawl archives can get large; the current snapshot in analysis/ is tracked.
+analysis/archive/
+
+# Local tool state
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

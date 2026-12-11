@@ -1,0 +1,77 @@
+# 공뚜니 블로그 자동 포스팅 하네스
+
+> 형식: **상황 → 불러올 스킬/도구 → 산출물**. 절차는 스킬에, 규칙은 docs에, 여기는 트리거만 둔다.
+> 전역 규칙(`~/.claude/rules/*.md`)이 함께 로드되지만, 이 프로젝트는 웹앱이 아니라 **블로그 글 생성·업로드 자동화**다. `stack.md`·`code-quality.md`의 Next.js/TDD/Clean Architecture 항목은 적용하지 않는다. 나머지(communication, autonomy, git-security의 시크릿 규칙)는 그대로 따른다.
+
+하네스 설치: 2026-10-27
+
+## 0. 프로젝트 한 줄
+
+네이버 블로그 **공뚜니의 먹짱일기** (`https://blog.naver.com/eenoeyh`, 맛집 카테고리, 모바일 최적화)에 올릴 글을, 사용자가 만든 사진 폴더 + `info.md`에서 사용자 문체 그대로 생성하고 업로드한다.
+
+## 0-1. 활동 3분류 (2026-12-10~)
+
+블로그 관련 요청은 아래 셋 중 하나로 분류해 진행한다. 새 활동은 사용자가 알려줄 때 추가한다.
+
+| 분류 | 내용 | 브라우저 |
+|---|---|---|
+| ① 체험단 신청 | 강남맛집을 비롯한 체험단 신청 사이트에서 신청. 사이트 목록·절차는 `docs/campaign-sites.md` (사이트는 계속 늘어남) | Chrome(`claude-in-chrome`). 신청서 제출·개인정보 입력은 제출 전 사용자 확인 |
+| ② 블로그 글 업로드 | 아래 `/post` 흐름 | `ego-browser` (naver.com) |
+| ③ 블로그 활성화 | 이웃신청, 댓글·좋아요(공감) 달기 | `ego-browser` (naver.com). 댓글 문구는 올리기 전 사용자 확인 |
+
+## 1. 폴더 구조
+
+```
+blog/
+  CLAUDE.md
+  docs/
+    style-guide.md          ← 문체·구조 규칙 (분석 결과). /post가 매번 읽음
+    post-template-food.md   ← 맛집 글 섹션 템플릿
+    info-template-food.md   ← 사용자가 채우는 info.md 양식
+    posts.md                ← 발행 기록 (중복 확인용)
+    style-feedback.md       ← 초안 수정 패턴 누적 → /analyze-style가 흡수
+    GLOSSARY.md
+    adr/
+  inbox/<YYYY-MM-DD>_맛집_<가게명>/   ← 대기 중인 글 (info.md + 01.jpg ...)
+  published/                          ← 발행 완료 폴더 (초안·조사 포함 보존)
+  analysis/                           ← 블로그 크롤링 원본과 통계
+  scripts/analyze/                    ← 블로그 수집·통계 스크립트
+  scripts/post/                       ← 업로드 스크립트 (첫 실행 때 작성)
+  .claude/skills/post/                ← /post
+  .claude/skills/analyze-style/       ← /analyze-style
+```
+
+## 2. 트리거
+
+| 상황 | 불러올 것 | 산출물 |
+|---|---|---|
+| 새 글 하나 올리기 (사진만 있어도 됨) | `/post <inbox 폴더명>` | (info.md 없으면 인터뷰로 작성) → research.md → draft.md → 승인 → 네이버 발행 → published/ 이동 |
+| 문체 재분석 (직접 쓴 글 5~10개 쌓임, 초안 수정 반복, 방향 전환) | `/analyze-style` | `docs/style-guide.md` 갱신, `style-feedback.md` 비움 |
+| 네이버 페이지 읽기·검색·업로드 전부 | `ego-browser` 스킬 (유일한 경로) | — |
+| 질문·결정이 필요할 때 | `grilling` 스킬 | 질문 1개 + 추천안 |
+| 반복 실수나 새 규칙 발견 | — | 이 파일 또는 style-guide.md에 한 줄 추가 제안 |
+
+## 3. 고정 결정 (바꾸려면 ADR)
+
+- **브라우저**: 내장 브라우저와 Chrome 확장은 `naver.com` 차단. **ego-browser만** 쓴다. 네이버 로그인은 사용자가 ego-browser에서 직접 한다. 비밀번호를 받지 않는다. [adr/0002]
+- **멈춤 2회**: ① 초안 승인 (research 요약 + 제목 후보 3개 + draft.md) ② 발행 직전 에디터 스크린샷. 발행 버튼은 ②에서 "발행" 답을 받은 뒤에만 누른다. [adr/0001]
+- **사실의 출처 우선순위**: `info.md` > 네이버 플레이스 > 다른 블로그. 충돌하면 덮어쓰지 않고 `[충돌]`로 표시해 ①에서 보고한다. [adr/0003]
+- **다른 블로거의 주관 평가는 쓰지 않는다.** 3개 이상 글에서 반복된 내용만 "정보·팁" 문장으로 2차 가공한다. 판단어(맛있다/별로다)는 info.md에만 근거한다. [adr/0003]
+- **없는 사실은 지어내지 않는다.** 모르면 `[확인 필요]`로 남긴다.
+- **네이버 요청 한도**: 글 1편당 플레이스 1페이지 + 블로그 검색 1회 + 열람 5개. 캡차가 뜨면 멈추고 사용자에게 알린다.
+- **에디터 설정**: 카테고리 맛집, 전체 공개·검색 허용, 댓글·공감 허용, 지도는 📌 블록 바로 아래(본문 상단), 태그 5~7개, **대표 사진은 메뉴 구성이 가장 잘 보이는 음식 사진**(본문 첫 사진으로 배치, 외관 금지), 즉시 발행 (예약은 info.md `발행시각:`이 있을 때만).
+
+## 4. 명령
+
+| 작업 | 명령 |
+|---|---|
+| 블로그 전체 글 수집 | `ego-browser nodejs -e "await import('file:///C:/Users/USER/Desktop/blog/scripts/analyze/fetch-posts.mjs')"` |
+| 통계 | `python -I -X utf8 scripts/analyze/stats.py analysis/posts-full.json` |
+| 읽기용 덤프 | `python -I -X utf8 scripts/analyze/dump.py analysis/posts-full.json analysis/posts-dump.md` |
+
+ego-browser 스크립트는 작업 디렉터리를 상속하지 않으므로 **절대 경로**만 쓴다. PowerShell에서 한글이 든 스크립트는 반드시 `.mjs` 파일로 만들어 `import`한다.
+
+## 5. 범위
+
+- 1차: 맛집 카테고리만. 쇼핑·여행·일상은 템플릿(`post-template-<카테고리>.md`)을 추가해 확장한다. 폴더명의 카테고리 자리는 그때를 위해 유지한다.
+- 사용자 평가(한줄평·별점·아쉬운 점)는 반드시 사용자가 쓴다. 대필 범위는 "사용자 메모를 사용자 문체로 펼치는 것"까지다.

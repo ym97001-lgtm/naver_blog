@@ -1,0 +1,14 @@
+{
+  "name": "체험단 현황판 · 공뚜니",
+  "short_name": "체험단",
+  "start_url": "./#home",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1b2333",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

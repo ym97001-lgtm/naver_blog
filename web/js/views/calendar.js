@@ -1,0 +1,87 @@
+import { icon } from '../icons.js';
+import { esc, todayISO, eventsOf, fmtMDW } from '../model.js';
+import { siteBadge, catTile } from '../components.js';
+
+const KIND = { deadline: '리뷰 마감', start: '체험 시작', announce: '발표' };
+const SHORT = { deadline: '마감', start: '시작', announce: '발표' };
+
+const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+function dayDetail(date, events, sites) {
+  if (!events.length) return `<p class="muted">${fmtMDW(date)} 일정이 없어요.</p>`;
+  return `<h3 class="day-title">${fmtMDW(date)} · ${events.length}건</h3>
+  <ul class="day-list">${events
+    .map((e) => `<li class="ev-${e.kind}">
+      ${catTile(e.c.category)}
+      <span class="day-main"><b>${esc(e.c.name)}</b><small>${siteBadge(e.c.site, sites)} ${esc(e.c.offer)}</small></span>
+      <span class="ev-tag ev-tag-${e.kind}">${KIND[e.kind]}</span>
+      <a class="icon-btn" href="${esc(e.c.url)}" target="_blank" rel="noopener" aria-label="${esc(e.c.name)} 캠페인 열기">${icon('external', 16)}</a>
+    </li>`)
+    .join('')}</ul>`;
+}
+
+export function renderCalendar(root, { list, sites }) {
+  const today = todayISO();
+  const now = new Date();
+  const state = { y: now.getFullYear(), m: now.getMonth(), sel: today };
+  const byDate = new Map();
+  for (const e of list.flatMap(eventsOf)) {
+    if (!byDate.has(e.date)) byDate.set(e.date, []);
+    byDate.get(e.date).push(e);
+  }
+  // Review windows of selected campaigns, drawn as a band across the days.
+  const windows = list.filter((c) => c.phase.id === 'review' && c.reviewStart && c.reviewEnd);
+
+  root.innerHTML = `
+  <header class="view-head"><h1>${icon('calendar', 22)} 달력</h1>
+    <div class="legend"><span class="lg lg-deadline">리뷰 마감</span><span class="lg lg-announce">발표</span><span class="lg lg-window">리뷰 기간</span></div>
+  </header>
+  <div class="cal-wrap">
+    <div class="cal">
+      <div class="cal-nav">
+        <button class="icon-btn" id="prev" aria-label="이전 달">${icon('chevronLeft', 18)}</button>
+        <h2 id="month"></h2>
+        <button class="icon-btn" id="next" aria-label="다음 달">${icon('chevronRight', 18)}</button>
+        <button class="chip" id="today">오늘</button>
+      </div>
+      <div class="cal-grid cal-week">${['일', '월', '화', '수', '목', '금', '토'].map((d) => `<span>${d}</span>`).join('')}</div>
+      <div class="cal-grid" id="days"></div>
+    </div>
+    <aside class="cal-detail panel" id="detail" aria-live="polite"></aside>
+  </div>`;
+
+  const draw = () => {
+    const { y, m } = state;
+    root.querySelector('#month').textContent = `${y}년 ${m + 1}월`;
+    const first = new Date(y, m, 1).getDay();
+    const last = new Date(y, m + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < first; i++) cells.push('<span class="day blank"></span>');
+    for (let d = 1; d <= last; d++) {
+      const date = iso(y, m, d);
+      const evs = byDate.get(date) || [];
+      const inWindow = windows.some((c) => date >= c.reviewStart && date <= c.reviewEnd);
+      const counts = {};
+      evs.forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
+      const pills = Object.entries(counts)
+        .map(([k, n]) => `<span class="pill pill-${k}">${SHORT[k]}${n > 1 ? ` ${n}` : ''}</span>`)
+        .join('');
+      const names = evs.filter((e) => e.kind === 'deadline').map((e) => `<span class="pill-name">${esc(e.c.name)}</span>`).join('');
+      cells.push(`<button class="day${date === today ? ' today' : ''}${date === state.sel ? ' sel' : ''}${inWindow ? ' window' : ''}${evs.length ? ' has' : ''}" data-date="${date}" aria-label="${fmtMDW(date)} 일정 ${evs.length}건">
+        <span class="num">${d}</span><span class="pills">${pills}${names}</span>
+        <span class="dots">${Object.keys(counts).map((k) => `<i class="d-${k}"></i>`).join('')}</span>
+      </button>`);
+    }
+    root.querySelector('#days').innerHTML = cells.join('');
+    root.querySelector('#detail').innerHTML = dayDetail(state.sel, byDate.get(state.sel) || [], sites);
+  };
+
+  const shift = (n) => { const d = new Date(state.y, state.m + n, 1); state.y = d.getFullYear(); state.m = d.getMonth(); draw(); };
+  root.querySelector('#prev').onclick = () => shift(-1);
+  root.querySelector('#next').onclick = () => shift(1);
+  root.querySelector('#today').onclick = () => { state.y = now.getFullYear(); state.m = now.getMonth(); state.sel = today; draw(); };
+  root.querySelector('#days').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-date]'); if (!b) return; state.sel = b.dataset.date; draw();
+  });
+  draw();
+}
