@@ -14,6 +14,13 @@
    "short": "리플",
    "url": "https://www.reviewplace.co.kr",
    "myPage": "https://www.reviewplace.co.kr/my/cmp_req.php"
+  },
+  {
+   "id": "reviewnote",
+   "name": "리뷰노트",
+   "short": "리노",
+   "url": "https://www.reviewnote.co.kr",
+   "myPage": "https://www.reviewnote.co.kr/users/my_campaign"
   }
  ],
  "campaigns": [
@@ -32,7 +39,9 @@
    "reviewStart": "2026-12-12",
    "reviewEnd": "2027-01-01",
    "resultDate": "2027-01-02",
-   "address": "서울특별시 성동구 금호동3가 1295"
+   "address": "서울특별시 성동구 금호동3가 1295",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380527",
@@ -49,7 +58,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 성동구 성수동2가 331-85"
+   "address": "서울 성동구 성수동2가 331-85",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380580",
@@ -66,7 +77,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 삼성동 130-9"
+   "address": "서울 강남구 삼성동 130-9",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380607",
@@ -76,14 +89,16 @@
    "region": "용산",
    "name": "꿀밤",
    "offer": "보쌈, 순두부찌개, 국물닭발 중 택 1 + 술 택 1 + 음료수 택 1 체험권 (2인 기준)",
-   "category": "cafe",
+   "category": "meat",
    "applyStart": "2026-12-07",
    "applyEnd": "2026-12-13",
    "announce": "2026-12-14",
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 용산구 이태원동 119-17 1층"
+   "address": "서울 용산구 이태원동 119-17 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380656",
@@ -100,7 +115,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 삼성동 152-37 영덕횟집"
+   "address": "서울 강남구 삼성동 152-37 영덕횟집",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380724",
@@ -117,7 +134,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강북구 미아동 49-160 명가뒷고기"
+   "address": "서울 강북구 미아동 49-160 명가뒷고기",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380801",
@@ -134,7 +153,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 성동구 행당동 264"
+   "address": "서울 성동구 행당동 264",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380802",
@@ -151,7 +172,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 성동구 행당동 264"
+   "address": "서울 성동구 행당동 264",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380808",
@@ -168,7 +191,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 용산구 이태원동 274-2"
+   "address": "서울 용산구 이태원동 274-2",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380825",
@@ -185,7 +210,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 성동구 행당동 292-7"
+   "address": "서울 성동구 행당동 292-7",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380827",
@@ -202,7 +229,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 용산구 한강로1가 243-16"
+   "address": "서울 용산구 한강로1가 243-16",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380829",
@@ -219,7 +248,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 역삼동 812-18"
+   "address": "서울 강남구 역삼동 812-18",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2380837",
@@ -236,7 +267,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 도봉구 방학동 621 1층 104-105호"
+   "address": "서울 도봉구 방학동 621 1층 104-105호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381071",
@@ -253,7 +286,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 도봉구 도봉동 63"
+   "address": "서울 도봉구 도봉동 63",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381096",
@@ -270,7 +305,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강북구 수유동 279-29"
+   "address": "서울 강북구 수유동 279-29",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381134",
@@ -287,7 +324,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 노원구 상계로3길 28 (상계동, 영빈빌딩) 4층"
+   "address": "서울 노원구 상계로3길 28 (상계동, 영빈빌딩) 4층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381151",
@@ -304,7 +343,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2026-12-22",
    "resultDate": "2026-12-23",
-   "address": "서울 강남구 신사동 656-6"
+   "address": "서울 강남구 신사동 656-6",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381192",
@@ -321,7 +362,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 역삼동 838-4 2층"
+   "address": "서울 강남구 역삼동 838-4 2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381203",
@@ -338,7 +381,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 성동구 행당동 19-98"
+   "address": "서울 성동구 행당동 19-98",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381237",
@@ -355,7 +400,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 삼성동 60-17"
+   "address": "서울 강남구 삼성동 60-17",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381269",
@@ -372,7 +419,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 역삼동 812-6"
+   "address": "서울 강남구 역삼동 812-6",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381286",
@@ -389,7 +438,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 역삼동 817-33"
+   "address": "서울 강남구 역삼동 817-33",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381360",
@@ -406,7 +457,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강북구 수유동 224-6"
+   "address": "서울 강북구 수유동 224-6",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381371",
@@ -423,7 +476,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 성동구 성수동2가 321-5"
+   "address": "서울 성동구 성수동2가 321-5",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381385",
@@ -440,7 +495,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강북구 미아동 209-2 1층"
+   "address": "서울 강북구 미아동 209-2 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381392",
@@ -450,14 +507,16 @@
    "region": "성동",
    "name": "슈도재원",
    "offer": "사시미 플레이트 2인 + 하우스 사케 2잔 체험권(60,000원 상당)",
-   "category": "bar",
+   "category": "seafood",
    "applyStart": "2026-12-07",
    "applyEnd": "2026-12-13",
    "announce": "2026-12-14",
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 성동구 성수동1가 14-48 1.5층"
+   "address": "서울 성동구 성수동1가 14-48 1.5층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381395",
@@ -474,7 +533,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강북구 수유동 192-41"
+   "address": "서울 강북구 수유동 192-41",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381428",
@@ -491,7 +552,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2027-01-04",
    "resultDate": "2027-01-05",
-   "address": "서울 강남구 논현동 247-11 1층"
+   "address": "서울 강남구 논현동 247-11 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381618",
@@ -508,7 +571,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 삼성동 155-13"
+   "address": "서울 강남구 삼성동 155-13",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381639",
@@ -525,7 +590,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 신사동 512-20 2층"
+   "address": "서울 강남구 신사동 512-20 2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381679",
@@ -542,7 +609,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 노원구 상계동 693-3 위성프라자2층"
+   "address": "서울 노원구 상계동 693-3 위성프라자2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381681",
@@ -559,7 +628,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 성동구 성수동1가 656-309"
+   "address": "서울 성동구 성수동1가 656-309",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381708",
@@ -576,7 +647,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 마포구 합정동 382-28"
+   "address": "서울 마포구 합정동 382-28",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381710",
@@ -593,7 +666,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 용산구 청파동2가 92 1층"
+   "address": "서울 용산구 청파동2가 92 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381759",
@@ -610,7 +685,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 도봉구 도봉동 597-51 원조뒷고기 본점"
+   "address": "서울 도봉구 도봉동 597-51 원조뒷고기 본점",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381785",
@@ -627,7 +704,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 성동구 성수동1가 656-1250 1층"
+   "address": "서울 성동구 성수동1가 656-1250 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381788",
@@ -644,7 +723,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 테헤란로87길 57 (삼성동) 지하1층"
+   "address": "서울 강남구 테헤란로87길 57 (삼성동) 지하1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381789",
@@ -661,7 +742,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 테헤란로87길 53 (삼성동)"
+   "address": "서울 강남구 테헤란로87길 53 (삼성동)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381817",
@@ -678,7 +761,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 도봉구 방학동 718-7"
+   "address": "서울 도봉구 방학동 718-7",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381957",
@@ -695,7 +780,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 대치동 901-9"
+   "address": "서울 강남구 대치동 901-9",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381983",
@@ -712,7 +799,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 성동구 성수동1가 8-8"
+   "address": "서울 성동구 성수동1가 8-8",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2381996",
@@ -729,7 +818,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 도봉구 창동 743-28 1층"
+   "address": "서울 도봉구 창동 743-28 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382019",
@@ -746,7 +837,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 노원구 노해로81길 12-4 (상계동, 화랑상가) 1층"
+   "address": "서울 노원구 노해로81길 12-4 (상계동, 화랑상가) 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382105",
@@ -763,7 +856,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 용산구 이태원동 112-6 만남의광장"
+   "address": "서울 용산구 이태원동 112-6 만남의광장",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382129",
@@ -780,7 +875,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 도봉구 도봉동 622-78"
+   "address": "서울 도봉구 도봉동 622-78",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382152",
@@ -797,7 +894,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 노원구 공릉동 670-20 떡볶이에 밥볶아"
+   "address": "서울 노원구 공릉동 670-20 떡볶이에 밥볶아",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382156",
@@ -814,7 +913,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 역삼동 736-24 엘지에클라트"
+   "address": "서울 강남구 역삼동 736-24 엘지에클라트",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382228",
@@ -831,7 +932,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 용산구 효창동 5-327 1층 돈까스산골녹차냉면"
+   "address": "서울 용산구 효창동 5-327 1층 돈까스산골녹차냉면",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382284",
@@ -848,7 +951,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 도산대로19길 45 101호"
+   "address": "서울 강남구 도산대로19길 45 101호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382296",
@@ -865,7 +970,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 역삼동 719-8 역삼동"
+   "address": "서울 강남구 역삼동 719-8 역삼동",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382304",
@@ -882,7 +989,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 노원구 상계동 693-2 1층"
+   "address": "서울 노원구 상계동 693-2 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382346",
@@ -899,7 +1008,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 도산대로 317 (신사동, 호림아트센터 1빌딩) 지하M층 2호"
+   "address": "서울 강남구 도산대로 317 (신사동, 호림아트센터 1빌딩) 지하M층 2호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382385",
@@ -916,7 +1027,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 역삼동 696-6 1층"
+   "address": "서울 강남구 역삼동 696-6 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382436",
@@ -933,7 +1046,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 강남구 강남대로152길 15 (신사동) 2층"
+   "address": "서울 강남구 강남대로152길 15 (신사동) 2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382561",
@@ -950,7 +1065,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 성동구 옥수동 561"
+   "address": "서울 성동구 옥수동 561",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382597",
@@ -967,7 +1084,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울특별시 도봉구 도봉동 597-20"
+   "address": "서울특별시 도봉구 도봉동 597-20",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382605",
@@ -984,7 +1103,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 노원구 공릉동 415-53"
+   "address": "서울 노원구 공릉동 415-53",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382731",
@@ -1001,7 +1122,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 마포구 서교동 328-64 지하1층"
+   "address": "서울 마포구 서교동 328-64 지하1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382773",
@@ -1018,7 +1141,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2027-01-05",
    "resultDate": "2027-01-06",
-   "address": "서울 용산구 용산동2가 1-435 해방집"
+   "address": "서울 용산구 용산동2가 1-435 해방집",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382952",
@@ -1035,7 +1160,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 역삼동 696 1층 참치여행 강남본점"
+   "address": "서울 강남구 역삼동 696 1층 참치여행 강남본점",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2382987",
@@ -1052,7 +1179,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 용산구 한강로3가 45-4"
+   "address": "서울 용산구 한강로3가 45-4",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383026",
@@ -1069,7 +1198,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 대치동 629 동하빌딩 B1층"
+   "address": "서울 강남구 대치동 629 동하빌딩 B1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383043",
@@ -1086,7 +1217,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 역삼동 827-13 셀렉티드닉스"
+   "address": "서울 강남구 역삼동 827-13 셀렉티드닉스",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383062",
@@ -1103,7 +1236,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 왕십리로10길 5-9 (성수동1가) 1층"
+   "address": "서울 성동구 왕십리로10길 5-9 (성수동1가) 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383097",
@@ -1120,7 +1255,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 송파구 가락동 600"
+   "address": "서울 송파구 가락동 600",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383119",
@@ -1137,7 +1274,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 역삼동 836-79 1층"
+   "address": "서울 강남구 역삼동 836-79 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383159",
@@ -1154,7 +1293,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 종로구 운니동 45-1"
+   "address": "서울 종로구 운니동 45-1",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383328",
@@ -1171,7 +1312,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 삼성동 143-8"
+   "address": "서울 강남구 삼성동 143-8",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383330",
@@ -1188,7 +1331,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 성수동1가 656-603"
+   "address": "서울 성동구 성수동1가 656-603",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383336",
@@ -1205,7 +1350,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 역삼동 723-17"
+   "address": "서울 강남구 역삼동 723-17",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383441",
@@ -1222,7 +1369,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 성수동1가 685-480 지층"
+   "address": "서울 성동구 성수동1가 685-480 지층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383442",
@@ -1239,7 +1388,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 성수동2가 316-47"
+   "address": "서울 성동구 성수동2가 316-47",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383560",
@@ -1256,7 +1407,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 노원구 상계동 349-3 왓더버거 노원점"
+   "address": "서울 노원구 상계동 349-3 왓더버거 노원점",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383569",
@@ -1273,7 +1426,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 노원구 공릉동 404-1"
+   "address": "서울 노원구 공릉동 404-1",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383593",
@@ -1290,7 +1445,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 노원구 상계동 1119-22 2층"
+   "address": "서울 노원구 상계동 1119-22 2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383599",
@@ -1307,7 +1464,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 신사동 663-21 1층"
+   "address": "서울 강남구 신사동 663-21 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383670",
@@ -1324,7 +1483,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 용산구 갈월동 69-69 2층"
+   "address": "서울 용산구 갈월동 69-69 2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383724",
@@ -1341,7 +1502,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 옥수동 528-2 아원"
+   "address": "서울 성동구 옥수동 528-2 아원",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383725",
@@ -1358,7 +1521,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 종로구 인의동 48-2"
+   "address": "서울 종로구 인의동 48-2",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383734",
@@ -1375,7 +1540,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 노원구 하계동 252-6"
+   "address": "서울 노원구 하계동 252-6",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383756",
@@ -1392,7 +1559,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강북구 수유동 170-37"
+   "address": "서울 강북구 수유동 170-37",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383767",
@@ -1409,7 +1578,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 서초구 강남대로61길 10 306호"
+   "address": "서울 서초구 강남대로61길 10 306호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383770",
@@ -1426,7 +1597,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 성수동1가 14-50"
+   "address": "서울 성동구 성수동1가 14-50",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383812",
@@ -1443,7 +1616,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 삼성로100길 23-13 (삼성동)"
+   "address": "서울 강남구 삼성로100길 23-13 (삼성동)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383835",
@@ -1460,7 +1635,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강북구 한천로143길 31 1층 좌측 (수유동)"
+   "address": "서울 강북구 한천로143길 31 1층 좌측 (수유동)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383882",
@@ -1477,7 +1654,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 성수동2가 314-6 황금어장"
+   "address": "서울 성동구 성수동2가 314-6 황금어장",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383925",
@@ -1494,7 +1673,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 노원구 노해로85길 10-2 (상계동, 백영빌딩)"
+   "address": "서울 노원구 노해로85길 10-2 (상계동, 백영빌딩)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383959",
@@ -1511,7 +1692,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 송파구 송파동 193-12 송파동"
+   "address": "서울 송파구 송파동 193-12 송파동",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2383975",
@@ -1528,7 +1711,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 압구정로50길 7 (신사동, 정동상가) 1층2호"
+   "address": "서울 강남구 압구정로50길 7 (신사동, 정동상가) 1층2호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384057",
@@ -1545,7 +1730,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강북구 수유동 191-76"
+   "address": "서울 강북구 수유동 191-76",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384065",
@@ -1562,7 +1749,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 성동구 성수동2가 333-140"
+   "address": "서울 성동구 성수동2가 333-140",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384070",
@@ -1579,7 +1768,9 @@
    "reviewStart": "2026-12-17",
    "reviewEnd": "2027-01-06",
    "resultDate": "2027-01-07",
-   "address": "서울 강남구 논현동 159-16 1층 레드타운 강남본점"
+   "address": "서울 강남구 논현동 159-16 1층 레드타운 강남본점",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384119",
@@ -1596,7 +1787,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-08",
    "resultDate": "2027-01-09",
-   "address": "서울 강북구 수유동 223-13 지하1층"
+   "address": "서울 강북구 수유동 223-13 지하1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384191",
@@ -1613,7 +1806,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 동대문구 전농동 620-15"
+   "address": "서울 동대문구 전농동 620-15",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384201",
@@ -1630,7 +1825,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 논현동 158-28"
+   "address": "서울 강남구 논현동 158-28",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384237",
@@ -1647,7 +1844,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 논현동 198-20"
+   "address": "서울 강남구 논현동 198-20",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384264",
@@ -1664,7 +1863,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 노원구 중계동 154-24 1층"
+   "address": "서울 노원구 중계동 154-24 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384286",
@@ -1681,7 +1882,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 신사동 657-32"
+   "address": "서울 강남구 신사동 657-32",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384330",
@@ -1698,7 +1901,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 용산구 이태원동 34-86 1층"
+   "address": "서울 용산구 이태원동 34-86 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384419",
@@ -1715,7 +1920,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 광진구 아차산로21길 77 1층 (화양동)"
+   "address": "서울 광진구 아차산로21길 77 1층 (화양동)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384460",
@@ -1732,7 +1939,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 광진구 군자동 184"
+   "address": "서울 광진구 군자동 184",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384478",
@@ -1749,7 +1958,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 광진구 중곡동 647-21"
+   "address": "서울 광진구 중곡동 647-21",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384491",
@@ -1766,7 +1977,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 종로구 돈의동 133"
+   "address": "서울 종로구 돈의동 133",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384533",
@@ -1783,7 +1996,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 노원구 상계동 330-29"
+   "address": "서울 노원구 상계동 330-29",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384539",
@@ -1800,7 +2015,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 신사동 519-1"
+   "address": "서울 강남구 신사동 519-1",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384554",
@@ -1817,7 +2034,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 도봉구 창동 448-74"
+   "address": "서울 도봉구 창동 448-74",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384573",
@@ -1834,7 +2053,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 논현동 233-25 유타로"
+   "address": "서울 강남구 논현동 233-25 유타로",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384575",
@@ -1851,7 +2072,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 성동구 도선동 185-77"
+   "address": "서울 성동구 도선동 185-77",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384589",
@@ -1868,7 +2091,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 종로구 종로 305 (창신동)"
+   "address": "서울 종로구 종로 305 (창신동)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384593",
@@ -1885,7 +2110,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 노원구 노해로85길 10-55 (상계동, 소담빌) 1층 토리긴"
+   "address": "서울 노원구 노해로85길 10-55 (상계동, 소담빌) 1층 토리긴",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384619",
@@ -1902,7 +2129,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 구로구 구로동 780-54 2층"
+   "address": "서울 구로구 구로동 780-54 2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384622",
@@ -1919,7 +2148,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 도곡로1길 7 (역삼동)"
+   "address": "서울 강남구 도곡로1길 7 (역삼동)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384718",
@@ -1936,7 +2167,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 성동구 성수동2가 277-138"
+   "address": "서울 성동구 성수동2가 277-138",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384761",
@@ -1953,7 +2186,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 삼성동 149-27"
+   "address": "서울 강남구 삼성동 149-27",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384792",
@@ -1970,7 +2205,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 동대문구 신설동 21"
+   "address": "서울 동대문구 신설동 21",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384794",
@@ -1987,7 +2224,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 노원구 동일로218길 35 (상계동, 원흥상가) 2층 노원한우"
+   "address": "서울 노원구 동일로218길 35 (상계동, 원흥상가) 2층 노원한우",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384888",
@@ -2004,7 +2243,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 역삼동 832-41 지하1층 10호"
+   "address": "서울 강남구 역삼동 832-41 지하1층 10호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384903",
@@ -2021,7 +2262,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 노원구 상계동 713 롯데백화점 9층"
+   "address": "서울 노원구 상계동 713 롯데백화점 9층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2384944",
@@ -2038,7 +2281,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 도봉구 쌍문동 256 1층 대가감자탕"
+   "address": "서울 도봉구 쌍문동 256 1층 대가감자탕",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385035",
@@ -2055,7 +2300,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 노원구 공릉동 90-4"
+   "address": "서울 노원구 공릉동 90-4",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385094",
@@ -2072,7 +2319,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 청담동 32-5"
+   "address": "서울 강남구 청담동 32-5",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385095",
@@ -2089,7 +2338,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 삼성로133길 12 (청담동) 2층"
+   "address": "서울 강남구 삼성로133길 12 (청담동) 2층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385171",
@@ -2106,7 +2357,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강북구 번동 464-15 1층"
+   "address": "서울 강북구 번동 464-15 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385172",
@@ -2123,7 +2376,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 노원구 상계동 603-14 1층"
+   "address": "서울 노원구 상계동 603-14 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385173",
@@ -2140,7 +2395,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 광평로 280 (수서동, 로즈데일오피스텔) 이마트 지하2층 133호"
+   "address": "서울 강남구 광평로 280 (수서동, 로즈데일오피스텔) 이마트 지하2층 133호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385204",
@@ -2157,7 +2414,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 성동구 금호동3가 533-1"
+   "address": "서울 성동구 금호동3가 533-1",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385237",
@@ -2174,7 +2433,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 역삼동 700-23 1층"
+   "address": "서울 강남구 역삼동 700-23 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385242",
@@ -2191,7 +2452,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 테헤란로53길 17 (역삼동)"
+   "address": "서울 강남구 테헤란로53길 17 (역삼동)",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385280",
@@ -2208,7 +2471,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강남구 청담동 85-7"
+   "address": "서울 강남구 청담동 85-7",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385286",
@@ -2225,7 +2490,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 강북구 번동 463-48"
+   "address": "서울 강북구 번동 463-48",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385309",
@@ -2242,7 +2509,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 종로구 익선동 163"
+   "address": "서울 종로구 익선동 163",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385317",
@@ -2259,7 +2528,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 용산구 청파동2가 64-3"
+   "address": "서울 용산구 청파동2가 64-3",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2385328",
@@ -2276,7 +2547,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-07",
    "resultDate": "2027-01-08",
-   "address": "서울 성동구 아차산로17길 48 (성수동2가, 성수 SK V1 CENTER I) 지하1층"
+   "address": "서울 성동구 아차산로17길 48 (성수동2가, 성수 SK V1 CENTER I) 지하1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2386030",
@@ -2293,7 +2566,9 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-08",
    "resultDate": "2027-01-09",
-   "address": "서울 강남구 개포동 1200-4"
+   "address": "서울 강남구 개포동 1200-4",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2386192",
@@ -2310,7 +2585,9 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-08",
    "resultDate": "2027-01-09",
-   "address": "서울 강남구 삼성로61길 22 (대치동) 1층"
+   "address": "서울 강남구 삼성로61길 22 (대치동) 1층",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2386203",
@@ -2327,7 +2604,9 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-08",
    "resultDate": "2027-01-09",
-   "address": "서울 강남구 삼성동 162-25"
+   "address": "서울 강남구 삼성동 162-25",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2386245",
@@ -2344,7 +2623,9 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-08",
    "resultDate": "2027-01-09",
-   "address": "서울 강북구 미아동 811-9 2층 207호 덮앤덮밥"
+   "address": "서울 강북구 미아동 811-9 2층 207호 덮앤덮밥",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "gangnam-2386787",
@@ -2361,7 +2642,9 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-01",
    "resultDate": "2027-01-02",
-   "address": "서울 강남구 테헤란로1길 42 (역삼동) B1층 1호"
+   "address": "서울 강남구 테헤란로1길 42 (역삼동) B1층 1호",
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-320613",
@@ -2378,7 +2661,9 @@
    "reviewStart": "2027-01-01",
    "reviewEnd": "2027-01-31",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-325889",
@@ -2395,7 +2680,9 @@
    "reviewStart": "2026-12-15",
    "reviewEnd": "2026-12-28",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-326048",
@@ -2412,7 +2699,9 @@
    "reviewStart": "2026-12-16",
    "reviewEnd": "2026-12-30",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-326125",
@@ -2429,7 +2718,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-03",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-326132",
@@ -2446,7 +2737,9 @@
    "reviewStart": "2026-12-18",
    "reviewEnd": "2027-01-03",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-326257",
@@ -2463,7 +2756,9 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-03",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-326391",
@@ -2480,7 +2775,9 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-03",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
   },
   {
    "key": "reviewplace-326405",
@@ -2497,7 +2794,408 @@
    "reviewStart": "2026-12-19",
    "reviewEnd": "2027-01-03",
    "resultDate": null,
-   "address": null
+   "address": null,
+   "lat": null,
+   "lng": null
+  },
+  {
+   "key": "reviewnote-1584370",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1584370",
+   "status": "applied",
+   "region": "노원",
+   "name": "당케",
+   "offer": "약 10만원 : 스키야키 2인 + 도쿄 로스 카츠",
+   "category": "meat",
+   "applyStart": "2026-12-08",
+   "applyEnd": "2026-12-18",
+   "announce": "2026-12-19",
+   "reviewStart": "2026-12-19",
+   "reviewEnd": "2027-01-01",
+   "resultDate": null,
+   "address": "서울 노원구 한글비석로24길 49 (상계동, 남양빌딩) 1층 당케",
+   "lat": 37.6628627,
+   "lng": 127.0728941
+  },
+  {
+   "key": "reviewnote-1583948",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1583948",
+   "status": "applied",
+   "region": "마포",
+   "name": "홍익게장 홍대본점",
+   "offer": "암꽃게정식M 2인상 66000원상당or 암꽃게정식 중 택 1",
+   "category": "seafood",
+   "applyStart": "2026-12-08",
+   "applyEnd": "2026-12-18",
+   "announce": "2026-12-19",
+   "reviewStart": "2026-12-19",
+   "reviewEnd": "2027-01-01",
+   "resultDate": null,
+   "address": "서울 마포구 성산동 232-12 1층",
+   "lat": 37.5593026,
+   "lng": 126.916787
+  },
+  {
+   "key": "reviewnote-1583895",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1583895",
+   "status": "applied",
+   "region": "종로",
+   "name": "키보아츠아츠 광화문",
+   "offer": "찹스테이크 or 바베큐립 (택1) + 통베이컨 김치볶음밥 or 아츠오므라이스 (택1) *추가 주문시 차액 결제*",
+   "category": "meat",
+   "applyStart": "2026-12-08",
+   "applyEnd": "2026-12-18",
+   "announce": "2026-12-19",
+   "reviewStart": "2026-12-19",
+   "reviewEnd": "2027-01-01",
+   "resultDate": null,
+   "address": "서울 종로구 세종대로 178 (세종로, KT 광화문 빌딩 West) 지하 1층 B108-1호",
+   "lat": 37.5721535,
+   "lng": 126.9778819
+  },
+  {
+   "key": "reviewnote-1583135",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1583135",
+   "status": "applied",
+   "region": "중구",
+   "name": "순미네행복게장 동대문점",
+   "offer": "암게장정식 2인 (7만 2천원 상당)",
+   "category": "seafood",
+   "applyStart": "2026-12-08",
+   "applyEnd": "2026-12-18",
+   "announce": "2026-12-19",
+   "reviewStart": "2026-12-19",
+   "reviewEnd": "2027-01-01",
+   "resultDate": null,
+   "address": "서울 중구 을지로43길 38 (을지로6가) 2층 순미네행복게장",
+   "lat": 37.5677105,
+   "lng": 127.0077855
+  },
+  {
+   "key": "reviewnote-1587755",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1587755",
+   "status": "applied",
+   "region": "노원",
+   "name": "예향정 노원점",
+   "offer": "2인세트 (김치or된장찌개) + 두루치기or치즈두루치기or소불고기 금액 3만~4만원",
+   "category": "meat",
+   "applyStart": "2026-12-09",
+   "applyEnd": "2026-12-19",
+   "announce": "2026-12-20",
+   "reviewStart": "2026-12-20",
+   "reviewEnd": "2027-01-02",
+   "resultDate": null,
+   "address": "서울 노원구 동일로217가길 31 (상계동, 청화빌딩) 2층 예향정",
+   "lat": 37.6531712,
+   "lng": 127.0586467
+  },
+  {
+   "key": "reviewnote-1587479",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1587479",
+   "status": "applied",
+   "region": "중랑",
+   "name": "숙성횟집 해왁",
+   "offer": "대방어 -소(65,000원 상당)",
+   "category": "seafood",
+   "applyStart": "2026-12-09",
+   "applyEnd": "2026-12-19",
+   "announce": "2026-12-20",
+   "reviewStart": "2026-12-20",
+   "reviewEnd": "2027-01-02",
+   "resultDate": null,
+   "address": "서울 중랑구 면목로43길 5 (면목동) 1,2층",
+   "lat": 37.5812539,
+   "lng": 127.0876204
+  },
+  {
+   "key": "reviewnote-1587114",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1587114",
+   "status": "applied",
+   "region": "중구",
+   "name": "BEEFY",
+   "offer": "시그니쳐 코스 2인(인당 3.9 *2/약 8만원 상당)",
+   "category": "meal",
+   "applyStart": "2026-12-09",
+   "applyEnd": "2026-12-19",
+   "announce": "2026-12-20",
+   "reviewStart": "2026-12-20",
+   "reviewEnd": "2027-01-02",
+   "resultDate": null,
+   "address": "서울 중구 퇴계로41길 43 (인현동2가) 3층",
+   "lat": 37.5637783,
+   "lng": 126.9954247
+  },
+  {
+   "key": "reviewnote-1586960",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1586960",
+   "status": "applied",
+   "region": "성북",
+   "name": "포썸",
+   "offer": "자유식사권 3만원",
+   "category": "meal",
+   "applyStart": "2026-12-09",
+   "applyEnd": "2026-12-19",
+   "announce": "2026-12-20",
+   "reviewStart": "2026-12-20",
+   "reviewEnd": "2027-01-02",
+   "resultDate": null,
+   "address": "서울 성북구 동소문로 125 (동선동4가, 골든타워) 1층 포썸",
+   "lat": 37.5941649,
+   "lng": 127.0182308
+  },
+  {
+   "key": "reviewnote-1586510",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1586510",
+   "status": "applied",
+   "region": "종로",
+   "name": "반기다익선",
+   "offer": "2인 시그니처 A세트 (7만원)",
+   "category": "meal",
+   "applyStart": "2026-12-09",
+   "applyEnd": "2026-12-19",
+   "announce": "2026-12-20",
+   "reviewStart": "2026-12-20",
+   "reviewEnd": "2027-01-02",
+   "resultDate": null,
+   "address": "서울 종로구 익선동 166-75",
+   "lat": 37.5736726,
+   "lng": 126.9893521
+  },
+  {
+   "key": "reviewnote-1596853",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1596853",
+   "status": "applied",
+   "region": "성동",
+   "name": "제제집 한양대점",
+   "offer": "3만원 자유 이용권",
+   "category": "meal",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 성동구 마조로3길 4 (행당동) 1층 제제집 한양대점",
+   "lat": 37.5585242,
+   "lng": 127.0403036
+  },
+  {
+   "key": "reviewnote-1591882",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1591882",
+   "status": "applied",
+   "region": "영등포",
+   "name": "동화고옥 여의도점",
+   "offer": "수라 갈비 코스(30만원 코스)",
+   "category": "meat",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 영등포구 여의나루로 50 (여의도동, 한국교직원공제회관) 지하1층 동화고옥",
+   "lat": 37.5218052,
+   "lng": 126.9256512
+  },
+  {
+   "key": "reviewnote-1591858",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1591858",
+   "status": "applied",
+   "region": "종로",
+   "name": "오레노야끼 종로점",
+   "offer": "자유식사 40000원",
+   "category": "meal",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 종로구 우정국로 45-27 (수송동) 오레노야끼 종로점",
+   "lat": 37.5730184,
+   "lng": 126.9813607
+  },
+  {
+   "key": "reviewnote-1591841",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1591841",
+   "status": "applied",
+   "region": "노원",
+   "name": "당케돈카츠",
+   "offer": "나고야 미소카츠 + 안심돈카츠",
+   "category": "meat",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 노원구 공릉로35길 18 (공릉동) 지하 1층 당케돈카츠",
+   "lat": 37.6228748,
+   "lng": 127.0783256
+  },
+  {
+   "key": "reviewnote-1591689",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1591689",
+   "status": "applied",
+   "region": "종로",
+   "name": "올바른 음식 소문",
+   "offer": "76000원 식사권",
+   "category": "meal",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 종로구 새문안로3길 36 (내수동, 용비어천가) B1 올바른 음식 소문",
+   "lat": 37.5734105,
+   "lng": 126.9732813
+  },
+  {
+   "key": "reviewnote-1591511",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1591511",
+   "status": "applied",
+   "region": "강남",
+   "name": "모아 강남",
+   "offer": "5만원 식사권",
+   "category": "meal",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 강남구 테헤란로5길 31 (역삼동) 지상1층",
+   "lat": 37.5006882,
+   "lng": 127.0287408
+  },
+  {
+   "key": "reviewnote-1591497",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1591497",
+   "status": "applied",
+   "region": "노원",
+   "name": "텐카도 롯데백화점 노원",
+   "offer": "35000원 상당의 메뉴 자유이용",
+   "category": "meal",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 노원구 동일로 1414 (상계동, 롯데백화점) 지하 1층 텐카도",
+   "lat": 37.6551094,
+   "lng": 127.0611155
+  },
+  {
+   "key": "reviewnote-1591168",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1591168",
+   "status": "applied",
+   "region": "중구",
+   "name": "어슬 을지로",
+   "offer": "5만원 자유이용권 (디너이용시 주류필수)",
+   "category": "bar",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 중구 마른내로 27 (초동) 1층 102호",
+   "lat": 37.5650245,
+   "lng": 126.9913572
+  },
+  {
+   "key": "reviewnote-1590922",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1590922",
+   "status": "applied",
+   "region": "성북",
+   "name": "빌라드코스테스",
+   "offer": "70000원 이용권 : 해산물 빠에야 + 메인메뉴 1 + 콜라 제외한 제조음료 1 필수주문",
+   "category": "seafood",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 성북구 화랑로5길 4 (하월곡동) 빌라드코스테스",
+   "lat": 37.6027147,
+   "lng": 127.0391112
+  },
+  {
+   "key": "reviewnote-1590921",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1590921",
+   "status": "applied",
+   "region": "중구",
+   "name": "떼르세로 코스테스",
+   "offer": "총 7만원 지원: 빠에야 택1, 하우스 스페셜 중 택 1(뿔뽀 제외), 핀초 1개, 알콜 1잔",
+   "category": "seafood",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 중구 마른내로2길 30 (초동) 2층 떼르세로 코스테스",
+   "lat": 37.5633277,
+   "lng": 126.9915224
+  },
+  {
+   "key": "reviewnote-1589114",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1589114",
+   "status": "applied",
+   "region": "광진",
+   "name": "비스트로민스",
+   "offer": "뽈뽀 + 와인2잔 (45,700원 상당)",
+   "category": "seafood",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 광진구 군자동 48-6 1층 101호 비스트로민스",
+   "lat": 37.5565989,
+   "lng": 127.0760012
+  },
+  {
+   "key": "reviewnote-1588974",
+   "site": "reviewnote",
+   "url": "https://www.reviewnote.co.kr/campaigns/1588974",
+   "status": "applied",
+   "region": "강남",
+   "name": "압구정골드피쉬",
+   "offer": "시그니처 세트 2인 (9만원 상당)",
+   "category": "meal",
+   "applyStart": "2026-12-10",
+   "applyEnd": "2026-12-20",
+   "announce": "2026-12-21",
+   "reviewStart": "2026-12-21",
+   "reviewEnd": "2027-01-03",
+   "resultDate": null,
+   "address": "서울 강남구 신사동 657-5 2층",
+   "lat": 37.5261059,
+   "lng": 127.0371028
   }
  ]
 }

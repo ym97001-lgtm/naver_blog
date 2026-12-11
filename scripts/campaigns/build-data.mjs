@@ -15,6 +15,9 @@ const SITES = [
   { id: 'reviewplace', name: '리뷰플레이스', short: '리플', url: 'https://www.reviewplace.co.kr',
     myPage: 'https://www.reviewplace.co.kr/my/cmp_req.php',
     campaignUrl: (id) => `https://www.reviewplace.co.kr/pr/?id=${id}` },
+  { id: 'reviewnote', name: '리뷰노트', short: '리노', url: 'https://www.reviewnote.co.kr',
+    myPage: 'https://www.reviewnote.co.kr/users/my_campaign',
+    campaignUrl: (id) => `https://www.reviewnote.co.kr/campaigns/${id}` },
 ];
 
 const STATUS = { ask: 'applied', sel: 'selected', norv: 'selected', rev: 'reviewed', end: 'ended' };
@@ -23,11 +26,11 @@ const STATUS = { ask: 'applied', sel: 'selected', norv: 'selected', rev: 'review
 const CATEGORIES = [
   ['beauty', /헤드스파|마사지|아크제닉|펌|컬러|커트|뷰테라|철학관|사주/],
   ['activity', /원데이클래스|어드벤쳐|팔찌|주얼리/],
+  ['seafood', /회|횟집|스시|초밥|참치|방어|사시미|조개|수산|오징어|쭈꾸미|과메기|게장|꽃게|빠에야|뽈뽀/],
+  ['meat', /갈비|고기|한우|곱창|막창|삼겹|닭갈비|뒷고기|차돌|숯불|양꼬치|족발|보쌈|등갈비|참숯|닭발|돈까스|카츠|양곱창|스테이크/],
+  ['noodle', /국수|칼국수|냉면|면옥|쌀국수|파스타|라면|훠궈|샤브/],
   ['cafe', /커피|카페|음료|디저트|베이글|케이크|타르트|마카롱|빙수|푸딩|스콘|붕어빵|고로케|한과|컵케이크/],
   ['bar', /와인|칵테일|하이볼|사케|맥주|포차|주류|술|바\b|와인바/],
-  ['seafood', /회|횟집|스시|초밥|참치|방어|사시미|조개|수산|오징어|쭈꾸미|과메기/],
-  ['meat', /갈비|고기|한우|곱창|막창|삼겹|닭갈비|뒷고기|차돌|숯불|양꼬치|족발|보쌈|등갈비|참숯|닭발|돈까스|카츠|양곱창/],
-  ['noodle', /국수|칼국수|냉면|면옥|쌀국수|파스타|라면|훠궈|샤브/],
 ];
 
 function categorize(text) {
@@ -70,7 +73,7 @@ function normalize(site, raw) {
       site: site.id,
       url: site.campaignUrl(r.id),
       status: STATUS[r.status] || 'applied',
-      region: m[1].replace(/^서울\s*/, '') || null,
+      region: m[1].replace(/^서울\s*/, '').replace(/(.{2,})구$/, '$1') || null,
       name: m[2].trim(),
       offer: r.offer,
       category: categorize(`${m[2]} ${r.offer}`),
@@ -81,6 +84,9 @@ function normalize(site, raw) {
       reviewEnd,
       resultDate: toDate(r.result, raw.collected),
       address: r.addr || null,
+      // Some sites give coordinates; the map then skips geocoding.
+      lat: r.lat ?? null,
+      lng: r.lng ?? null,
     };
   });
 }
