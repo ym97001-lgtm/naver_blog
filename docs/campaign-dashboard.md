@@ -1,6 +1,13 @@
 # 체험단 현황판 (web/)
 
-정적 사이트(빌드 없음). Vercel 프로젝트 이름 `blog-manager-eeoneyhad`, Root Directory `web`.
+정적 사이트(빌드 없음). 주소 https://blog-manager-eeoneyhad.vercel.app (Vercel 프로젝트 `blog-manager-eeoneyhad`).
+
+## 배포
+
+- GitHub 저장소가 Vercel에 연결돼 있다. `main`에 push하면 production, 다른 브랜치는 preview. 루트 `vercel.json`이 `web/`만 내보낸다.
+- CLI로 바로 배포: `web/`에서 `vercel deploy --prod --yes`.
+- 이 PC는 호스트 이름이 한글이라 Vercel CLI가 `ByteString` 에러를 낸다. CLI를 쓰기 전에 PowerShell에서
+  `$env:NODE_OPTIONS = '--require C:/Users/user/Desktop/blog/scripts/vercel-ascii-hostname.cjs'`
 
 ## 구조
 
