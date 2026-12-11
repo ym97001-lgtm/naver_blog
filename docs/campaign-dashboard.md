@@ -1,0 +1,39 @@
+# 체험단 현황판 (web/)
+
+정적 사이트(빌드 없음). Vercel 프로젝트 이름 `blog-manager-eeoneyhad`, Root Directory `web`.
+
+## 구조
+
+- `web/index.html` · `styles.css` · `js/` — 홈 / 목록 / 달력 / 지도 4화면 (해시 라우팅)
+- `web/data/campaigns.json` — 화면이 읽는 유일한 데이터. 손으로 고치지 않는다.
+- `web/config.js` — 네이버 지도 Client ID (공개 키, NCP 콘솔에서 서비스 URL 제한)
+- `scripts/campaigns/collect-*.js` — 체험단 사이트(로그인 상태)에서 신청 내역을 읽는 브라우저 스크립트
+- `analysis/campaigns/<site>-raw.json` — 수집 원본
+- `scripts/campaigns/build-data.mjs` — 원본 → `web/data/campaigns.json`
+
+## 동기화 (사이트 → 현황판)
+
+체험단 사이트는 로그인이 필요해 Vercel 서버가 직접 읽을 수 없다. 로그인된 Chrome에서 읽어 와 저장소에 반영하고, push하면 Vercel이 다시 배포한다.
+
+1. Chrome(`claude-in-chrome`)에서 각 사이트 `나의 캠페인` 페이지를 열고 `collect-<site>.js`를 실행한다.
+2. 결과를 `analysis/campaigns/<site>-raw.json`에 저장한다 (형식: `fields` + `rows`, `collected` 날짜).
+3. `node scripts/campaigns/build-data.mjs`
+4. 커밋 → push → Vercel 자동 배포.
+
+## 새 체험단 사이트 추가
+
+1. `build-data.mjs`의 `SITES`에 한 줄 추가 (id, 이름, 약칭, 내 캠페인 주소, 캠페인 주소 규칙).
+2. `collect-<id>.js` 작성 (같은 필드: id, status, title, offer, apply, review, result, addr, announce).
+3. `styles.css`에 `--site-<id>` 색과 `.site-<id>` 배지 색 추가.
+
+## 상태(phase) 규칙
+
+| phase | 조건 | 기준일(D-day) |
+|---|---|---|
+| 가야 할 곳 | 선정됨 | 리뷰 마감 |
+| 모집중 | 신청함, 오늘 ≤ 신청 마감 | 발표 |
+| 발표 대기 | 신청 마감 < 오늘 ≤ 발표 | 발표 |
+| 발표 지남 | 발표일이 지났는데 선정 목록에 없음 | — |
+| 리뷰 완료 | 등록·종료 | — |
+
+강남맛집 상세 페이지에 발표일이 따로 없으면 `리뷰 등록 시작 전날`로 계산한다.
