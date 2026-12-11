@@ -1,6 +1,7 @@
 import { icon } from '../icons.js';
 import { esc, fmtMDW, todayISO, daysBetween, sortByUrgency, eventsOf, dLabel } from '../model.js';
 import { catTile, siteBadge, ddayChip, steps } from '../components.js';
+import { takeRefreshNote } from '../refresh-note.js';
 
 function statTile({ ic, label, value, hint, tone, href }) {
   return `<a class="stat stat-${tone}" href="${href}">
@@ -50,6 +51,7 @@ function weekAgenda(list) {
 }
 
 export function renderHome(root, { list, sites, updatedAt }) {
+  const note = takeRefreshNote();
   const count = (id) => list.filter((c) => c.phase.id === id).length;
   const go = sortByUrgency(list.filter((c) => c.phase.id === 'review'));
   const urgent = go.filter((c) => c.dday <= 3).length;
@@ -61,6 +63,10 @@ export function renderHome(root, { list, sites, updatedAt }) {
       <p class="eyebrow">공뚜니의 먹짱일기</p>
       <h1>체험단 현황판</h1>
       <p class="muted small">${icon('sync', 14)} ${esc(updatedAt || '-')} 기준 · 신청한 캠페인만 표시</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="refresh-btn" data-action="refresh">${icon('sync', 16)}<span>새로고침</span></button>
+      ${note ? `<p class="refresh-note" role="status">${esc(note)}</p>` : ''}
     </div>
   </section>
 

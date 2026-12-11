@@ -132,6 +132,15 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-
 .hero { background: var(--navy); color: #fff; border-radius: 20px; padding: 22px 20px; position: relative; overflow: hidden; }
 .hero::after { content: ''; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(20, 184, 166, .22); }
 .hero h1 { font-size: 26px; }
+.hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.hero > * { position: relative; z-index: 1; }
+.hero-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.refresh-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .12); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.refresh-btn:hover { background: rgba(255, 255, 255, .22); }
+.refresh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.refresh-btn:disabled { opacity: .7; cursor: progress; }
+.refresh-btn.is-busy svg { animation: spin .8s linear infinite; }
+.refresh-note { margin: 0; font-size: 12px; color: #b4bdcb; }
 .hero .muted { color: #b4bdcb; margin: 6px 0 0; display: flex; align-items: center; gap: 6px; }
 .eyebrow { margin: 0 0 2px; color: #5fe0d2; font-weight: 700; font-size: 13px; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
