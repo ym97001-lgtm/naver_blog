@@ -11,7 +11,7 @@
 
 ## 구조
 
-- `web/index.html` · `styles.css` · `js/` — 홈 / 목록 / 달력 / 지도 4화면 (해시 라우팅)
+- `web/index.html` · `styles.css` · `js/` — 홈 / 목록 / 달력 3화면 (해시 라우팅). 지도 화면(`js/views/map.js`)은 구글 지도 API 키가 생길 때까지 메뉴에서 뺐다. 키를 `config.js`에 넣고 `app.js`의 `VIEWS`에 `map`을 다시 추가하면 켜진다.
 - `web/data/campaigns.json` — 화면이 읽는 유일한 데이터. 손으로 고치지 않는다.
 - `web/config.js` — 구글 지도 API 키 (공개 키, Google Cloud 콘솔에서 웹사이트·API 제한). 쓰는 API: Maps JavaScript, Geocoding
 - `scripts/campaigns/collect-*.js` — 체험단 사이트(로그인 상태)에서 신청 내역을 읽는 브라우저 스크립트

@@ -19,7 +19,7 @@ function goCard(c, sites) {
     <p class="offer">${icon('gift', 15)}<span>${esc(c.offer)}</span></p>
     ${steps(c)}
     <div class="go-actions">
-      <a class="link-btn" href="#map?focus=${encodeURIComponent(c.key)}">${icon('map', 15)} 지도</a>
+      <a class="link-btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || c.name)}" target="_blank" rel="noopener">${icon('map', 15)} 지도</a>
       <a class="link-btn" href="${esc(c.url)}" target="_blank" rel="noopener">${icon('external', 15)} 캠페인</a>
     </div>
   </article>`;
@@ -72,7 +72,7 @@ export function renderHome(root, { list, sites, updatedAt }) {
   </section>
 
   <section class="panel">
-    <header class="panel-head"><h2>${icon('map', 18)} 가야 할 곳</h2><a href="#map" class="more">지도로 보기 ${icon('chevronRight', 14)}</a></header>
+    <header class="panel-head"><h2>${icon('map', 18)} 가야 할 곳</h2></header>
     ${go.length ? `<div class="go-grid">${go.map((c) => goCard(c, sites)).join('')}</div>` : '<p class="muted">아직 선정된 캠페인이 없어요.</p>'}
   </section>
 

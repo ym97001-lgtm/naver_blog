@@ -3,13 +3,11 @@ import { enrich } from './model.js';
 import { renderHome } from './views/home.js';
 import { renderList } from './views/list.js';
 import { renderCalendar } from './views/calendar.js';
-import { renderMap } from './views/map.js';
 
 const VIEWS = {
   home: { label: '홈', ic: 'home', render: renderHome },
   list: { label: '목록', ic: 'list', render: renderList },
   calendar: { label: '달력', ic: 'calendar', render: renderCalendar },
-  map: { label: '지도', ic: 'map', render: renderMap },
 };
 
 const main = document.getElementById('view');
