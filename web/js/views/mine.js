@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
 import { esc, fmtMDW, sortByUrgency, matches, STAGES, visitOverdue } from '../model.js';
-import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, secHead } from '../components.js';
+import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, secHead, contentsHref } from '../components.js';
 import { mountSearch } from '../search.js';
 import { checkItems } from '../kit.js';
 
@@ -23,7 +23,7 @@ function nextStep(c) {
     const items = checkItems(c);
     const done = items.filter(([id]) => c.rec.checks?.[id]).length;
     return `<div class="tool-row">
-      <button type="button" class="link-btn" data-copy="info" data-key="${k}">${icon('note', 14)}글 준비 메모</button>
+      <a class="link-btn primary" href="${contentsHref(c)}">${icon('camera', 14)}사진·메모 올리기</a>
       <button type="button" class="link-btn" data-open="${k}">${icon('check', 14)}체크리스트 ${done}/${items.length}</button>
     </div>
     <form class="post-form" data-post="${k}">

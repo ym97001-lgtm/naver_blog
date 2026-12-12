@@ -2,7 +2,7 @@
 // and the hover photo preview ([data-peek]).
 import { icon } from './icons.js';
 import { esc, fmtMDW, offerLines } from './model.js';
-import { siteBadge, ddayChip, stageChip, rulesList, naverMapUrl } from './components.js';
+import { siteBadge, ddayChip, stageChip, rulesList, naverMapUrl, contentsHref } from './components.js';
 import { visitWarnings, leadDays } from './visit-rules.js';
 import { missionLines, checkItems } from './kit.js';
 
@@ -56,6 +56,7 @@ function reviewPrep(c) {
   const done = items.filter(([id]) => checks[id]).length;
   return `<section class="sheet-block">
     <h3 class="sheet-sub">${icon('pen', 16)}리뷰 준비<span class="count-pill">${done}/${items.length}</span></h3>
+    <a class="link-btn primary rv-cta" href="${contentsHref(c)}" data-close>${icon('camera', 15)}사진·동영상·메모 올리기</a>
     <ul class="checklist">${items.map(([id, label]) => `<li><label class="${checks[id] ? 'on' : ''}"><input type="checkbox" data-key="${k}" data-check="${id}"${checks[id] ? ' checked' : ''}><i></i><span>${label}</span></label></li>`).join('')}</ul>
     ${kw.length ? `<p class="plan-k">필수 키워드</p><div class="kw-row">${kw.map((w) => `<span class="kw">${esc(w)}</span>`).join('')}</div>` : ''}
     <div class="tool-row">

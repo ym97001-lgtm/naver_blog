@@ -38,3 +38,7 @@ Thumbs.db
 docs/campaigns-log.md
 analysis/campaigns/*.json
 web/data/campaigns.json
+
+# Photos, videos and memos uploaded from the phone (review/<date>_<shop>/...) are personal:
+# only the server code in scripts/review/ is tracked.
+/review/

@@ -3,8 +3,9 @@
 import { CATEGORY_LABEL } from './icons.js';
 import { fmtTime, weekday } from './model.js';
 import { getSettings } from './store.js';
+import { SITE_NAME, disclosure, missionLines } from './review-doc.js';
 
-export const SITE_NAME = { gangnam: '강남맛집', reviewplace: '리뷰플레이스', reviewnote: '리뷰노트' };
+export { SITE_NAME, disclosure, missionLines };
 
 const md = (iso) => {
   const [, m, d] = iso.split('-').map(Number);
@@ -19,10 +20,6 @@ export function bookingMessage(c) {
     `${when} ${party}명 방문 예약 가능할까요?`,
     '어려우시면 가능한 시간을 알려주세요. 맞춰서 방문하겠습니다. 감사합니다.',
   ].join('\n');
-}
-
-export function disclosure(siteId) {
-  return `본 포스팅은 ${SITE_NAME[siteId]} 체험단을 통해 업체로부터 서비스를 무상으로 제공받아 작성한 솔직한 후기입니다.`;
 }
 
 export function hashtags(c) {
@@ -49,17 +46,6 @@ export function checkItems(c) {
     ['chars', m.chars ? `${m.chars.toLocaleString()}자 이상` : '글자 수 확인'],
     ['disclosure', '공정위 문구 넣기'],
   ];
-}
-
-export function missionLines(c) {
-  const m = c.info?.mission;
-  if (!m) return [];
-  return [
-    m.photos && `사진 ${m.photos}장 이상`,
-    m.video && '동영상 1개 이상',
-    m.map && '지도 넣기',
-    m.chars && `${m.chars.toLocaleString()}자 이상`,
-  ].filter(Boolean);
 }
 
 /** Folder name the /post skill expects: inbox/<YYYY-MM-DD>_맛집_<가게명>. */

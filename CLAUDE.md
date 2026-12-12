@@ -50,6 +50,7 @@ blog/
     decisions-log.md        ← 사용자 지시·결정 날짜별 기록
     GLOSSARY.md
     adr/
+  review/<YYYY-MM-DD>_<가게명>/       ← 체험단 콘텐츠 (contents/ 사진·동영상, review.json, info.md, memo.md). 휴대폰에서 PC 서버로 올림. git 제외
   inbox/<YYYY-MM-DD>_맛집_<가게명>/   ← 대기 중인 글 (info.md + 01.jpg ...)
   published/                          ← 발행 완료 폴더 (초안·조사 포함 보존)
   analysis/                           ← 블로그 크롤링 원본과 통계
@@ -63,6 +64,8 @@ blog/
 
 | 상황 | 불러올 것 | 산출물 |
 |---|---|---|
+| 체험단 글 (휴대폰으로 올린 콘텐츠) | `/post review/<폴더명>` | review.json 순서·분류·메모와 info.md로 초안 → 승인 → 발행. 시스템: `docs/systems/06-review-contents.md` |
+| 휴대폰 사진 받기 | `review-server.cmd` (PC 콘텐츠 서버) | `review/<날짜>_<가게명>/contents/` |
 | 새 글 하나 올리기 (사진만 있어도 됨) | `/post <inbox 폴더명>` | (info.md 없으면 인터뷰로 작성) → research.md → draft.md → 승인 → 네이버 발행 → published/ 이동 |
 | 문체 재분석 (직접 쓴 글 5~10개 쌓임, 초안 수정 반복, 방향 전환) | `/analyze-style` | `docs/style-guide.md` 갱신, `style-feedback.md` 비움 |
 | 네이버 페이지 읽기·검색·업로드 전부 | `ego-browser` 스킬 (유일한 경로) | — |

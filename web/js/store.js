@@ -94,18 +94,27 @@ export function importRecs(raw) {
 }
 
 // ---------- settings (name in the booking message, party size) ----------
-const DEFAULTS = { name: '공뚜니', party: 2 };
+const DEFAULTS = { name: '공뚜니', party: 2, pcUrl: '' };
+// The PC contents server lives on the home network: plain http and a private address.
+const pcUrl = (v) => {
+  const t = String(v || '').trim().replace(/\/+$/, '');
+  if (!t) return '';
+  const u = /^https?:\/\//i.test(t) ? t : `http://${t}`;
+  return /^https?:\/\/[\w.-]+(:\d{1,5})?$/.test(u) ? u : '';
+};
 
 export function getSettings() {
   const s = readJson(SETTINGS_KEY);
   return {
     name: text(s.name, 20) || DEFAULTS.name,
     party: Number.isInteger(s.party) && s.party > 0 && s.party < 20 ? s.party : DEFAULTS.party,
+    pcUrl: pcUrl(s.pcUrl),
   };
 }
 
 export function saveSettings(patch) {
   const next = { ...getSettings(), ...patch };
   next.party = Number(next.party);
+  next.pcUrl = pcUrl(next.pcUrl);
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
 }
