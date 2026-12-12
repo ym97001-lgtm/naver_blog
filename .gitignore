@@ -43,3 +43,8 @@ web/data/campaigns.json
 # Photos, videos and memos uploaded from the phone (review/<date>_<shop>/...) are personal:
 # only the server code in scripts/review/ is tracked.
 /review/
+
+# Packages and local secrets (Blob token, session secret)
+node_modules/
+.env*.local
+analysis/campaigns/originals/
