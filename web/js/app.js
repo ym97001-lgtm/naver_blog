@@ -1,14 +1,18 @@
 import { icon } from './icons.js';
 import { enrich } from './model.js';
+import { setRec, onRecChange, cleanUrl } from './store.js';
 import { setRefreshNote } from './refresh-note.js';
+import { setupSheet, setupPeek } from './sheet.js';
 import { renderHome } from './views/home.js';
 import { renderList } from './views/list.js';
 import { renderCalendar } from './views/calendar.js';
+import { renderMine } from './views/mine.js';
 
 const VIEWS = {
   home: { label: '홈', ic: 'home', render: renderHome },
   list: { label: '목록', ic: 'list', render: renderList },
   calendar: { label: '달력', ic: 'calendar', render: renderCalendar },
+  mine: { label: '내 체험', ic: 'user', render: renderMine },
 };
 
 const main = document.getElementById('view');
@@ -18,14 +22,30 @@ nav.innerHTML = Object.entries(VIEWS)
   .join('');
 
 let data = null;
+const sheet = setupSheet(() => data);
+setupPeek(() => data);
 
-function route() {
+function parseHash() {
   const [name, query] = location.hash.slice(1).split('?');
-  const id = VIEWS[name] ? name : 'home';
+  // In-page anchors like #mine-plan stay on their view.
+  const base = name.split('-')[0];
+  return { id: VIEWS[base] ? base : 'home', params: new URLSearchParams(query || ''), anchor: name !== base ? name : null };
+}
+
+let shownId = null;
+function route({ keepScroll = false } = {}) {
+  const { id, params, anchor } = parseHash();
   nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.view === id));
   if (!data) return;
+  if (anchor && shownId === id) {
+    document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const y = window.scrollY;
   main.innerHTML = '';
-  VIEWS[id].render(main, data, new URLSearchParams(query || ''));
+  VIEWS[id].render(main, data, params);
+  shownId = id;
+  if (keepScroll) { window.scrollTo(0, y); return; }
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
@@ -39,11 +59,11 @@ async function loadData() {
 }
 
 async function boot() {
-  main.innerHTML = '<div class="loading"><span class="spinner"></span>불러오는 중…</div>';
+  main.innerHTML = '<div class="loading"><span class="spinner"></span>불러오는 중</div>';
   try {
     data = await loadData();
   } catch (e) {
-    main.innerHTML = `<div class="empty">${icon('sync', 28)}<p>데이터를 불러오지 못했어요. 새로고침해 주세요.</p></div>`;
+    main.innerHTML = `<div class="empty">${icon('sync', 28)}<p>데이터를 불러오지 못했어요.<br>새로고침해 주세요.</p></div>`;
     return;
   }
   route();
@@ -62,10 +82,40 @@ async function refresh(btn) {
   route();
 }
 
-main.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action="refresh"]');
-  if (btn && !btn.disabled) refresh(btn);
+// My records changed: rebuild derived fields and redraw in place.
+onRecChange(() => {
+  if (!data) return;
+  data = { ...data, list: enrich(data.campaigns) };
+  route({ keepScroll: true });
+  sheet.refresh();
 });
 
-window.addEventListener('hashchange', route);
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action="refresh"]');
+  if (btn && !btn.disabled) refresh(btn);
+  // Open the native date picker wherever the visit button is clicked.
+  const visit = e.target.closest('.visit-btn');
+  if (visit && e.target.tagName !== 'INPUT') {
+    const input = visit.querySelector('input');
+    try { input.showPicker(); } catch { input.focus(); }
+  }
+  const clear = e.target.closest('[data-post-clear]');
+  if (clear && confirm('저장한 포스팅 링크를 지울까요?')) setRec(clear.dataset.postClear, { postUrl: '' });
+});
+
+document.addEventListener('change', (e) => {
+  const input = e.target.closest('input[data-visit]');
+  if (input) setRec(input.dataset.visit, { visit: input.value });
+});
+
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest('form[data-post]');
+  if (!form) return;
+  e.preventDefault();
+  const url = cleanUrl(form.elements.url.value);
+  if (!url) { form.querySelector('.post-error').hidden = false; return; }
+  setRec(form.dataset.post, { postUrl: url });
+});
+
+window.addEventListener('hashchange', () => route());
 boot();

@@ -1,26 +1,28 @@
 import { icon } from '../icons.js';
 import { esc, todayISO, eventsOf, fmtMDW } from '../model.js';
-import { siteBadge, catTile } from '../components.js';
+import { siteBadge, thumb } from '../components.js';
+import { mountSearch } from '../search.js';
 
-const KIND = { deadline: '리뷰 마감', start: '체험 시작', announce: '발표' };
-const SHORT = { deadline: '마감', start: '시작', announce: '발표' };
+const KIND = { visit: '방문', deadline: '리뷰 마감', announce: '발표' };
+const SHORT = { visit: '방문', deadline: '마감', announce: '발표' };
 
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 function dayDetail(date, events, sites) {
   if (!events.length) return `<p class="muted">${fmtMDW(date)} 일정이 없어요.</p>`;
-  return `<h3 class="day-title">${fmtMDW(date)} · ${events.length}건</h3>
+  return `<h3 class="day-title">${icon('calendar', 18)}${fmtMDW(date)}<span class="count-pill">${events.length}건</span></h3>
   <ul class="day-list">${events
-    .map((e) => `<li class="ev-${e.kind}">
-      ${catTile(e.c.category)}
-      <span class="day-main"><b>${esc(e.c.name)}</b><small>${siteBadge(e.c.site, sites)} ${esc(e.c.offer)}</small></span>
+    .map((e) => `<li class="ev-${e.kind}" data-peek="${esc(e.c.key)}">
+      ${thumb(e.c, 'sm')}
+      <button type="button" class="day-main" data-open="${esc(e.c.key)}"><b>${esc(e.c.name)}</b><small>${siteBadge(e.c.site, sites)}<span>${esc(e.c.region || '')}</span></small></button>
       <span class="ev-tag ev-tag-${e.kind}">${KIND[e.kind]}</span>
       <a class="icon-btn" href="${esc(e.c.url)}" target="_blank" rel="noopener" aria-label="${esc(e.c.name)} 캠페인 열기">${icon('external', 16)}</a>
     </li>`)
     .join('')}</ul>`;
 }
 
-export function renderCalendar(root, { list, sites }) {
+export function renderCalendar(root, data) {
+  const { list, sites } = data;
   const today = todayISO();
   const now = new Date();
   const state = { y: now.getFullYear(), m: now.getMonth(), sel: today };
@@ -33,9 +35,10 @@ export function renderCalendar(root, { list, sites }) {
   const windows = list.filter((c) => c.phase.id === 'review' && c.reviewStart && c.reviewEnd);
 
   root.innerHTML = `
-  <header class="view-head"><h1>${icon('calendar', 22)} 달력</h1>
-    <div class="legend"><span class="lg lg-deadline">리뷰 마감</span><span class="lg lg-announce">발표</span><span class="lg lg-window">리뷰 기간</span></div>
+  <header class="view-head"><h1>${icon('calendar', 22)}달력</h1>
+    <div class="legend"><span class="lg lg-visit">방문</span><span class="lg lg-deadline">리뷰 마감</span><span class="lg lg-announce">발표</span><span class="lg lg-window">리뷰 기간</span></div>
   </header>
+  <div class="view-search" id="cal-search"></div>
   <div class="cal-wrap">
     <div class="cal">
       <div class="cal-nav">
@@ -66,7 +69,7 @@ export function renderCalendar(root, { list, sites }) {
       const pills = Object.entries(counts)
         .map(([k, n]) => `<span class="pill pill-${k}">${SHORT[k]}${n > 1 ? ` ${n}` : ''}</span>`)
         .join('');
-      const names = evs.filter((e) => e.kind === 'deadline').map((e) => `<span class="pill-name">${esc(e.c.name)}</span>`).join('');
+      const names = evs.filter((e) => e.kind !== 'announce').map((e) => `<span class="pill-name pn-${e.kind}">${esc(e.c.name)}</span>`).join('');
       cells.push(`<button class="day${date === today ? ' today' : ''}${date === state.sel ? ' sel' : ''}${inWindow ? ' window' : ''}${evs.length ? ' has' : ''}" data-date="${date}" aria-label="${fmtMDW(date)} 일정 ${evs.length}건">
         <span class="num">${d}</span><span class="pills">${pills}${names}</span>
         <span class="dots">${Object.keys(counts).map((k) => `<i class="d-${k}"></i>`).join('')}</span>
@@ -83,5 +86,6 @@ export function renderCalendar(root, { list, sites }) {
   root.querySelector('#days').addEventListener('click', (e) => {
     const b = e.target.closest('[data-date]'); if (!b) return; state.sel = b.dataset.date; draw();
   });
+  mountSearch(root.querySelector('#cal-search'), () => data, { placeholder: '가게나 날짜로 찾기' });
   draw();
 }
