@@ -49,7 +49,7 @@
 
 ## 데이터 갱신 (사이트 → 현황판)
 
-사이트는 로그인이 필요해 서버가 직접 못 읽는다. 로그인된 Chrome에서 읽어 로컬에 저장하고, **Vercel CLI로 바로 배포한다 (GitHub를 거치지 않는다).** 예약 작업 `체험단 신청`이 매일 수행한다.
+사이트는 로그인이 필요해 서버가 직접 못 읽는다. 로그인된 Chrome에서 읽어 로컬에 저장하고, **Vercel CLI로 바로 배포한다 (GitHub를 거치지 않는다).** 예약 작업 `체험단 신청`이 매일 스킬 `/apply-campaign` 6절로 수행한다 (이 절차를 바꾸면 스킬 6절도 같이 고친다).
 
 1. Chrome(`Claude in Chrome`)에서 각 사이트 `나의 캠페인`을 열고 `scripts/campaigns/collect-<site>.js` 실행.
 2. 결과를 `analysis/campaigns/<site>-raw.json`에 저장.
