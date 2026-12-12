@@ -58,12 +58,20 @@ export function sameOrigin(req) {
   return !origin || new URL(origin).host === req.headers.host;
 }
 
-/** The signed-in owner, or null after replying 401/403. */
-export function requireUser(req, res) {
+/** Naver session, or null (also when SESSION_SECRET is not set, as on preview deployments). */
+export function safeSession(req) {
+  try { return session(req); } catch { return null; }
+}
+
+/** The owner (Naver login or a linked device), or null after replying 401/403. */
+export async function requireUser(req, res) {
   if (req.method !== 'GET' && !sameOrigin(req)) { json(res, 403, { error: 'origin' }); return null; }
-  const s = session(req);
-  if (!s) { json(res, 401, { error: 'login' }); return null; }
-  return s;
+  const s = safeSession(req);
+  if (s) return s;
+  const { linked } = await import('./device.js');
+  if (await linked(req)) return { nick: '기기 연결', via: 'device' };
+  json(res, 401, { error: 'login' });
+  return null;
 }
 
 export async function readBody(req, limit = 300_000) {

@@ -1,5 +1,6 @@
-// Cloud side of the dashboard (Vercel functions under /api): who is signed in, and keeping
-// my records the same on every device. Everything here is a no-op when nobody is signed in.
+// Cloud side of the dashboard (Vercel functions under /api): who is signed in (Naver, or this
+// device joined with a 기기 연결 code), and keeping my records the same on every device.
+// Everything here is a no-op when neither is set up.
 import { onLocalSave, pendingChanges, sent, mergeRemote } from './store.js';
 
 let mePromise = null;
@@ -63,10 +64,67 @@ async function pull() {
   } catch { /* offline: keep working on this device */ }
 }
 
+// ---------- 기기 연결 (device link) ----------
+// One shared code links my phone and PC before Naver login is set up. The code lives in an
+// HttpOnly cookie for the server; this device also keeps a copy so I can show it to the next device.
+const CODE_KEY = 'my-link-code';
+export const savedLinkCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch { return ''; } };
+const keepCode = (code) => { try { if (code) localStorage.setItem(CODE_KEY, code); else localStorage.removeItem(CODE_KEY); } catch { /* storage blocked */ } };
+
+/** { exists, linked } or null when /api is unreachable. */
+export async function linkState() {
+  try {
+    const r = await fetch('api/sync', { cache: 'no-store', credentials: 'same-origin' });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+async function linkCall(action, code) {
+  const r = await fetch('api/sync', {
+    method: 'POST', credentials: 'same-origin', cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(code ? { action, code } : { action }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'server'), { code: r.status });
+  return j;
+}
+
+/** First device: make the link. Returns the code to type on the other devices. */
+export async function linkCreate() {
+  const { code } = await linkCall('create');
+  keepCode(code);
+  await afterLink();
+  return code;
+}
+export async function linkJoin(code) {
+  await linkCall('join', code);
+  keepCode(code.trim().toUpperCase());
+  await afterLink();
+}
+/** New code; every other device has to join again with it. */
+export async function linkRotate() {
+  const { code } = await linkCall('rotate');
+  keepCode(code);
+  return code;
+}
+export async function linkLeave() {
+  await linkCall('leave');
+  keepCode('');
+  mePromise = null;
+}
+async function afterLink() {
+  await whoAmI({ fresh: true });
+  await startRecordSync();
+}
+
+let syncing = false;
 /** Merge with the cloud at start and whenever the tab comes back; send local changes as they happen. */
 export async function startRecordSync() {
   const me = await whoAmI();
   if (!me?.user) return false;
+  if (syncing) { await pull(); return true; }
+  syncing = true;
   await pull();
   onLocalSave(() => { clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); });
   document.addEventListener('visibilitychange', () => {

@@ -1,10 +1,14 @@
-// Where the contents page stores things. Two backends with one interface:
-//   cloud — signed in with Naver on the website: files go to the private Blob store from
-//           anywhere, and the PC copies them into blog/review/ (scripts/review/sync.mjs).
+// Where the contents page stores things. Three backends with one interface:
+//   cloud — signed in with Naver, or this device joined with a 기기 연결 code: files go to the
+//           private Blob store from anywhere, and the PC copies them into blog/review/
+//           (scripts/review/sync.mjs).
 //   local — the page was opened from the PC contents server on home Wi-Fi.
+//   demo  — neither: try the whole page in this tab; nothing leaves the browser and it is gone
+//           when the tab closes.
 // The page never needs to know which one it got.
 import { whoAmI, cloudCall } from './cloud.js';
 import { serverInfo, call, upload as localUpload, fileUrl } from './review-api.js';
+import { MEMO_FIELDS, missing } from './review-doc.js';
 
 const MULTIPART_FROM = 50 * 1024 * 1024;
 const kindOf = (file) => (file.type.startsWith('video/') || /\.(mp4|mov|m4v|3gp|webm)$/i.test(file.name) ? 'video' : 'image');
@@ -78,11 +82,61 @@ function localBackend(info) {
   };
 }
 
-/** Cloud when signed in, else the PC server when the page came from it, else nothing. */
-export async function pickBackend() {
+// Demo: same shapes as the cloud answers, kept in memory for this tab only.
+const demoStore = new Map();
+function demoBackend(me) {
+  const empty = (key) => ({ version: 1, key, date: '', campaign: null, memo: {}, files: [] });
+  const view = (m) => ({ demo: true, manifest: m, missing: missing(m) });
+  return {
+    kind: 'demo',
+    me,
+    list: async () => [...demoStore.values()].map((m) => {
+      const files = m.files.filter((f) => !f.trashed);
+      return { key: m.key, date: m.date, photos: files.filter((f) => f.kind === 'image').length, videos: files.filter((f) => f.kind === 'video').length, missing: missing(m) };
+    }),
+    get: async (key) => view(demoStore.get(key) || empty(key)),
+    async save(key, b) {
+      const m = structuredClone(demoStore.get(key) || empty(key));
+      if (b.campaign && !m.campaign) m.campaign = b.campaign;
+      if (b.date) m.date = b.date;
+      if (b.memo) for (const [id] of MEMO_FIELDS) if (id in b.memo) m.memo[id] = String(b.memo[id] || '').slice(0, 3000);
+      for (const a of b.add || []) m.files.push({ ...a, tag: '', caption: '', cover: false });
+      for (const p of b.files || []) {
+        const f = m.files.find((x) => x.name === p.name);
+        if (!f) continue;
+        if ('caption' in p) f.caption = p.caption;
+        if ('tag' in p) f.tag = p.tag;
+        if ('cover' in p) { if (p.cover) m.files.forEach((x) => { x.cover = false; }); f.cover = Boolean(p.cover); }
+      }
+      if (Array.isArray(b.order)) { const pos = new Map(b.order.map((n, i) => [n, i])); m.files.sort((x, y) => (pos.get(x.name) ?? 1e9) - (pos.get(y.name) ?? 1e9)); }
+      if (b.trash) { const f = m.files.find((x) => x.name === b.trash); if (f) { f.trashed = true; f.cover = false; } }
+      if (!m.date) m.date = new Date().toISOString().slice(0, 10);
+      m.updated = new Date().toISOString();
+      demoStore.set(key, m);
+      return view(m);
+    },
+    id: (f) => f.name,
+    patch: (f, more) => ({ name: f.name, ...more }),
+    src: (f) => (f.kind === 'image' ? f.url : null),
+    videoSrc: (f) => (f.kind === 'video' ? f.url : null),
+    folder: () => null,
+    where: () => '체험 모드: 이 기기 화면에만 있고, 창을 닫으면 사라져요',
+    async upload({ key, file, onProgress }) {
+      onProgress(0.5);
+      const taken = demoStore.get(key)?.files.map((f) => f.name) || [];
+      let name = file.name;
+      for (let i = 2; taken.includes(name); i++) name = `${i}_${file.name}`;
+      onProgress(1);
+      return { add: [{ name, kind: kindOf(file), size: file.size, taken: file.lastModified, url: URL.createObjectURL(file) }] };
+    },
+  };
+}
+
+/** Cloud when signed in or linked, else the PC server when the page came from it, else the demo. */
+export async function pickBackend({ demo = false } = {}) {
   const me = await whoAmI();
   if (me?.user) return cloudBackend(me);
   const info = await serverInfo();
   if (info) return localBackend(info);
-  return { kind: 'none', me };
+  return demo ? demoBackend(me) : { kind: 'none', me };
 }

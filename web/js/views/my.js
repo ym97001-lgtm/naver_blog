@@ -6,7 +6,7 @@ import { secHead } from '../components.js';
 import { getSettings, saveSettings } from '../store.js';
 import { PLATFORMS, PLATFORM_SOURCE } from '../platforms.js';
 import { copyText } from '../kit.js';
-import { whoAmI, signOut } from '../cloud.js';
+import { whoAmI, signOut, linkState, linkCreate, linkJoin, linkRotate, linkLeave, savedLinkCode } from '../cloud.js';
 
 const BLOG = { name: '공뚜니의 먹짱일기', url: 'https://blog.naver.com/eenoeyh', id: 'eenoeyh' };
 
@@ -21,6 +21,9 @@ export function renderMy(root, data) {
       <div class="my-row">${icon('home', 18)}<span class="my-k">블로그</span><a class="my-v" href="${BLOG.url}" target="_blank" rel="noopener">${BLOG.name}<small>blog.naver.com/${BLOG.id}</small></a></div>
       <div class="my-row" id="my-login">${icon('lock', 18)}<span class="my-k">네이버 로그인</span><span class="chip muted my-chip">확인 중</span></div>
       <p class="muted small">로그인하면 휴대폰 어디서든 사진을 올리고, 방문일과 메모 같은 기록이 휴대폰과 PC에서 똑같이 보여요.</p>
+    </div>
+    <div class="panel reveal my-link" id="my-link" aria-live="polite">
+      <div class="my-row">${icon('sync', 18)}<span class="my-k">기기 연결</span><span class="chip muted my-chip">확인 중</span></div>
     </div>
   </section>
 
@@ -48,6 +51,7 @@ export function renderMy(root, data) {
   </section>`;
 
   drawLogin(root.querySelector('#my-login'));
+  drawLink(root.querySelector('#my-link'));
   const state = { f: 'all', q: '' };
   const want = () => new Set(getSettings().want);
   const statusOf = (p) => (p.id ? 'on' : want().has(p.name) ? 'want' : 'off');
@@ -110,7 +114,7 @@ async function drawLogin(row) {
   const me = await whoAmI();
   if (!row.isConnected) return;
   const lead = `${icon('lock', 18)}<span class="my-k">네이버 로그인</span>`;
-  if (me?.user) {
+  if (me?.user?.via === 'naver' || (me?.user && !me.user.via)) {
     row.innerHTML = `${lead}<span class="chip good my-chip">${icon('check', 12)}${esc(me.user.nick || '로그인됨')}</span>
       <button type="button" class="link-btn ghost" id="my-out">로그아웃</button>`;
     row.querySelector('#my-out').addEventListener('click', async () => { await signOut(); location.reload(); });
@@ -119,4 +123,88 @@ async function drawLogin(row) {
   } else {
     row.innerHTML = `${lead}<span class="chip warm my-chip">설정 대기</span><span class="muted small">네이버 개발자센터 앱 등록 후 켜져요</span>`;
   }
+}
+
+// ---------- 기기 연결: sync my records between phone and PC without Naver login ----------
+const LINK_LEAD = `<div class="my-row">${icon('sync', 18)}<span class="my-k">기기 연결</span>`;
+const linkUrl = (code) => `${location.origin}${location.pathname}#my?link=${encodeURIComponent(code)}`;
+
+async function drawLink(box) {
+  const [st, me] = await Promise.all([linkState(), whoAmI()]);
+  if (!box.isConnected) return;
+  const code = savedLinkCode();
+  const hashCode = (location.hash.match(/[?&]link=([A-Za-z0-9-]+)/) || [])[1] || '';
+  if (!st) {
+    box.innerHTML = `${LINK_LEAD}<span class="chip muted my-chip">쓸 수 없음</span></div>
+      <p class="muted small">이 주소에서는 서버에 닿지 않아요. 현황판 사이트 주소로 열어 주세요.</p>`;
+    return;
+  }
+  if (me?.user?.via === 'naver') {
+    box.innerHTML = `${LINK_LEAD}<span class="chip good my-chip">${icon('check', 12)}네이버 로그인으로 동기화 중</span></div>
+      <p class="muted small">네이버로 로그인한 기기는 따로 연결하지 않아도 기록이 같이 보여요.</p>`;
+    return;
+  }
+  if (st.linked) {
+    box.innerHTML = `${LINK_LEAD}<span class="chip good my-chip">${icon('check', 12)}이 기기 연결됨</span></div>
+      <p class="muted small">방문 일정, 메모, 포스팅 링크, 금액이 연결된 기기끼리 같이 보여요. 사진 올리기도 이 기기에서 돼요.</p>
+      ${code ? `<p class="plan-k">다른 기기에 넣을 코드</p>
+      <p class="link-code"><code>${esc(code)}</code></p>
+      <div class="tool-row">
+        <button type="button" class="link-btn" data-link-copy="code">${icon('copy', 14)}코드 복사</button>
+        <button type="button" class="link-btn" data-link-copy="url">${icon('link', 14)}연결 주소 복사</button>
+      </div>
+      <p class="muted small">연결 주소를 휴대폰 카카오톡 나에게 보내기 등으로 옮겨 열면 바로 연결돼요. 이 코드는 다른 사람에게 보내지 마세요.</p>` : ''}
+      <div class="tool-row">
+        <button type="button" class="link-btn ghost" data-link="rotate">${icon('lock', 14)}코드 새로 만들기</button>
+        <button type="button" class="link-btn ghost" data-link="leave">이 기기 연결 끊기</button>
+      </div>`;
+  } else {
+    box.innerHTML = `${LINK_LEAD}<span class="chip muted my-chip">연결 전</span></div>
+      <p class="muted small">네이버 로그인 전에도 휴대폰과 PC의 기록을 맞출 수 있어요. ${st.exists ? '다른 기기에서 받은 코드를 넣어 주세요.' : '먼저 쓰는 기기 하나에서 연결을 만들고, 나온 코드를 다른 기기에 넣으면 돼요.'}</p>
+      ${st.exists ? '' : `<div class="tool-row"><button type="button" class="link-btn primary" data-link="create">${icon('sync', 14)}이 기기에서 연결 만들기</button></div>`}
+      <form class="link-join" data-link-form>
+        <label class="field-wrap">${icon('lock', 16)}<span class="sr-only">연결 코드</span>
+          <input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" value="${esc(hashCode)}"></label>
+        <button type="submit" class="link-btn${st.exists ? ' primary' : ''}">연결하기</button>
+      </form>
+      <p class="link-err" role="alert" hidden></p>`;
+  }
+  const err = (m) => { const p = box.querySelector('.link-err'); if (p) { p.textContent = m; p.hidden = false; } };
+  box.onclick = async (e) => {
+    const cp = e.target.closest('[data-link-copy]');
+    if (cp) { cp.lastChild.textContent = (await copyText(cp.dataset.linkCopy === 'url' ? linkUrl(code) : code)) ? '복사했어요' : '복사하지 못했어요'; return; }
+    const b = e.target.closest('[data-link]');
+    if (!b) return;
+    const act = b.dataset.link;
+    if (act === 'rotate' && !confirm('새 코드를 만들면 지금 연결된 다른 기기는 모두 끊겨요. 새 코드로 다시 연결해야 해요. 만들까요?')) return;
+    if (act === 'leave' && !confirm('이 기기의 연결을 끊을까요? 기록은 이 기기에 그대로 남아요.')) return;
+    b.disabled = true;
+    try {
+      if (act === 'create') await linkCreate();
+      if (act === 'rotate') await linkRotate();
+      if (act === 'leave') await linkLeave();
+    } catch (x) {
+      b.disabled = false;
+      err(x.code === 409 ? '이미 다른 기기에서 연결을 만들었어요. 그 기기의 코드를 넣어 주세요.' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요.');
+      return;
+    }
+    drawLink(box);
+  };
+  box.onsubmit = async (e) => {
+    if (!e.target.closest('[data-link-form]')) return;
+    e.preventDefault();
+    const v = e.target.elements.code.value.trim();
+    if (!v) { err('코드를 넣어 주세요.'); return; }
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    try {
+      await linkJoin(v);
+      if (/[?&]link=/.test(location.hash)) history.replaceState(null, '', '#my');
+    } catch (x) {
+      btn.disabled = false;
+      err(x.code === 403 ? '코드가 맞지 않아요. 다시 확인해 주세요.' : x.code === 404 ? '아직 만든 연결이 없어요. 먼저 쓰는 기기에서 연결을 만들어 주세요.' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요.');
+      return;
+    }
+    drawLink(box);
+  };
 }

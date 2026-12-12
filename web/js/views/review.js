@@ -4,6 +4,7 @@
 import { icon } from '../icons.js';
 import { esc, fmtMDW, todayISO, sortByUrgency } from '../model.js';
 import { copyText } from '../kit.js';
+import { infoMd } from '../review-doc.js';
 import { getSettings, saveSettings } from '../store.js';
 import { MEMO_FIELDS, TAGS } from '../review-doc.js';
 import { setPin, call, PinError } from '../review-api.js';
@@ -19,11 +20,12 @@ const head = (sub) => `<header class="page-head reveal"><p class="micro">N°00 C
 export function renderReview(root, data, params) {
   root.innerHTML = `${head('다녀온 가게의 사진, 동영상, 메모를 가게별로 모아요. 모은 것은 PC의 블로그 폴더로 옮겨져요.')}<div id="rv"><div class="loading"><span class="spinner"></span>불러오는 중</div></div>`;
   const box = root.querySelector('#rv');
-  pickBackend().then((be) => {
+  pickBackend({ demo: params.get('demo') === '1' }).then((be) => {
     if (!box.isConnected) return;
     if (be.kind === 'none') return signIn(box, be.me, params);
     const key = params.get('key');
     const run = key ? page(box, data, be, key, params) : picker(box, data, be);
+    if (be.kind === 'demo') run.then(() => box.insertAdjacentHTML('afterbegin', demoBanner()));
     run.catch((e) => fail(box, e, () => renderReview(root, data, params)));
   });
 }
@@ -33,12 +35,27 @@ function fail(box, e, retry) {
   box.innerHTML = `<div class="empty">${icon('alert', 28)}<p>${esc(e.message || '연결이 끊겼어요.')}<br>잠시 뒤 다시 열어 주세요.</p></div>`;
 }
 
+/** The demo keeps the same links, with demo=1 carried along. */
+const demoBanner = () => `<div class="rv-demo-banner" role="note">${icon('alert', 16)}<span><b>체험 모드</b>예요. 올린 사진과 메모는 이 창에만 있고 저장되지 않아요. 진짜로 쓰려면 <a class="text-link" href="#my">마이</a>에서 기기 연결이나 네이버 로그인을 해 주세요.</span></div>`;
+
 // ---------- not signed in ----------
 function signIn(box, me, params) {
   const back = `#review${params.toString() ? `?${params}` : ''}`;
   const ready = me?.configured;
   const { pcUrl } = getSettings();
-  box.innerHTML = `<div class="panel reveal in rv-remote">
+  const demo = new URLSearchParams(params);
+  demo.set('demo', '1');
+  box.innerHTML = `<div class="panel reveal in rv-remote rv-first">
+    <h2 class="rv-h">${icon('camera', 20)}먼저 둘러보기</h2>
+    <p class="muted small">연결 없이도 사진·동영상 올리기, 메모, 글 재료 만들기를 그대로 써 볼 수 있어요. 체험 모드에서는 아무것도 저장되지 않아요.</p>
+    <a class="link-btn primary" href="#review?${demo}">${icon('arrow', 15)}체험 모드로 열기</a>
+  </div>
+  <div class="panel reveal in rv-remote">
+    <h2 class="rv-h">${icon('sync', 20)}기기 연결로 바로 쓰기</h2>
+    <p class="muted small">네이버 로그인 설정 전에도, 마이에서 기기 연결을 하면 휴대폰 어디서든 사진을 올리고 PC로 옮길 수 있어요.</p>
+    <a class="link-btn" href="#my">${icon('user', 15)}마이에서 기기 연결</a>
+  </div>
+  <div class="panel reveal in rv-remote">
     <h2 class="rv-h">${icon('lock', 20)}네이버로 로그인하면 어디서든 올려요</h2>
     <p class="muted small">로그인은 한 번이면 이 휴대폰이 30일 동안 기억해요. 사진은 나만 볼 수 있는 저장소에 들어갔다가 PC로 옮겨져요.</p>
     ${ready
@@ -93,7 +110,7 @@ async function picker(box, data, be) {
       ? `<span class="chip">${icon('image', 13)}사진 ${r.photos}</span>${r.videos ? `<span class="chip">${icon('video', 13)}동영상 ${r.videos}</span>` : ''}${r.missing.length ? '' : `<span class="chip good">${icon('check', 13)}준비 완료</span>`}`
       : '<span class="chip muted">아직 없음</span>';
     const date = r?.date || c.rec.visit || '';
-    return `<li><a class="rv-row" href="#review?key=${encodeURIComponent(c.key)}${date ? `&date=${date}` : ''}">
+    return `<li><a class="rv-row" href="#review?key=${encodeURIComponent(c.key)}${date ? `&date=${date}` : ''}${be.kind === 'demo' ? '&demo=1' : ''}">
       <span class="rv-row-main"><b>${esc(c.name)}</b><small>${date ? fmtMDW(date) : '방문일 미정'}</small></span>
       <span class="rv-row-chips">${chips}</span>${icon('chevronRight', 18)}</a></li>`;
   };
@@ -119,7 +136,7 @@ async function page(box, data, be, key, params) {
   const name = c?.name || v.manifest?.campaign?.name || v.campaign?.name || '';
 
   box.innerHTML = `
-  <a class="link-btn ghost rv-back" href="#review">${icon('chevronLeft', 15)}가게 목록</a>
+  <a class="link-btn ghost rv-back" href="#review${be.kind === 'demo' ? '?demo=1' : ''}">${icon('chevronLeft', 15)}가게 목록</a>
   <section class="panel reveal in rv-top">
     <h2 class="rv-name">${esc(name)}</h2>
     <label class="field-wrap"><span class="lbl">방문일</span><input type="date" id="rv-date" value="${esc(date)}"></label>
@@ -135,6 +152,13 @@ async function page(box, data, be, key, params) {
   <section class="block rv-block">
     <h3 class="sheet-sub">${icon('note', 16)}글쓰기 메모<span class="rv-saved muted small" id="rv-saved"></span></h3>
     <form class="rv-memo" id="rv-memo">${MEMO_FIELDS.map(memoField).join('')}</form>
+  </section>
+  <section class="block rv-block">
+    <details class="rv-info" id="rv-info"><summary class="sheet-sub">${icon('pen', 16)}글 재료 미리 보기 (info.md)</summary>
+      <p class="muted small">/post가 글 초안을 쓸 때 읽는 정리본이에요. 메모를 고치면 바로 바뀌어요.</p>
+      <pre class="preview rv-info-md" id="rv-info-md"></pre>
+      <button type="button" class="link-btn" id="rv-info-copy">${icon('copy', 15)}복사</button>
+    </details>
   </section>`;
 
   const $ = (s) => box.querySelector(s);
@@ -143,7 +167,12 @@ async function page(box, data, be, key, params) {
   const files = () => (v.manifest?.files || []).filter((f) => !f.trashed);
   const hasAny = () => Boolean(v.folder || v.manifest?.updated);
 
+  const drawInfo = () => {
+    if (!$('#rv-info').open) return;
+    $('#rv-info-md').textContent = infoMd({ ...(v.manifest || {}), date, campaign: v.manifest?.campaign || campaignOf(c), memo: { ...memo(), ...memoNow() } });
+  };
   const drawTop = () => {
+    drawInfo();
     $('#rv-path').textContent = be.where(v, date, name);
     const miss = hasAny() ? v.missing : ['사진', ...MEMO_FIELDS.filter((f) => f[3]).map((f) => f[1])];
     const folder = be.folder(v);
@@ -197,7 +226,9 @@ async function page(box, data, be, key, params) {
   window.addEventListener('hashchange', flush, { once: true });
   window.addEventListener('pagehide', flush, { once: true });
   const memoNow = () => Object.fromEntries(MEMO_FIELDS.map(([id]) => [id, $(`[name="${id}"]`).value]));
-  $('#rv-memo').addEventListener('input', () => later('memo', () => save({ memo: memoNow() })));
+  $('#rv-memo').addEventListener('input', () => { drawInfo(); later('memo', () => save({ memo: memoNow() })); });
+  $('#rv-info').addEventListener('toggle', drawInfo);
+  $('#rv-info-copy').addEventListener('click', async (e) => { drawInfo(); e.currentTarget.lastChild.textContent = (await copyText($('#rv-info-md').textContent)) ? ' 복사했어요' : ' 복사하지 못했어요'; });
   $('#rv-memo').addEventListener('change', () => { clearTimeout(timers.get('memo')?.[0]); timers.delete('memo'); save({ memo: memoNow() }); });
 
   $('#rv-date').addEventListener('change', (e) => {

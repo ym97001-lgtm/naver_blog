@@ -3,8 +3,8 @@
 import { icon } from '../icons.js';
 import { esc, sortByUrgency } from '../model.js';
 import { secHead } from '../components.js';
-import { exportRecs, importRecs, getSettings, saveSettings } from '../store.js';
-import { bookingMessage, disclosure, ics, download } from '../kit.js';
+import { exportRecs, importRecs, getSettings, saveSettings, setRec } from '../store.js';
+import { bookingMessage, disclosure, ics, download, hashtags, checkItems } from '../kit.js';
 
 const BLOG = 'https://blog.naver.com/eenoeyh';
 const LINKS = [
@@ -25,6 +25,43 @@ function checkDraft(text, c) {
     kws: kws.map((w) => ({ w, n: text.split(w).length - 1, inTitle: firstLine.includes(w) })),
     disclosure: /제공\s*받|협찬|체험단|원고료/.test(text),
   };
+}
+
+// The view redraws whenever a record changes (a ticked box, a saved visit); keep what I typed.
+const keep = { draft: '', draftKey: '', bookKey: '', bookDate: '', bookTime: '' };
+
+/** Everything this campaign's review must have, ticked on the campaign itself. */
+function missionPanel(c, text) {
+  if (!c) return '';
+  const k = esc(c.key);
+  const kws = [...(c.info?.titleKeywords || []), ...(c.info?.keywords || [])];
+  const m = c.info?.mission || {};
+  const checks = c.rec.checks || {};
+  const items = checkItems(c);
+  return `<div class="mission">
+    <p class="plan-k">이 캠페인의 미션</p>
+    <ul class="mission-facts">
+      <li>${icon('camera', 15)}<span>사진</span><b>${m.photos ? `${m.photos}장 이상` : '정해진 장수 없음'}</b></li>
+      <li>${icon('video', 15)}<span>동영상</span><b>${m.video ? '1개 이상' : '없음'}</b></li>
+      <li>${icon('map', 15)}<span>지도</span><b>${m.map ? '넣어야 해요' : '없음'}</b></li>
+      <li>${icon('pen', 15)}<span>글자 수</span><b>${m.chars ? `${m.chars.toLocaleString()}자 이상` : '정해진 기준 없음'}</b></li>
+    </ul>
+    ${kws.length ? `<p class="plan-k">필수 키워드</p><div class="kw-row">${kws.map((w) => {
+      const n = text ? text.split(w).length - 1 : null;
+      return `<span class="kw${n === 0 ? ' kw-miss' : ''}">${esc(w)}${n != null ? ` <b>${n}</b>` : ''}</span>`;
+    }).join('')}</div>` : '<p class="muted small">필수 키워드가 적혀 있지 않아요.</p>'}
+    <p class="plan-k">해시태그</p>
+    <p class="tag-line">${esc(hashtags(c))}</p>
+    <p class="plan-k">공정위 문구</p>
+    <pre class="preview">${esc(disclosure(c.site))}</pre>
+    <div class="tool-row">
+      ${kws.length ? `<button type="button" class="link-btn" data-copy="keywords" data-key="${k}">${icon('copy', 15)}키워드</button>` : ''}
+      <button type="button" class="link-btn" data-copy="hashtags" data-key="${k}">${icon('tag', 15)}해시태그</button>
+      <button type="button" class="link-btn" data-copy="disclosure" data-key="${k}">${icon('copy', 15)}공정위 문구</button>
+    </div>
+    <p class="plan-k">체크리스트</p>
+    <ul class="checklist">${items.map(([id, label]) => `<li><label class="${checks[id] ? 'on' : ''}"><input type="checkbox" data-key="${k}" data-check="${id}"${checks[id] ? ' checked' : ''}><i></i><span>${label}</span></label></li>`).join('')}</ul>
+  </div>`;
 }
 
 function draftResult(r) {
@@ -49,21 +86,33 @@ export function renderTools(root, data) {
     <div class="panel reveal">
       <label class="select">${icon('pin', 18)}<span class="sr-only">캠페인</span>
         <select id="draft-c">${mine.map((c) => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('') || '<option value="">선정된 캠페인 없음</option>'}</select>${icon('chevronDown', 16, 'select-caret')}</label>
+      <div id="draft-mission"></div>
+      <label class="plan-k" for="draft">원고 붙여넣기</label>
       <textarea id="draft" class="field draft" rows="8" placeholder="첫 줄에 제목, 그 아래에 본문을 붙여넣으면 바로 점검해요."></textarea>
       <div id="draft-res"></div>
     </div>
   </section>
 
-  <section class="block">${secHead(2, 'Booking', '예약 문자 설정')}
+  <section class="block" id="tools-booking">${secHead(2, 'Booking', '예약 문자')}
     <div class="panel reveal">
       <div class="set-row">
         <label class="field-wrap"><span class="lbl">이름</span><input id="set-name" value="${esc(s.name)}" maxlength="20"></label>
         <label class="field-wrap"><span class="lbl">인원</span><input id="set-party" type="number" min="1" max="19" value="${s.party}"></label>
       </div>
-      <p class="plan-k">미리 보기</p>
-      <pre class="preview" id="booking-preview"></pre>
-      <p class="plan-k">공정위 문구</p>
-      <pre class="preview">${esc(disclosure(mine[0]?.site || 'gangnam'))}</pre>
+      <label class="select">${icon('pin', 18)}<span class="sr-only">예약할 가게</span>
+        <select id="book-c">${mine.filter((c) => c.stage !== 'posted').map((c) => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('') || '<option value="">선정된 캠페인 없음</option>'}</select>${icon('chevronDown', 16, 'select-caret')}</label>
+      <div class="set-row">
+        <label class="field-wrap">${icon('calendar', 16)}<span class="sr-only">방문 날짜</span><input type="date" id="book-date"></label>
+        <label class="field-wrap">${icon('clock', 16)}<span class="sr-only">방문 시간</span><input type="time" id="book-time" step="600"></label>
+      </div>
+      <p class="plan-k">미리 보기 (고쳐 써도 돼요)</p>
+      <textarea class="field book-msg" id="booking-preview" rows="4" maxlength="500" aria-label="예약 문자 미리 보기"></textarea>
+      <div class="tool-row">
+        <button type="button" class="link-btn primary" data-copy-from="booking-preview">${icon('copy', 15)}문자 복사</button>
+        <button type="button" class="link-btn" id="book-save">${icon('calendar', 15)}방문 일정으로 저장</button>
+        <button type="button" class="link-btn ghost" id="book-open">${icon('phone', 15)}전화·지도 바로가기</button>
+      </div>
+      <p class="muted small" id="book-msg-note" role="status" hidden></p>
     </div>
   </section>
 
@@ -76,7 +125,7 @@ export function renderTools(root, data) {
 
   <section class="block">${secHead(4, 'Backup', '백업')}
     <div class="panel reveal">
-      <p class="muted small">방문 일정, 체크리스트, 메모, 포스팅 링크는 이 기기에만 저장돼요. 기기를 바꿀 땐 백업 파일을 옮겨 주세요.</p>
+      <p class="muted small">방문 일정, 체크리스트, 메모, 포스팅 링크는 이 기기에 저장되고, <a class="text-link" href="#my">마이</a>에서 기기 연결이나 네이버 로그인을 하면 다른 기기와 같이 보여요. 백업 파일로도 옮길 수 있어요.</p>
       <div class="tool-row">
         <button type="button" class="link-btn" id="backup">${icon('download', 15)}백업 파일 받기</button>
         <label class="link-btn">${icon('upload', 15)}백업 불러오기<input type="file" id="restore" accept="application/json" hidden></label>
@@ -93,14 +142,58 @@ export function renderTools(root, data) {
   </section>`;
 
   const $ = (sel) => root.querySelector(sel);
+  const pick = (sel, key) => { if (key && [...$(sel).options].some((o) => o.value === key)) $(sel).value = key; };
+  pick('#draft-c', keep.draftKey);
+  pick('#book-c', keep.bookKey);
+  $('#draft').value = keep.draft;
+  const draftC = () => mine.find((x) => x.key === $('#draft-c').value);
+  const bookC = () => mine.find((x) => x.key === $('#book-c').value);
   const draw = () => {
-    const c = mine.find((x) => x.key === $('#draft-c').value);
+    const c = draftC();
     const text = $('#draft').value;
+    keep.draft = text;
+    keep.draftKey = $('#draft-c').value;
+    $('#draft-mission').innerHTML = missionPanel(c, text);
     $('#draft-res').innerHTML = text.trim() ? draftResult(checkDraft(text, c)) : '';
   };
-  const preview = () => { $('#booking-preview').textContent = bookingMessage(mine[0] || { site: 'gangnam', rec: {} }); };
+  // Date and time start from the saved visit; typing here only changes the message until saved.
+  const fillWhen = () => {
+    const c = bookC();
+    const same = keep.bookKey === $('#book-c').value;
+    $('#book-date').value = same && keep.bookDate ? keep.bookDate : c?.rec.visit || '';
+    $('#book-time').value = same && keep.bookTime ? keep.bookTime : c?.rec.time || '';
+    if (c) { $('#book-date').min = c.reviewStart || ''; $('#book-date').max = c.reviewEnd || ''; }
+  };
+  const preview = () => {
+    const c = bookC() || { site: 'gangnam', rec: {} };
+    keep.bookKey = $('#book-c').value;
+    keep.bookDate = $('#book-date').value;
+    keep.bookTime = $('#book-time').value;
+    $('#booking-preview').value = bookingMessage(c, { visit: keep.bookDate, time: keep.bookTime });
+  };
+  const note = (m) => { const p = $('#book-msg-note'); p.textContent = m; p.hidden = false; };
   $('#draft').addEventListener('input', draw);
   $('#draft-c').addEventListener('change', draw);
+  $('#book-c').addEventListener('change', () => { keep.bookDate = ''; keep.bookTime = ''; keep.bookKey = $('#book-c').value; fillWhen(); preview(); });
+  $('#book-date').addEventListener('change', preview);
+  $('#book-time').addEventListener('change', preview);
+  $('#book-save').addEventListener('click', () => {
+    const c = bookC();
+    if (!c) return;
+    if (!$('#book-date').value) { note('방문 날짜를 먼저 골라 주세요.'); return; }
+    const when = { visit: $('#book-date').value, time: $('#book-time').value || '' };
+    keep.bookDate = ''; keep.bookTime = '';
+    setRec(c.key, when);
+  });
+  $('#book-open').addEventListener('click', () => {
+    const c = bookC();
+    if (!c) return;
+    const a = document.createElement('a');
+    a.dataset.book = c.key;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
   $('#set-name').addEventListener('input', (e) => { saveSettings({ name: e.target.value.trim() || '공뚜니' }); preview(); });
   $('#set-party').addEventListener('input', (e) => { const n = Number(e.target.value); if (n > 0 && n < 20) { saveSettings({ party: n }); preview(); } });
   $('#ics-all').addEventListener('click', () => download('visits.ics', ics(visits), 'text/calendar'));
@@ -113,5 +206,7 @@ export function renderTools(root, data) {
     const out = document.getElementById('restore-msg'); // the view re-renders after import
     if (out) { out.textContent = msg; out.hidden = false; }
   });
+  fillWhen();
   preview();
+  draw();
 }

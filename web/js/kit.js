@@ -12,9 +12,11 @@ const md = (iso) => {
   return `${m}월 ${d}일(${weekday(iso)})`;
 };
 
-export function bookingMessage(c) {
-  const { name, party } = getSettings();
-  const when = c.rec.visit ? `${md(c.rec.visit)}${c.rec.time ? ` ${fmtTime(c.rec.time)}` : ''}에` : '방문 가능한 날짜에';
+export function bookingMessage(c, { visit = c.rec.visit, time = c.rec.time, name, party } = {}) {
+  const set = getSettings();
+  name = name || set.name;
+  party = party || set.party;
+  const when = visit ? `${md(visit)}${time ? ` ${fmtTime(time)}` : ''}에` : '방문 가능한 날짜에';
   return [
     `안녕하세요. ${SITE_NAME[c.site]} 체험단에 선정된 블로거 ${name}입니다.`,
     `${when} ${party}명 방문 예약 가능할까요?`,

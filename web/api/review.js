@@ -58,7 +58,7 @@ function apply(m, b) {
 }
 
 export default async function handler(req, res) {
-  if (!requireUser(req, res)) return;
+  if (!(await requireUser(req, res))) return;
   const key = new URL(req.url, 'http://x').searchParams.get('key') || '';
   if (!KEY_RE.test(key)) return json(res, 400, { error: 'key' });
   const empty = () => ({ version: 1, key, date: '', status: 'collecting', campaign: null, memo: {}, files: [] });

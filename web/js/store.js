@@ -55,6 +55,8 @@ export function cleanUrl(text) {
 }
 
 const text = (v, max) => (typeof v === 'string' && v.trim() ? v.slice(0, max) : undefined);
+const won = (v) => (Number.isInteger(v) && v > 0 && v <= 10_000_000 ? v : undefined);
+const PHONE = /^\s*\+?[0-9][0-9 -]{6,18}\s*$/;
 
 /** Keep only fields with the right shape; used for every write and for backups. */
 function sanitize(r) {
@@ -72,7 +74,14 @@ function sanitize(r) {
     note: text(r.note, 1000),
     checks: Object.keys(checks).length ? checks : undefined,
     // Value of what I received, in won, when the offer text has no amount (or I know better).
-    value: Number.isInteger(r.value) && r.value > 0 && r.value <= 10_000_000 ? r.value : undefined,
+    value: won(r.value),
+    // What I paid on top at the visit (menus beyond the offer), so the saving can be net.
+    extra: won(r.extra),
+    // The shop's phone, typed once so booking can call or text it directly.
+    phone: PHONE.test(r.phone || '') ? r.phone.trim() : undefined,
+    // My corrections of the crawled text (typos, out-of-season menu names).
+    nameFix: text(r.nameFix, 80),
+    offerFix: text(r.offerFix, 300),
   };
   for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
   return out;

@@ -1,7 +1,8 @@
-// 절약: how much the campaigns saved me, by spending group and period. A saving is the value
-// of what I received (offer amount, or the amount I typed). It counts on the visit day.
+// 절약: how much the campaigns saved me, by spending group and period. Only places I went to
+// count as saved, net of what I paid on top; places still ahead are an expected saving, apart.
+// A saving is the value of what I received (offer amount, or the amount I typed), on the visit day.
 import { icon } from '../icons.js';
-import { esc, todayISO, fmtMDW, savedValue, KINDS, kindOf, savedOn, offerValue } from '../model.js';
+import { esc, todayISO, fmtMDW, savedValue, netSaved, wentThere, KINDS, kindOf, savedOn, offerValue } from '../model.js';
 import { secHead, emptyState } from '../components.js';
 
 const won = (n) => `${n.toLocaleString()}원`;
@@ -42,7 +43,7 @@ export function renderSavings(root, data, params) {
 
   root.innerHTML = `
   <header class="page-head reveal"><p class="micro">N°00 Savings</p><h1 class="page-title"><em>Savings</em><span>절약</span></h1>
-    <p class="muted small">체험단으로 받은 체험권의 가치를 모았어요. 방문일 기준이고, 방문일이 없으면 리뷰 시작일로 셈해요.</p></header>
+    <p class="muted small">다녀온 곳만 아낀 금액에 넣고, 체험권 가치에서 내가 더 낸 돈을 빼요. 아직 안 간 곳은 예상 절약으로 따로 보여요. 방문일 기준이고, 방문일이 없으면 리뷰 시작일로 셈해요.</p></header>
   <div class="filters sv-filters">
     <div id="sv-period"></div>
     <div class="sv-range" id="sv-range">
@@ -91,32 +92,45 @@ export function renderSavings(root, data, params) {
 }
 
 function body(rows, inPeriod, state, mine) {
-  const total = rows.reduce((s, c) => s + savedValue(c), 0);
-  const done = rows.filter((c) => c.stage === 'write' || c.stage === 'posted');
-  const doneSum = done.reduce((s, c) => s + savedValue(c), 0);
+  const went = rows.filter(wentThere);
+  const ahead = rows.filter((c) => !wentThere(c));
+  const gross = went.reduce((s, c) => s + savedValue(c), 0);
+  const extra = went.reduce((s, c) => s + (c.rec.extra || 0), 0);
+  const net = went.reduce((s, c) => s + netSaved(c), 0);
+  const expected = ahead.reduce((s, c) => s + savedValue(c), 0);
   const unknown = rows.filter((c) => !savedValue(c));
   return `
-  <section class="panel sv-hero reveal">
-    <p class="plan-k">${state.kind === 'all' ? '전체 유형' : KIND_LABEL[state.kind]}에서 아낀 금액</p>
-    <p class="sv-total">${total.toLocaleString()}<small>원</small></p>
-    <ul class="sv-sub">
-      <li>${icon('check', 14)}다녀온 곳 ${done.length}곳 <b>${won(doneSum)}</b></li>
-      <li>${icon('calendar', 14)}다녀올 곳 ${rows.length - done.length}곳 <b>${won(total - doneSum)}</b></li>
-      ${unknown.length ? `<li class="sv-warn">${icon('alert', 14)}금액이 안 적힌 곳 ${unknown.length}곳은 아래에서 금액을 넣어 주세요</li>` : ''}
-    </ul>
+  <div class="sv-top">
+    <section class="panel sv-hero reveal">
+      <p class="plan-k">${state.kind === 'all' ? '' : `${KIND_LABEL[state.kind]}, `}다녀와서 실제로 아낀 금액</p>
+      <p class="sv-total">${net.toLocaleString()}<small>원</small></p>
+      <ul class="sv-sub">
+        <li>${icon('check', 14)}다녀온 곳 ${went.length}곳 체험권 <b>${won(gross)}</b></li>
+        ${extra ? `<li>${icon('wallet', 14)}내가 더 낸 돈 <b>${won(extra)}</b> 뺐어요</li>` : went.length ? `<li>${icon('wallet', 14)}메뉴를 더 시켜 돈을 냈다면 아래에 적어 주세요</li>` : ''}
+      </ul>
+    </section>
+    <section class="panel sv-ahead reveal">
+      <p class="plan-k">예상 절약 (아직 안 간 곳)</p>
+      <p class="sv-total sm">${expected.toLocaleString()}<small>원</small></p>
+      <ul class="sv-sub"><li>${icon('calendar', 14)}다녀올 곳 ${ahead.length}곳</li></ul>
+    </section>
+  </div>
+  ${unknown.length ? `<p class="sv-warn-box reveal">${icon('alert', 15)}<span>금액이 안 적힌 곳 ${unknown.length}곳은 0원으로 셈하고 있어요. 아래 목록 맨 위에서 금액을 넣어 주세요.</span></p>` : ''}
+  ${state.kind === 'all' ? kindBars(inPeriod.filter(wentThere)) : ''}
+  ${monthBars(mine.filter((c) => wentThere(c) && (state.kind === 'all' || kindOf(c) === state.kind)))}
+  <section class="block">${secHead(3, 'Ledger', '다녀온 곳', `<span class="count-pill">${went.length}곳</span>`)}
+    ${went.length ? ledgerTable(went, true) : emptyState('이 기간에 다녀온 곳이 아직 없어요.')}
   </section>
-  ${state.kind === 'all' ? kindBars(inPeriod) : ''}
-  ${monthBars(mine.filter((c) => state.kind === 'all' || kindOf(c) === state.kind))}
-  <section class="block">${secHead(3, 'Ledger', '체험별 금액', `<span class="count-pill">${rows.length}곳</span>`)}
-    ${rows.length ? ledgerTable(rows) : emptyState('이 기간에 선정된 체험이 없어요.')}
+  <section class="block">${secHead(4, 'Ahead', '다녀올 곳 (예상)', `<span class="count-pill">${ahead.length}곳</span>`)}
+    ${ahead.length ? ledgerTable(ahead, false) : emptyState('이 기간에 다녀올 곳이 없어요.')}
   </section>`;
 }
 
-/** Share of each spending group: one hue, length = amount, label carries identity. */
+/** Share of each spending group (places I went to, net): one hue, length = amount, label carries identity. */
 function kindBars(list) {
-  const sums = KINDS.map(([k, l]) => ({ k, l, n: list.filter((c) => kindOf(c) === k).length, v: list.filter((c) => kindOf(c) === k).reduce((s, c) => s + savedValue(c), 0) }));
+  const sums = KINDS.map(([k, l]) => ({ k, l, n: list.filter((c) => kindOf(c) === k).length, v: list.filter((c) => kindOf(c) === k).reduce((s, c) => s + netSaved(c), 0) }));
   const max = Math.max(1, ...sums.map((s) => s.v));
-  return `<section class="block">${secHead(1, 'By kind', '유형별')}
+  return `<section class="block">${secHead(1, 'By kind', '유형별 (다녀온 곳)')}
     <ul class="hbars reveal">${sums.map((s) => `<li title="${s.l} ${won(s.v)} (${s.n}곳)">
       <span class="hb-k">${icon(KIND_IC[s.k], 15)}${s.l}</span>
       <span class="hb-track"><i style="width:${(s.v / max) * 100}%"></i></span>
@@ -128,11 +142,11 @@ function kindBars(list) {
 function monthBars(list) {
   const months = [];
   for (let i = -11; i <= 0; i++) months.push(monthRange(i)[0].slice(0, 7));
-  const sums = months.map((m) => list.filter((c) => savedOn(c).startsWith(m)).reduce((s, c) => s + savedValue(c), 0));
+  const sums = months.map((m) => list.filter((c) => savedOn(c).startsWith(m)).reduce((s, c) => s + netSaved(c), 0));
   const max = Math.max(1, ...sums);
   const now = todayISO().slice(0, 7);
-  return `<section class="block">${secHead(2, 'By month', '월별 (최근 12개월)')}
-    <div class="vbars reveal" role="img" aria-label="월별 절약 금액">${months.map((m, i) => `<div class="vb${m === now ? ' is-now' : ''}" title="${Number(m.slice(5))}월 ${won(sums[i])}">
+  return `<section class="block">${secHead(2, 'By month', '월별 실제 절약 (최근 12개월)')}
+    <div class="vbars reveal" role="img" aria-label="월별 실제 절약 금액">${months.map((m, i) => `<div class="vb${m === now ? ' is-now' : ''}" title="${Number(m.slice(5))}월 ${won(sums[i])}">
       <span class="vb-v">${sums[i] ? man(sums[i]) : ''}</span>
       <span class="vb-track"><i style="height:${(sums[i] / max) * 100}%"></i></span>
       <span class="vb-m">${Number(m.slice(5))}월</span></div>`).join('')}</div>
@@ -140,16 +154,23 @@ function monthBars(list) {
   </section>`;
 }
 
-function ledgerTable(rows) {
-  const sorted = [...rows].sort((a, b) => savedOn(b).localeCompare(savedOn(a)));
+/** Rows with no amount first (they count as 0 until filled), then newest first. */
+function ledgerTable(rows, went) {
+  const sorted = [...rows].sort((a, b) => (savedValue(a) ? 1 : 0) - (savedValue(b) ? 1 : 0) || savedOn(b).localeCompare(savedOn(a)));
   return `<ul class="sv-list reveal">${sorted.map((c) => {
     const fromOffer = offerValue(c.offer);
-    return `<li>
-      <span class="sv-main"><button type="button" class="sv-name" data-open="${esc(c.key)}">${esc(c.name)}</button>
-        <small>${icon(KIND_IC[kindOf(c)], 12)}${KIND_LABEL[kindOf(c)]}<span>${savedOn(c) ? fmtMDW(savedOn(c)) : '날짜 없음'}</span>${c.stage === 'write' || c.stage === 'posted' ? '<span>다녀옴</span>' : ''}</small>
+    const k = esc(c.key);
+    const none = !savedValue(c);
+    return `<li class="${went ? 'is-went' : ''}${none ? ' is-unpriced' : ''}">
+      <span class="sv-main"><button type="button" class="sv-name" data-open="${k}">${esc(c.name)}</button>
+        <small>${icon(KIND_IC[kindOf(c)], 12)}${KIND_LABEL[kindOf(c)]}<span>${savedOn(c) ? fmtMDW(savedOn(c)) : '날짜 없음'}</span>${none ? '<span class="sv-flag">금액 미입력</span>' : ''}${went && savedValue(c) ? `<span>순 절약 ${won(netSaved(c))}</span>` : ''}</small>
         <small class="sv-offer">${esc(c.offer)}</small></span>
-      <label class="field-wrap sv-amt"><span class="sr-only">${esc(c.name)} 금액</span>
-        <input type="number" inputmode="numeric" min="0" step="1000" data-key="${esc(c.key)}" data-field="value" value="${c.rec.value || ''}" placeholder="${fromOffer || '금액'}"><span class="lbl">원</span></label>
+      <span class="sv-inputs">
+        <label class="field-wrap sv-amt"><span class="lbl">체험권</span><span class="sr-only">${esc(c.name)} 체험권 금액</span>
+          <input type="text" inputmode="numeric" data-key="${k}" data-field="value" value="${c.rec.value || ''}" placeholder="${fromOffer ? fromOffer.toLocaleString() : '금액 입력'}"><span class="lbl">원</span></label>
+        ${went ? `<label class="field-wrap sv-amt"><span class="lbl">더 낸 돈</span><span class="sr-only">${esc(c.name)}에서 내가 더 낸 돈</span>
+          <input type="text" inputmode="numeric" data-key="${k}" data-field="extra" value="${c.rec.extra || ''}" placeholder="0"><span class="lbl">원</span></label>` : ''}
+      </span>
     </li>`;
   }).join('')}</ul>`;
 }

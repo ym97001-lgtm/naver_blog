@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
 import { esc, fmtMDW, sortByUrgency, matches, STAGES, visitOverdue } from '../model.js';
-import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, secHead, contentsHref } from '../components.js';
+import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, secHead, contentsHref, riskBadges } from '../components.js';
 import { mountSearch } from '../search.js';
 import { checkItems } from '../kit.js';
 
@@ -51,6 +51,7 @@ function row(c, sites) {
       </div>
       ${ddayChip(c)}
     </div>
+    ${c.stage === 'posted' ? '' : riskBadges(c)}
     <div class="chip-row">${stageChip(c)}<span class="phase-sub">리뷰 ${fmtMDW(c.reviewStart)} ~ ${fmtMDW(c.reviewEnd)}</span></div>
     ${offerList(c, 2)}
     ${c.stage === 'plan' || c.stage === 'visit' ? rulesList(c, 2) : ''}
@@ -64,7 +65,7 @@ export function renderMine(root, data) {
 
   root.innerHTML = `
   <header class="page-head reveal"><p class="micro">N°00 My table</p><h1 class="page-title"><em>Mine</em><span>내 체험</span></h1>
-    <p class="muted small">방문 일정, 다녀온 곳, 포스팅 링크를 이 기기에 저장해요. 백업은 <a class="text-link" href="#tools">도구</a>에서 할 수 있어요.</p></header>
+    <p class="muted small">방문 일정, 다녀온 곳, 포스팅 링크를 저장해요. 휴대폰과 PC에서 같이 보려면 <a class="text-link" href="#my">마이</a>에서 기기 연결이나 네이버 로그인을 해 주세요. 백업은 <a class="text-link" href="#tools">도구</a>에서 할 수 있어요.</p></header>
   <div class="stage-bar" id="stage-bar"></div>
   <div class="view-search" id="mine-search"></div>
   <div id="groups"></div>`;

@@ -9,7 +9,7 @@ const KEY = /^[a-z]+-[0-9A-Za-z_-]{1,40}$/;
 const isEntry = (e) => e && Number.isFinite(e.at) && e.at >= 0 && e.at <= Date.now() + 86_400_000 && (e.rec === null || (typeof e.rec === 'object' && !Array.isArray(e.rec)));
 
 export default async function handler(req, res) {
-  if (!requireUser(req, res)) return;
+  if (!(await requireUser(req, res))) return;
   try {
     if (req.method === 'GET') return json(res, 200, (await readJson(PATH)) || { records: {}, settings: null });
     if (req.method !== 'PUT') return json(res, 405, { error: 'method' });

@@ -93,7 +93,9 @@ export function withRec(c, today = todayISO()) {
   const phase = phaseOf(c, rec, today);
   const dday = phase.target ? daysBetween(today, phase.target) : null;
   const stage = stageOf(c, rec);
-  const x = { ...c, rec, phase, dday, stage, photos: c.photos || [] };
+  const name = rec.nameFix || tidy(c.name);
+  const offer = rec.offerFix || tidy(c.offer);
+  const x = { ...c, name, offer, origName: c.name, origOffer: c.offer, rec, phase, dday, stage, photos: c.photos || [] };
   x.search = searchText(x);
   return x;
 }
@@ -117,6 +119,30 @@ export function eventsOf(c) {
     if (c.announce) ev.push({ date: c.announce, kind: 'announce', label: '발표', c });
   }
   return ev.filter((e) => e.date);
+}
+
+/** Crawled text as written on the site, minus stray bullets, doubled spaces and spaces before punctuation. */
+export function tidy(t) {
+  return String(t || '')
+    .replace(/[\u200b\ufeff]/g, '')
+    .replace(/^[\s★☆※*•·\-]+/, '')
+    .replace(/\s+([,.)\]])/g, '$1')
+    .replace(/([(\[])\s+/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+const SEASON = { 봄: [3, 4, 5], 여름: [6, 7, 8], 가을: [9, 10, 11], 겨울: [12, 1, 2] };
+/** Notes about the crawled offer that may be wrong: a season that is not the visit month's. */
+export function textHints(c, today = todayISO()) {
+  if (c.rec.offerFix) return [];
+  const month = Number((c.rec.visit || today).slice(5, 7));
+  const out = [];
+  for (const [word, months] of Object.entries(SEASON)) {
+    if (new RegExp(`${word}\\s*(메뉴|한정|시즌|신메뉴)`).test(c.offer) && !months.includes(month)) out.push(`'${word}' 메뉴라고 적혀 있어요. 지금 가능한 메뉴인지 확인해 보세요`);
+  }
+  if (/(?<![\d\s])\s?인\s*기준|^인\s*기준/.test(c.offer) && !/\d\s*인\s*기준/.test(c.offer)) out.push("'인 기준' 앞에 인원 숫자가 빠진 것 같아요. 사이트 원문을 확인해 보세요");
+  return out;
 }
 
 /** Split "A + B / C" offers into short lines so they read as a list. */
@@ -184,8 +210,12 @@ export function offerValue(offer) {
   return best ? best.v : 0;
 }
 
-/** What one selected campaign saved me: my own figure first, then the offer text. */
+/** What one selected campaign is worth: my own figure first, then the offer text. */
 export const savedValue = (c) => c.rec.value || offerValue(c.offer);
+/** I went (or posted): the saving is real, not expected. */
+export const wentThere = (c) => c.stage === 'write' || c.stage === 'posted';
+/** Net saving: the offer's worth minus what I paid on top. Never below 0. */
+export const netSaved = (c) => Math.max(0, savedValue(c) - (c.rec.extra || 0));
 
 /** Spending groups for the savings view. */
 export const KINDS = [
@@ -196,3 +226,18 @@ export const kindOf = (c) => KIND_OF[c.category] || 'etc';
 
 /** The day a saving counts on: my visit, else the review start, else the announcement. */
 export const savedOn = (c) => c.rec.visit || c.reviewStart || c.announce || '';
+
+/** District (구/군/시) from the address, for grouping by area; falls back to the site's region. */
+export function districtOf(c) {
+  const m = (c.address || '').match(/(?:^|\s)([가-힣]{1,6}(?:구|군))(?=\s|$)/) || (c.address || '').match(/(?:^|\s)([가-힣]{2,5}시)(?=\s|$)/);
+  if (m && !/^(서울|부산|대구|인천|광주|대전|울산|세종)/.test(m[1])) return m[1];
+  return c.region || '지역 미상';
+}
+
+/** Straight-line distance in km between two campaigns with coordinates. */
+export function kmBetween(a, b) {
+  const r = (d) => (d * Math.PI) / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}

@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
-import { esc, fmtMD, fmtMDW, fmtKo, todayISO, daysBetween, sortByUrgency, eventsOf, dLabel, fmtTime, savedValue } from '../model.js';
-import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, naverMapUrl, secHead, contentsHref } from '../components.js';
+import { esc, fmtMD, fmtMDW, fmtKo, todayISO, daysBetween, sortByUrgency, eventsOf, dLabel, fmtTime, savedValue, netSaved, wentThere } from '../model.js';
+import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, naverMapUrl, secHead, contentsHref, riskBadges } from '../components.js';
 import { mountSearch } from '../search.js';
 import { takeRefreshNote } from '../refresh-note.js';
 import { todayTasks } from '../tasks.js';
@@ -28,6 +28,7 @@ function goCard(c, sites) {
         </div>
         ${ddayChip(c)}
       </div>
+      ${riskBadges(c)}
       <div class="chip-row">${stageChip(c)}<span class="phase-sub">리뷰 마감 ${fmtMDW(c.reviewEnd)}</span></div>
       ${offerList(c, 2)}
       ${rulesList(c, 2)}
@@ -45,7 +46,7 @@ const TASK_IC = { book: 'phone', today: 'pin', overdue: 'bell', write: 'pen', su
 function taskAction(t) {
   const k = esc(t.c.key);
   switch (t.kind) {
-    case 'book': return `<button type="button" class="link-btn" data-copy="booking" data-key="${k}">${icon('copy', 14)}예약 문자</button><button type="button" class="link-btn" data-plan="${k}">${icon('calendar', 14)}일정</button>`;
+    case 'book': return `<button type="button" class="link-btn" data-copy="booking" data-key="${k}">${icon('copy', 14)}예약 문자</button><button type="button" class="link-btn" data-book="${k}">${icon('phone', 14)}연락하기</button><button type="button" class="link-btn" data-plan="${k}">${icon('calendar', 14)}일정</button>`;
     case 'today': return `<a class="link-btn" href="${esc(naverMapUrl(t.c))}" target="_blank" rel="noopener">${icon('map', 14)}길찾기</a><button type="button" class="link-btn" data-plan="${k}">${icon('clock', 14)}지침</button>`;
     case 'overdue': return `<button type="button" class="link-btn primary" data-mark="visited" data-key="${k}">${icon('check', 14)}다녀왔어요</button><button type="button" class="link-btn" data-plan="${k}">날짜 바꾸기</button>`;
     case 'write': return `<a class="link-btn primary" href="${contentsHref(t.c)}">${icon('camera', 14)}사진·메모</a><button type="button" class="link-btn" data-open="${k}">${icon('check', 14)}체크리스트</button>`;
@@ -97,15 +98,19 @@ function weekAgenda(list) {
   }).join('')}</ul>`;
 }
 
-/** Won value written in an offer ("3만원", "약 10만원", "66000원"); 0 when there is none. */
+const man = (n) => `${Math.round(n / 1000) / 10}`;
+/** Counts and money so far: saved = places I went to (net of what I paid on top); expected = the rest. */
 function ledger(list) {
   const mine = list.filter((c) => c.stage);
-  const priced = mine.map(savedValue).filter(Boolean);
-  const total = priced.reduce((a, b) => a + b, 0);
+  const went = mine.filter(wentThere);
+  const ahead = mine.filter((c) => !wentThere(c));
+  const saved = went.reduce((s, c) => s + netSaved(c), 0);
+  const expected = ahead.reduce((s, c) => s + savedValue(c), 0);
+  const unpriced = mine.filter((c) => !savedValue(c)).length;
   const posted = mine.filter((c) => c.stage === 'posted').length;
   return `<div class="ledger reveal">
     <div><span class="ledger-num">${mine.length}</span><span class="ledger-k">선정된 체험</span></div>
-    <div><span class="ledger-num">${total ? `${Math.round(total / 1000) / 10}` : '0'}<small>만원</small></span><span class="ledger-k">체험권 가치${priced.length < mine.length ? `<small>금액이 적힌 ${priced.length}곳 기준</small>` : ''}</span></div>
+    <a href="#savings"><span class="ledger-num">${man(saved)}<small>만원</small></span><span class="ledger-k">다녀와서 아낀 금액<small>다녀올 곳 예상 ${man(expected)}만원${unpriced ? `, 금액 미입력 ${unpriced}곳` : ''}</small></span></a>
     <div><span class="ledger-num">${posted}</span><span class="ledger-k">리뷰 완료</span></div>
   </div>`;
 }
@@ -113,15 +118,14 @@ function ledger(list) {
 function hero(data, note) {
   const photo = data.list.find((c) => c.phase.id === 'review' && c.photos.length)?.photos[0] || data.list.find((c) => c.photos.length)?.photos[0];
   return `<section class="hero" data-sec="0">
-    <div class="hero-bar"><span class="micro">N°00 Food diary</span><span class="micro">${esc(fmtKo(todayISO()))}</span></div>
-    <h1 class="display" aria-label="체험단 현황판"><span class="w"><span>Eat,</span></span> <span class="w"><span><em>write</em><i class="dot">.</i></span></span></h1>
-    ${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
-    <div class="hero-foot">
-      <div class="hero-ko"><b>공뚜니의 체험단 현황판</b><span>${icon('sync', 13)}${esc(fmtMD(data.updatedAt))} 업데이트</span></div>
-      <div class="hero-actions">
-        <button type="button" class="refresh-btn" data-action="refresh">${icon('sync', 16)}새로고침</button>
+    <div class="hero-row">
+      <div class="hero-text">
+        <p class="hero-meta"><span class="micro">N°00 Food diary</span><span class="hero-date">${esc(fmtKo(todayISO()))}</span></p>
+        <h1 class="display" aria-label="체험단 현황판"><span class="w"><span>Eat,</span></span> <span class="w"><span><em>write</em><i class="dot">.</i></span></span></h1>
+        <p class="hero-ko"><b>공뚜니의 체험단 현황판</b><span>${icon('sync', 13)}${esc(fmtMD(data.updatedAt))} 업데이트</span></p>
         ${note ? `<p class="refresh-note" role="status">${esc(note)}</p>` : ''}
       </div>
+      ${photo ? `<figure class="hero-photo"><img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
     </div>
     <div class="hero-search" id="home-search"></div>
   </section>`;
@@ -144,7 +148,7 @@ export function renderHome(root, data) {
     ${statTile({ ic: 'check', label: '리뷰 완료', value: list.filter((c) => c.phase.id === 'done').length, tone: 'gray', href: '#mine-posted' })}
   </div>
 
-  <section class="block" data-sec="1">${secHead(1, 'Today', '오늘 할 일')}${taskList(list)}</section>
+  <section class="block tight" data-sec="1">${secHead(1, 'Today', '오늘 할 일')}${taskList(list)}</section>
 
   <section class="block" data-sec="2">${secHead(2, 'Next table', '가야 할 곳', `<a class="more" href="#mine">내 체험${icon('chevronRight', 16)}</a>`)}
     ${go.length ? `<div class="go-grid">${go.map((c) => goCard(c, sites)).join('')}</div>` : `<p class="calm">${icon('pin', 18)}<span>아직 선정된 곳이 없어요.</span></p>`}

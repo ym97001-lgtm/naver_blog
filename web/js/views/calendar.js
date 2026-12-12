@@ -6,6 +6,18 @@ import { mountSearch } from '../search.js';
 const KIND = { visit: '방문', deadline: '리뷰 마감', announce: '발표' };
 const SHORT = { visit: '방문', deadline: '마감', announce: '발표' };
 
+// Legend doubles as a filter: on busy days 발표 can hide the visits and deadlines that matter.
+const LEGEND = [['visit', '방문'], ['deadline', '리뷰 마감'], ['announce', '발표'], ['window', '리뷰 기간']];
+const KINDS_KEY = 'cal-kinds';
+function loadKinds() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KINDS_KEY) || 'null');
+    if (Array.isArray(v)) return new Set(v.filter((k) => LEGEND.some(([id]) => id === k)));
+  } catch { /* storage blocked */ }
+  return new Set(LEGEND.map(([id]) => id));
+}
+const saveKinds = (set) => { try { localStorage.setItem(KINDS_KEY, JSON.stringify([...set])); } catch { /* storage blocked */ } };
+
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 function dayDetail(date, events, sites) {
@@ -25,7 +37,7 @@ export function renderCalendar(root, data) {
   const { list, sites } = data;
   const today = todayISO();
   const now = new Date();
-  const state = { y: now.getFullYear(), m: now.getMonth(), sel: today };
+  const state = { y: now.getFullYear(), m: now.getMonth(), sel: today, kinds: loadKinds() };
   const byDate = new Map();
   for (const e of list.flatMap(eventsOf)) {
     if (!byDate.has(e.date)) byDate.set(e.date, []);
@@ -36,7 +48,8 @@ export function renderCalendar(root, data) {
 
   root.innerHTML = `
   <header class="page-head reveal"><p class="micro">N°00 Month view</p><h1 class="page-title"><em>Calendar</em><span>달력</span></h1>
-    <div class="legend"><span class="lg lg-visit">방문</span><span class="lg lg-deadline">리뷰 마감</span><span class="lg lg-announce">발표</span><span class="lg lg-window">리뷰 기간</span></div>
+    <div class="legend" id="legend" role="group" aria-label="달력에 보일 일정 고르기"></div>
+    <p class="muted small legend-hint">눌러서 켜고 끌 수 있어요. 발표가 많은 날은 발표를 꺼 두면 방문일과 마감일이 잘 보여요.</p>
   </header>
   <div class="view-search" id="cal-search"></div>
   <div class="cal-wrap">
@@ -54,7 +67,9 @@ export function renderCalendar(root, data) {
   </div>`;
 
   const draw = () => {
-    const { y, m } = state;
+    const { y, m, kinds } = state;
+    root.querySelector('#legend').innerHTML = LEGEND.map(([id, label]) =>
+      `<button type="button" class="lg lg-${id}" data-kind="${id}" aria-pressed="${kinds.has(id)}">${label}</button>`).join('');
     root.querySelector('#month').textContent = `${y}년 ${m + 1}월`;
     const first = new Date(y, m, 1).getDay();
     const last = new Date(y, m + 1, 0).getDate();
@@ -62,8 +77,8 @@ export function renderCalendar(root, data) {
     for (let i = 0; i < first; i++) cells.push('<span class="day blank"></span>');
     for (let d = 1; d <= last; d++) {
       const date = iso(y, m, d);
-      const evs = byDate.get(date) || [];
-      const inWindow = windows.some((c) => date >= c.reviewStart && date <= c.reviewEnd);
+      const evs = (byDate.get(date) || []).filter((e) => kinds.has(e.kind));
+      const inWindow = kinds.has('window') && windows.some((c) => date >= c.reviewStart && date <= c.reviewEnd);
       const counts = {};
       evs.forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
       const pills = Object.entries(counts)
@@ -76,13 +91,23 @@ export function renderCalendar(root, data) {
       </button>`);
     }
     root.querySelector('#days').innerHTML = cells.join('');
-    root.querySelector('#detail').innerHTML = dayDetail(state.sel, byDate.get(state.sel) || [], sites);
+    const all = byDate.get(state.sel) || [];
+    const shown = all.filter((e) => kinds.has(e.kind));
+    root.querySelector('#detail').innerHTML = dayDetail(state.sel, shown, sites)
+      + (all.length > shown.length ? `<p class="muted small">꺼 둔 일정 ${all.length - shown.length}건은 숨겼어요.</p>` : '');
   };
 
   const shift = (n) => { const d = new Date(state.y, state.m + n, 1); state.y = d.getFullYear(); state.m = d.getMonth(); draw(); };
   root.querySelector('#prev').onclick = () => shift(-1);
   root.querySelector('#next').onclick = () => shift(1);
   root.querySelector('#today').onclick = () => { state.y = now.getFullYear(); state.m = now.getMonth(); state.sel = today; draw(); };
+  root.querySelector('#legend').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-kind]'); if (!b) return;
+    const k = b.dataset.kind;
+    if (state.kinds.has(k)) state.kinds.delete(k); else state.kinds.add(k);
+    saveKinds(state.kinds);
+    draw();
+  });
   root.querySelector('#days').addEventListener('click', (e) => {
     const b = e.target.closest('[data-date]'); if (!b) return; state.sel = b.dataset.date; draw();
   });

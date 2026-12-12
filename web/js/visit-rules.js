@@ -29,7 +29,7 @@ export function leadDays(c) {
   return n;
 }
 
-function parse(c) {
+export function parse(c) {
   const lines = ruleLines(c);
   const t = lines.join('\n');
   const noWeekend = /주말[^\n.]{0,8}(불가|안\s*됨|제외|어렵)/.test(t) || /평일만/.test(t);

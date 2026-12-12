@@ -4,7 +4,7 @@ import { listAll, readJson } from './_lib/blob.js';
 import { missing } from '../js/review-doc.js';
 
 export default async function handler(req, res) {
-  if (!requireUser(req, res)) return;
+  if (!(await requireUser(req, res))) return;
   try {
     const metas = (await listAll('inbox/')).filter((b) => b.pathname.endsWith('/review.json'));
     const out = await Promise.all(metas.map(async (b) => {

@@ -1,5 +1,6 @@
 import { icon, CATEGORY_LABEL } from './icons.js';
 import { esc, fmtMD, fmtMDW, fmtTime, dLabel, offerLines, STAGES, visitOverdue } from './model.js';
+import { riskFlags } from './risk.js';
 
 export function siteBadge(siteId, sites) {
   const s = sites.find((x) => x.id === siteId);
@@ -82,6 +83,14 @@ export function rulesList(c, max = 4) {
   return `<ul class="rules">${rules.slice(0, max).map((r) => `<li>${icon('clock', 14)}<span>${esc(r)}</span></li>`).join('')}</ul>`;
 }
 
+const RISK_IC = { onsite: 'pen', send: 'send', book: 'phone', days: 'calendar', hours: 'clock' };
+/** Penalty-risk conditions as badges, shown above the card body. Only for places I go to. */
+export function riskBadges(c, max = 4) {
+  const flags = riskFlags(c);
+  if (!flags.length) return '';
+  return `<ul class="risk-row" aria-label="꼭 지킬 조건">${flags.slice(0, max).map((f) => `<li class="risk risk-${f.id}" title="${esc(f.why)}">${icon(RISK_IC[f.id], 13)}${esc(f.label)}</li>`).join('')}</ul>`;
+}
+
 export function campaignCard(c, sites) {
   return `
   <article class="card phase-${c.phase.id}-card" data-peek="${esc(c.key)}">
@@ -93,6 +102,7 @@ export function campaignCard(c, sites) {
       </div>
       ${ddayChip(c)}
     </div>
+    ${c.stage && c.stage !== 'posted' ? riskBadges(c) : ''}
     <div class="chip-row">${stageChip(c)}</div>
     ${offerList(c)}
     ${steps(c)}

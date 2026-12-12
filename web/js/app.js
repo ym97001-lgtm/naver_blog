@@ -13,25 +13,39 @@ import { renderTools } from './views/tools.js';
 import { renderReview } from './views/review.js';
 import { renderSavings } from './views/savings.js';
 import { renderMy } from './views/my.js';
+import { renderRoute } from './views/route.js';
 import { startRecordSync } from './cloud.js';
 
+// Five tabs. 내 체험 and 마이 each hold related screens, switched by a row of links on top.
 const VIEWS = {
   home: { label: '홈', ic: 'home', render: renderHome },
   list: { label: '목록', ic: 'list', render: renderList },
   calendar: { label: '달력', ic: 'calendar', render: renderCalendar },
   mine: { label: '내 체험', ic: 'pen', render: renderMine },
-  review: { label: '콘텐츠', ic: 'camera', render: renderReview },
-  savings: { label: '절약', ic: 'wallet', render: renderSavings },
   my: { label: '마이', ic: 'user', render: renderMy },
-  // Reached from 마이페이지, not the tab bar.
-  tools: { label: '도구', ic: 'tool', render: renderTools, hidden: true },
+  review: { label: '콘텐츠', ic: 'camera', render: renderReview, tab: 'mine' },
+  route: { label: '동선', ic: 'map', render: renderRoute, tab: 'mine' },
+  savings: { label: '절약', ic: 'wallet', render: renderSavings, tab: 'my' },
+  tools: { label: '도구', ic: 'tool', render: renderTools, tab: 'my' },
 };
+const tabOf = (id) => VIEWS[id].tab || id;
+const SUB = {
+  mine: ['mine', 'review', 'route'],
+  my: ['my', 'savings', 'tools'],
+};
+function subNav(id) {
+  const ids = SUB[tabOf(id)];
+  if (!ids) return '';
+  return `<nav class="subnav" aria-label="${VIEWS[tabOf(id)].label} 안의 화면">${ids
+    .map((v) => `<a href="#${v}"${v === id ? ' aria-current="page"' : ''}>${icon(VIEWS[v].ic, 15)}<span>${VIEWS[v].label}</span></a>`)
+    .join('')}</nav>`;
+}
 
 const main = document.getElementById('view');
 const nav = document.getElementById('nav');
 const foot = document.getElementById('foot');
 nav.innerHTML = Object.entries(VIEWS)
-  .filter(([, v]) => !v.hidden)
+  .filter(([, v]) => !v.tab)
   .map(([id, v]) => `<a href="#${id}" data-view="${id}">${icon(v.ic, 22)}<span>${v.label}</span></a>`)
   .join('');
 
@@ -65,7 +79,7 @@ function footer() {
 let shownId = null;
 function route({ keepScroll = false } = {}) {
   const { id, params, anchor } = parseHash();
-  nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.view === (id === 'tools' ? 'my' : id)));
+  nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.view === tabOf(id)));
   if (!data) return;
   if (anchor && shownId === id) {
     document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -74,6 +88,7 @@ function route({ keepScroll = false } = {}) {
   const y = window.scrollY;
   main.innerHTML = '';
   VIEWS[id].render(main, data, params);
+  main.insertAdjacentHTML('afterbegin', subNav(id));
   shownId = id;
   if (keepScroll) { window.scrollTo(0, y); main.querySelectorAll('.reveal').forEach((el) => el.classList.add('in')); return; }
   main.focus({ preventScroll: true });
@@ -91,7 +106,12 @@ async function loadData() {
 }
 
 async function boot() {
-  main.innerHTML = '<div class="loading"><span class="spinner"></span>불러오는 중</div>';
+  // A home-shaped placeholder: numbers appear once, after the data is in, never as a guess first.
+  main.innerHTML = `<div class="skeleton" aria-busy="true" aria-label="현황을 불러오는 중">
+    <div class="sk sk-title"></div><div class="sk sk-line"></div>
+    <div class="sk-stats">${'<div class="sk sk-tile"></div>'.repeat(4)}</div>
+    <div class="sk sk-head"></div>${'<div class="sk sk-row"></div>'.repeat(3)}
+  </div>`;
   const loader = playLoader();
   try {
     data = await loadData();
@@ -187,6 +207,23 @@ document.addEventListener('click', async (e) => {
     setRec(mark.dataset.key, { [mark.dataset.mark]: true });
     say(mark.dataset.mark === 'visited' ? '다녀온 곳으로 옮겼어요. 이제 리뷰 쓸 차례예요' : '사이트 등록 완료로 표시했어요');
   }
+  const from = e.target.closest('[data-copy-from]');
+  if (from) {
+    const box = document.getElementById(from.dataset.copyFrom);
+    if (box) say((await copyText(box.value)) ? '예약 문자를 복사했어요' : '복사하지 못했어요');
+  }
+  const sms = e.target.closest('[data-sms-from]');
+  if (sms) {
+    // Put the (possibly edited) message in the text app's body just before it opens.
+    const box = document.getElementById(sms.dataset.smsFrom);
+    const num = sms.getAttribute('href').replace(/^sms:/, '').split('?')[0];
+    if (box) sms.setAttribute('href', `sms:${num}?body=${encodeURIComponent(box.value)}`);
+  }
+  const unfix = e.target.closest('[data-unfix]');
+  if (unfix) {
+    setRec(unfix.dataset.unfix, { nameFix: '', offerFix: '' });
+    say('원래 문구로 돌렸어요');
+  }
   const clear = e.target.closest('[data-post-clear]');
   if (clear && confirm('저장한 포스팅 링크를 지울까요?')) setRec(clear.dataset.postClear, { postUrl: '' });
 });
@@ -196,18 +233,28 @@ document.addEventListener('change', (e) => {
   const key = t.dataset?.key;
   if (!key) return;
   if (t.dataset.field) {
+    const f = t.dataset.field;
     // Picking a date before any visit is saved also keeps the time field as typed.
-    const quiet = t.dataset.field === 'note' || t.dataset.field === 'hours';
-    const v = t.dataset.field === 'value' ? Number.parseInt(t.value, 10) || undefined : t.value;
+    const quiet = f === 'note' || f === 'hours';
+    const money = f === 'value' || f === 'extra';
+    const v = money ? Number.parseInt(String(t.value).replace(/[^0-9]/g, ''), 10) || undefined : t.value.trim();
     // Same range as store.js sanitize; out of range would silently drop the saved amount.
-    if (t.dataset.field === 'value' && v !== undefined && !(v > 0 && v <= 10_000_000)) {
-      t.value = getRec(key).value || '';
+    if (money && v !== undefined && !(v > 0 && v <= 10_000_000)) {
+      t.value = getRec(key)[f] || '';
       say('금액은 1원부터 1,000만원까지 넣을 수 있어요');
       return;
     }
-    setRec(key, { [t.dataset.field]: v }, { quiet });
-    if (t.dataset.field === 'value') say(v ? '금액을 저장했어요' : '금액을 지웠어요');
-    if (t.dataset.field === 'visit' && t.value) say('방문 날짜를 저장했어요');
+    if (f === 'phone' && v && !/^\s*\+?[0-9][0-9 -]{6,18}\s*$/.test(v)) {
+      t.value = getRec(key).phone || '';
+      say('전화번호는 숫자와 - 만 넣어 주세요');
+      return;
+    }
+    setRec(key, { [f]: v }, { quiet });
+    if (f === 'value') say(v ? '금액을 저장했어요' : '금액을 지웠어요');
+    if (f === 'extra') say(v ? '더 낸 돈을 저장했어요' : '더 낸 돈을 지웠어요');
+    if (f === 'phone') say(v ? '전화번호를 저장했어요' : '전화번호를 지웠어요');
+    if (f === 'nameFix' || f === 'offerFix') say('고친 문구를 저장했어요');
+    if (f === 'visit' && t.value) say('방문 날짜를 저장했어요');
   } else if (t.dataset.flag) {
     setRec(key, { [t.dataset.flag]: t.checked });
     if (t.dataset.flag === 'visited' && t.checked && !getRec(key).visit) say('방문 날짜도 넣어 두면 달력에 남아요');

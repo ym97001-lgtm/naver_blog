@@ -1,10 +1,10 @@
 // Detail sheet (opened by any [data-open], or [data-plan] to jump to the visit planner)
 // and the hover photo preview ([data-peek]).
 import { icon } from './icons.js';
-import { esc, fmtMDW, offerLines } from './model.js';
-import { siteBadge, ddayChip, stageChip, rulesList, naverMapUrl, contentsHref } from './components.js';
+import { esc, fmtMDW, offerLines, textHints, todayISO } from './model.js';
+import { siteBadge, ddayChip, stageChip, rulesList, naverMapUrl, contentsHref, riskBadges } from './components.js';
 import { visitWarnings, leadDays } from './visit-rules.js';
-import { missionLines, checkItems } from './kit.js';
+import { missionLines, checkItems, bookingMessage } from './kit.js';
 
 const img = (src) => `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
 const toggle = (key, flag, on, label, ic) =>
@@ -40,12 +40,52 @@ function planner(c) {
       ${toggle(c.key, 'visited', visited, '다녀왔어요', 'check')}
     </div>
     ${warn.length ? `<ul class="warn">${warn.map((w) => `<li>${icon('alert', 15)}<span>${esc(w)}</span></li>`).join('')}</ul>` : visit ? `<p class="ok">${icon('check', 15)}<span>지침과 맞지 않는 점이 보이지 않아요.</span></p>` : lead ? `<p class="muted small">방문 ${lead}일 전까지 예약해야 해요.</p>` : ''}
+    ${visit ? `<div class="tool-row"><button type="button" class="link-btn" data-ics="${k}">${icon('download', 15)}캘린더에 추가</button></div>` : ''}
+  </section>
+  ${booking(c)}`;
+}
+
+/** Store's search pages on the two map apps people book from. */
+export const kakaoMapUrl = (c) => `https://map.kakao.com/?q=${encodeURIComponent(`${c.name} ${c.region || ''}`.trim())}`;
+
+/** Booking: the message to send (editable), then every way to reach the store from here. */
+function booking(c) {
+  const k = esc(c.key);
+  const msg = bookingMessage(c);
+  const phone = c.rec.phone || '';
+  const tel = phone.replace(/[^0-9+]/g, '');
+  const place = c.info?.placeUrl || naverMapUrl(c);
+  return `<section class="sheet-block" id="book-block">
+    <h3 class="sheet-sub">${icon('phone', 16)}예약 연락</h3>
+    <p class="muted small">위 방문 날짜와 시간이 문자에 들어가요. 보내기 전에 고쳐 써도 돼요.</p>
+    <label class="sr-only" for="book-msg-${k}">예약 문자</label>
+    <textarea class="field book-msg" id="book-msg-${k}" rows="4" maxlength="500">${esc(msg)}</textarea>
     <div class="tool-row">
-      <button type="button" class="link-btn" data-copy="booking" data-key="${k}">${icon('copy', 15)}예약 문자 복사</button>
-      ${visit ? `<button type="button" class="link-btn" data-ics="${k}">${icon('download', 15)}캘린더에 추가</button>` : ''}
-      <a class="link-btn" href="${esc(naverMapUrl(c))}" target="_blank" rel="noopener">${icon('map', 15)}네이버 지도</a>
+      <button type="button" class="link-btn primary" data-copy-from="book-msg-${k}">${icon('copy', 15)}문자 복사</button>
+      ${tel ? `<a class="link-btn" href="sms:${esc(tel)}" data-sms-from="book-msg-${k}">${icon('send', 15)}문자 보내기</a><a class="link-btn" href="tel:${esc(tel)}">${icon('phone', 15)}전화 걸기</a>` : ''}
+    </div>
+    <label class="field-wrap phone-field">${icon('phone', 16)}<span class="sr-only">가게 전화번호</span>
+      <input type="tel" inputmode="tel" data-key="${k}" data-field="phone" value="${esc(phone)}" maxlength="20" placeholder="가게 전화번호 (한 번 넣으면 전화·문자 버튼이 생겨요)"></label>
+    <div class="tool-row">
+      <a class="link-btn" href="${esc(place)}" target="_blank" rel="noopener">${icon('map', 15)}네이버 플레이스 (전화·예약)</a>
+      <a class="link-btn" href="${esc(kakaoMapUrl(c))}" target="_blank" rel="noopener">${icon('map', 15)}카카오맵</a>
     </div>
   </section>`;
+}
+
+/** Fix scraped text that is wrong (typo, stale season menu). Stored per device record, original kept. */
+function textFix(c) {
+  const k = esc(c.key);
+  const hints = textHints(c, todayISO());
+  const fixed = c.rec.nameFix || c.rec.offerFix;
+  return `<details class="sheet-block fix-block"${hints.length && !fixed ? ' open' : ''}>
+    <summary class="sheet-sub">${icon('pen', 16)}문구 고치기${hints.length ? `<span class="count-pill warn-pill">확인 ${hints.length}</span>` : ''}</summary>
+    ${hints.length ? `<ul class="warn">${hints.map((h) => `<li>${icon('alert', 15)}<span>${esc(h)}</span></li>`).join('')}</ul>` : ''}
+    <p class="muted small">사이트에서 가져온 글에 오타가 있으면 여기서 고쳐요. 내 화면에만 바뀌고, 원래 문구는 남아 있어요.</p>
+    <label class="fix-label">가게 이름<input class="field" data-key="${k}" data-field="nameFix" value="${esc(c.rec.nameFix || c.origName || c.name)}" maxlength="80"></label>
+    <label class="fix-label">체험권<textarea class="field" data-key="${k}" data-field="offerFix" rows="3" maxlength="300">${esc(c.rec.offerFix || c.origOffer || c.offer || '')}</textarea></label>
+    ${fixed ? `<button type="button" class="link-btn ghost" data-unfix="${k}">${icon('sync', 15)}원래 문구로</button>` : ''}
+  </details>`;
 }
 
 function reviewPrep(c) {
@@ -97,6 +137,7 @@ function sheetHtml(c, sites) {
   </div>
   <h2 class="sheet-title">${esc(c.name)}</h2>
   <div class="chip-row">${stageChip(c)}${ddayChip(c)}</div>
+  ${riskBadges(c, 5)}
   ${c.photos.length ? `<div class="sheet-photos n${Math.min(c.photos.length, 4)}">${c.photos.slice(0, 4).map(img).join('')}</div>` : ''}
   ${selected ? planner(c) + reviewPrep(c) : ''}
   <h3 class="sheet-sub">${icon('gift', 16)}체험권</h3>
@@ -111,6 +152,7 @@ function sheetHtml(c, sites) {
   </ul>
   ${c.address ? `<p class="sheet-addr">${icon('map', 16)}<span>${esc(c.address)}</span></p>` : ''}
   ${selected ? `<h3 class="sheet-sub">${icon('note', 16)}메모</h3><textarea class="field note" data-key="${esc(c.key)}" data-field="note" rows="3" maxlength="1000" placeholder="동행, 주차, 먹을 메뉴 같은 메모">${esc(c.rec.note || '')}</textarea>` : ''}
+  ${textFix(c)}
   <div class="sheet-actions">
     <a class="link-btn" href="${esc(naverMapUrl(c))}" target="_blank" rel="noopener">${icon('map', 15)}네이버 지도</a>
     <a class="link-btn" href="${esc(c.url)}" target="_blank" rel="noopener">${icon('external', 15)}캠페인 사이트</a>
@@ -132,19 +174,19 @@ export function setupSheet(getData) {
     dlg.innerHTML = `<div class="sheet-inner">${sheetHtml(c, d.sites)}</div>`;
     dlg.scrollTop = y;
   };
-  const open = (key, toPlan) => {
+  const open = (key, to) => {
     openKey = key;
     render();
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
-    if (toPlan) requestAnimationFrame(() => dlg.querySelector('#plan-block')?.scrollIntoView({ block: 'start' }));
+    if (to) requestAnimationFrame(() => dlg.querySelector(`#${to}-block`)?.scrollIntoView({ block: 'start' }));
   };
 
   document.addEventListener('click', (e) => {
     const closer = e.target.closest('[data-close]');
     if (closer && dlg.contains(closer)) { dlg.close(); return; }
-    const t = e.target.closest('[data-open], [data-plan]');
-    if (t) { e.preventDefault(); open(t.dataset.open || t.dataset.plan, Boolean(t.dataset.plan)); }
+    const t = e.target.closest('[data-open], [data-plan], [data-book]');
+    if (t) { e.preventDefault(); open(t.dataset.open || t.dataset.plan || t.dataset.book, t.dataset.plan ? 'plan' : t.dataset.book ? 'book' : ''); }
   });
   // Click on the backdrop closes.
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });

@@ -30,24 +30,6 @@ export function playLoader() {
   });
 }
 
-function countUp(root) {
-  root.querySelectorAll('.stat-num, .stage-tile b, .ledger-num').forEach((el) => {
-    const node = el.firstChild;
-    if (!node || node.nodeType !== 3) return;
-    const end = Number(node.textContent);
-    if (!Number.isFinite(end) || end <= 0) return;
-    const decimals = String(end).includes('.') ? 1 : 0;
-    const t0 = performance.now(), dur = 900;
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
-      node.textContent = (end * (1 - (1 - k) ** 3)).toFixed(decimals);
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    node.textContent = '0';
-    requestAnimationFrame(tick);
-  });
-}
-
 export function playEntrance(main) {
   requestAnimationFrame(() => dispatchEvent(new Event('scroll'))); // sync rail and drift
   if (calm.matches) return;
@@ -55,7 +37,6 @@ export function playEntrance(main) {
   void main.offsetWidth; // restart the animation
   main.classList.add('is-entering');
   setTimeout(() => main.classList.remove('is-entering'), 1400);
-  countUp(main);
 }
 
 export function setupMotion(main) {
