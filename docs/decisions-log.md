@@ -40,3 +40,4 @@ Claude와 나눈 대화에서 정해진 것만 날짜순으로 남긴다. 대화
 | 2026-12-12 | 체험단 | 강남맛집 로그인은 네이버 아이디 `eenoeyhad` | `campaign-sites.md`, `CLAUDE.md` 0-0 |
 | 2026-12-12 | 현황판 | 목록을 유형별(신청한 곳, 선정된 곳, 다녀온 곳, 리뷰 완료, 발표 지남)로 나눠 보여줌 | `docs/systems/04-campaign-dashboard.md` |
 | 2026-12-12 | 콘텐츠 | 휴대폰 사진·동영상을 `blog/review/<날짜>_<가게명>/contents/`에 저장하고 웹에서 콘텐츠 메모. 나중에 글쓰기 때 사진 업로드 자동화와 메모 기반 작성. PC 로컬 서버 방식 | `docs/systems/06-review-contents.md`, `docs/adr/0004` |
+| 2026-12-12 | 체험단 | 강남맛집 신청서에 따옴표 금지(서버가 역슬래시 붙임), 키워드는 「」. 입력사항 칸 없는 캠페인은 신청 한마디만 | `docs/systems/03-campaign-apply.md`, 예약 작업 |
