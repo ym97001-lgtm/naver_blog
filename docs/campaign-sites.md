@@ -4,7 +4,7 @@
 
 | 사이트 | 주소 | 브라우저 | 로그인 | 비고 |
 |---|---|---|---|---|
-| 강남맛집 | https://강남맛집.net (`xn--939au0g4vj8sq.net`) | Chrome(`claude-in-chrome`) | 네이버 간편 로그인 (`공뚜니`). 세션이 풀리면 Claude가 "네이버로 로그인" 버튼으로 재로그인 | 신청 내역: 상단 `공뚜니` → `나의 캠페인` (`/mypage/index.php`), 탭: 신청한·선정된·등록한·종료된·미등록 |
+| 강남맛집 | https://강남맛집.net (`xn--939au0g4vj8sq.net`) | Chrome(`claude-in-chrome`) | 네이버 간편 로그인, **네이버 아이디 `eenoeyhad`** (블로그 이름 `공뚜니`). 세션이 풀리면 Claude가 "네이버로 로그인" 버튼으로 재로그인 | 신청 내역: 상단 `공뚜니` → `나의 캠페인` (`/mypage/index.php`), 탭: 신청한·선정된·등록한·종료된·미등록 |
 
 | 리뷰플레이스 | https://www.reviewplace.co.kr | Chrome(`claude-in-chrome`) | 네이버 간편 로그인 (`een2`). 세션이 풀리면 Claude가 "네이버로 로그인" 버튼으로 재로그인 | 지역 > 맛집 (`/pr/?ct1=지역&ct2=맛집`, 활동지역 서울 전체). 신청서는 `/pr/?id=<id>&request=wrq`. 신청 내역 `/my/cmp_req.php` |
 
