@@ -84,7 +84,9 @@ export function setupPeek(getData) {
     let y = r.top;
     if (x === r.left || (x > r.left && x < r.right)) y = r.bottom + gap;
     y = Math.min(Math.max(8, y), innerHeight - h - 8);
-    box.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    // left/top (not transform) so the pop-in animation can own transform.
+    box.style.left = `${Math.round(x)}px`;
+    box.style.top = `${Math.round(y)}px`;
   };
   const hide = () => { clearTimeout(timer); box.hidden = true; current = null; };
 

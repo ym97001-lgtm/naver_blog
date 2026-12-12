@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="116" fill="#1b2333"/>
-  <rect x="104" y="132" width="304" height="268" rx="44" fill="#f4f6f9"/>
-  <path d="M104 176a44 44 0 0 1 44-44h216a44 44 0 0 1 44 44v28H104Z" fill="#14b8a6"/>
-  <rect x="168" y="100" width="28" height="68" rx="14" fill="#f4f6f9"/>
-  <rect x="316" y="100" width="28" height="68" rx="14" fill="#f4f6f9"/>
-  <path d="M256 236c-38 0-66 28-66 63 0 46 66 93 66 93s66-47 66-93c0-35-28-63-66-63Z" fill="#14b8a6"/>
-  <circle cx="256" cy="298" r="24" fill="#f4f6f9"/>
+  <rect width="512" height="512" rx="116" fill="#b0553a"/>
+  <rect x="104" y="132" width="304" height="268" rx="44" fill="#fffdf9"/>
+  <path d="M104 176a44 44 0 0 1 44-44h216a44 44 0 0 1 44 44v28H104Z" fill="#2b2520"/>
+  <rect x="168" y="100" width="28" height="68" rx="14" fill="#fffdf9"/>
+  <rect x="316" y="100" width="28" height="68" rx="14" fill="#fffdf9"/>
+  <path d="M256 236c-38 0-66 28-66 63 0 46 66 93 66 93s66-47 66-93c0-35-28-63-66-63Z" fill="#b0553a"/>
+  <circle cx="256" cy="298" r="24" fill="#fffdf9"/>
 </svg>

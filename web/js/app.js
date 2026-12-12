@@ -32,6 +32,35 @@ function parseHash() {
   return { id: VIEWS[base] ? base : 'home', params: new URLSearchParams(query || ''), anchor: name !== base ? name : null };
 }
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Big numbers count up from zero when a view first appears.
+function countUp(root) {
+  if (calm.matches) return;
+  root.querySelectorAll('.stat-num, .stage-tile b').forEach((el) => {
+    const end = Number(el.textContent);
+    if (!Number.isFinite(end) || end <= 0) return;
+    const t0 = performance.now(), dur = 700;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      el.textContent = String(Math.round(end * (1 - (1 - k) ** 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(tick);
+  });
+}
+
+let enterTimer = 0;
+function playEntrance() {
+  main.classList.remove('is-entering');
+  void main.offsetWidth; // restart the animation
+  main.classList.add('is-entering');
+  clearTimeout(enterTimer);
+  enterTimer = setTimeout(() => main.classList.remove('is-entering'), 1100);
+  countUp(main);
+}
+
 let shownId = null;
 function route({ keepScroll = false } = {}) {
   const { id, params, anchor } = parseHash();
@@ -48,6 +77,7 @@ function route({ keepScroll = false } = {}) {
   if (keepScroll) { window.scrollTo(0, y); return; }
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  playEntrance();
 }
 
 async function loadData() {
