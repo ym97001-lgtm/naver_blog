@@ -732,3 +732,8 @@ code { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-si
 .my-tool .ic { color: var(--accent); }
 .my-tool small { color: var(--muted); }
 .filters > * { min-width: 0; }
+.rv-synced { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: var(--slate-soft); color: var(--slate); font-size: 11px; font-weight: 700; }
+.rv-noimg .ic { color: var(--faint); }
+.warn-line { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ochre); font-weight: 600; font-size: 14px; }
+.rv-who { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; }
+.rv-alt { margin-top: 12px; }

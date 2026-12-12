@@ -10,7 +10,13 @@
 - 나중에 블로그를 쓸 때 사진·동영상 업로드를 자동으로 하고, 메모를 바탕으로 글을 쓴다.
 - 편의성을 높이고 구조를 탄탄하게. 시스템 구조 변경은 md 문서와 GitHub에 남긴다.
 
-## 구조
+## 올리는 길 두 가지 (2026-12-13~)
+
+- **기본: 웹에서 바로.** 현황판(`https://blog-manager-eeoneyhad.vercel.app/#review`)에서 네이버로 로그인하고 가게를 골라 올린다. 어디서든, 주소 복사나 Wi-Fi 맞추기 없이 된다. 파일은 클라우드(Vercel Blob, 나만 열람)에 잠시 있다가 PC가 `review/<날짜>_<가게명>/contents/`로 내려받는다. 설계와 보안은 [07-account-cloud-sync.md](07-account-cloud-sync.md), 결정은 [ADR 0005](../adr/0005-cloud-upload-naver-login.md).
+- **보조: 집 Wi-Fi + PC 서버.** 아래 구조. 로그인 없이 PIN으로 원본을 바로 PC에 넣는다. PC 서버 창이 켜져 있으면 3분마다 클라우드 업로드도 함께 내려받는다.
+- 두 길 모두 같은 화면(콘텐츠 탭)과 같은 폴더 형식(`scripts/review/folders.mjs`)을 쓴다.
+
+## 구조 (PC 서버)
 
 ```
 휴대폰 브라우저 ──(같은 Wi-Fi, PIN)──▶ PC 콘텐츠 서버 (scripts/review/server.mjs, 포트 5180)

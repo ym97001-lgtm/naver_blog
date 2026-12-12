@@ -13,6 +13,7 @@ import { renderTools } from './views/tools.js';
 import { renderReview } from './views/review.js';
 import { renderSavings } from './views/savings.js';
 import { renderMy } from './views/my.js';
+import { startRecordSync } from './cloud.js';
 
 const VIEWS = {
   home: { label: '홈', ic: 'home', render: renderHome },
@@ -101,7 +102,23 @@ async function boot() {
   }
   await loader;
   footer();
+  afterLogin();
   route();
+  startRecordSync();
+}
+
+const LOGIN_MSG = {
+  ok: '네이버로 로그인했어요', denied: '이 계정은 이 현황판의 주인이 아니에요', cancel: '로그인을 취소했어요',
+  unset: '네이버 로그인 설정이 아직 안 됐어요', state: '로그인이 만료됐어요. 다시 눌러 주세요',
+};
+/** Naver sends the browser to #my?login=...; say how it went and go back to where I started. */
+function afterLogin() {
+  const m = location.hash.match(/[?&]login=(\w+)/);
+  if (!m) return;
+  setTimeout(() => say(LOGIN_MSG[m[1]] || '로그인하지 못했어요. 다시 해 주세요'), 300);
+  let back = null;
+  try { back = sessionStorage.getItem('after-login'); sessionStorage.removeItem('after-login'); } catch { /* storage blocked */ }
+  history.replaceState(null, '', m[1] === 'ok' && back ? back : '#my');
 }
 
 async function refresh(btn) {

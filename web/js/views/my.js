@@ -6,6 +6,7 @@ import { secHead } from '../components.js';
 import { getSettings, saveSettings } from '../store.js';
 import { PLATFORMS, PLATFORM_SOURCE } from '../platforms.js';
 import { copyText } from '../kit.js';
+import { whoAmI, signOut } from '../cloud.js';
 
 const BLOG = { name: '공뚜니의 먹짱일기', url: 'https://blog.naver.com/eenoeyh', id: 'eenoeyh' };
 
@@ -18,9 +19,8 @@ export function renderMy(root, data) {
     <div class="panel reveal my-account">
       <div class="my-row">${icon('user', 18)}<span class="my-k">블로거 이름</span><b>${esc(s.name)}</b><a class="link-btn ghost" href="#tools">${icon('pen', 14)}바꾸기</a></div>
       <div class="my-row">${icon('home', 18)}<span class="my-k">블로그</span><a class="my-v" href="${BLOG.url}" target="_blank" rel="noopener">${BLOG.name}<small>blog.naver.com/${BLOG.id}</small></a></div>
-      <div class="my-row">${icon('lock', 18)}<span class="my-k">네이버 로그인</span><span class="chip muted my-chip">연결 전</span>
-        <button type="button" class="link-btn" disabled>${icon('link', 14)}네이버로 로그인</button></div>
-      <p class="muted small">네이버 로그인은 서버 설정(네이버 개발자센터 앱 등록)이 끝나면 켜져요. 로그인하면 휴대폰 어디서든 사진을 올리고 기록이 기기 사이에 맞춰져요.</p>
+      <div class="my-row" id="my-login">${icon('lock', 18)}<span class="my-k">네이버 로그인</span><span class="chip muted my-chip">확인 중</span></div>
+      <p class="muted small">로그인하면 휴대폰 어디서든 사진을 올리고, 방문일과 메모 같은 기록이 휴대폰과 PC에서 똑같이 보여요.</p>
     </div>
   </section>
 
@@ -47,6 +47,7 @@ export function renderMy(root, data) {
     </div>
   </section>`;
 
+  drawLogin(root.querySelector('#my-login'));
   const state = { f: 'all', q: '' };
   const want = () => new Set(getSettings().want);
   const statusOf = (p) => (p.id ? 'on' : want().has(p.name) ? 'want' : 'off');
@@ -103,4 +104,19 @@ function siteCard(site, data) {
       <a class="link-btn ghost" href="#list?site=${esc(site.id)}">${icon('list', 14)}목록에서 보기</a>
     </div>
   </article>`;
+}
+
+async function drawLogin(row) {
+  const me = await whoAmI();
+  if (!row.isConnected) return;
+  const lead = `${icon('lock', 18)}<span class="my-k">네이버 로그인</span>`;
+  if (me?.user) {
+    row.innerHTML = `${lead}<span class="chip good my-chip">${icon('check', 12)}${esc(me.user.nick || '로그인됨')}</span>
+      <button type="button" class="link-btn ghost" id="my-out">로그아웃</button>`;
+    row.querySelector('#my-out').addEventListener('click', async () => { await signOut(); location.reload(); });
+  } else if (me?.configured) {
+    row.innerHTML = `${lead}<span class="chip muted my-chip">로그인 전</span><a class="link-btn primary" href="api/auth/naver">${icon('user', 14)}네이버로 로그인</a>`;
+  } else {
+    row.innerHTML = `${lead}<span class="chip warm my-chip">설정 대기</span><span class="muted small">네이버 개발자센터 앱 등록 후 켜져요</span>`;
+  }
 }
