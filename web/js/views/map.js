@@ -132,7 +132,7 @@ async function drawMap(root, { go, pending, sites }, params) {
 
 export function renderMap(root, { list, sites }, params) {
   const go = list.filter((c) => c.phase.id === 'review');
-  const pending = list.filter((c) => (c.phase.id === 'open' || c.phase.id === 'waiting') && (c.address || c.lat));
+  const pending = list.filter((c) => c.phase.id === 'waiting' && (c.address || c.lat));
   root.innerHTML = `
   <header class="view-head"><h1>${icon('map', 22)} 지도</h1>
     <label class="toggle"><input type="checkbox" id="show-pending"><span>신청한 곳도 보기 (${pending.length})</span></label>

@@ -22,6 +22,15 @@ export function fmtMDW(iso) {
   if (!iso) return '-';
   return `${fmtMD(iso)}(${weekday(iso)})`;
 }
+/** "18:30" → "오후 6:30". */
+export function fmtTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const ap = h < 12 ? '오전' : '오후';
+  const hh = h % 12 || 12;
+  return `${ap} ${hh}${m ? `:${String(m).padStart(2, '0')}` : '시'}`;
+}
+
 export function fmtKo(iso) {
   if (!iso) return '-';
   const [, m, d] = iso.split('-');
@@ -36,8 +45,8 @@ export function dLabel(n) {
 /**
  * Phase drives colour, label and sort order.
  * review : selected, review not posted yet
- * waiting: applied, application closed, announcement not yet
- * open   : applied, still recruiting
+ * waiting: I applied and the announcement has not come yet. `closed` tells whether
+ *          the site's recruiting window has ended (the owner counts both as waiting).
  * missed : applied, announcement passed without selection
  * done   : review posted (site says so, or I saved my post link)
  */
@@ -46,8 +55,11 @@ export function phaseOf(c, rec = {}, today = todayISO()) {
     return { id: 'done', label: '리뷰 완료', target: null };
   }
   if (c.status === 'selected') return { id: 'review', label: '선정', target: c.reviewEnd };
-  if (c.applyEnd && today <= c.applyEnd) return { id: 'open', label: '모집중', target: c.announce };
-  if (c.announce && today <= c.announce) return { id: 'waiting', label: '발표 대기', target: c.announce };
+  const until = c.announce || c.applyEnd;
+  if (until && today <= until) {
+    const closed = Boolean(c.applyEnd) && today > c.applyEnd;
+    return { id: 'waiting', label: '발표 대기', target: c.announce, closed };
+  }
   return { id: 'missed', label: '발표 지남', target: c.announce };
 }
 
@@ -58,14 +70,18 @@ export const STAGES = {
   write: { label: '리뷰 쓸 차례', ic: 'pen' },
   posted: { label: '리뷰 완료', ic: 'check' },
 };
-export function stageOf(c, rec, today = todayISO()) {
+/** Visiting is confirmed by me ("다녀왔어요"), not guessed from the date. */
+export function stageOf(c, rec) {
   if (c.status !== 'selected' && c.status !== 'reviewed' && c.status !== 'ended') return null;
   if (rec.postUrl || c.status !== 'selected') return 'posted';
-  if (!rec.visit) return 'plan';
-  return rec.visit >= today ? 'visit' : 'write';
+  if (rec.visited) return 'write';
+  return rec.visit ? 'visit' : 'plan';
 }
 
-export const PHASE_ORDER = { review: 0, waiting: 1, open: 2, missed: 3, done: 4 };
+/** The visit day has passed but I have not said I went. */
+export const visitOverdue = (c, today = todayISO()) => c.stage === 'visit' && c.rec.visit < today;
+
+export const PHASE_ORDER = { review: 0, waiting: 1, missed: 3, done: 4 };
 
 export function enrich(campaigns, today = todayISO()) {
   return campaigns.map((c) => withRec(c, today));
@@ -76,7 +92,7 @@ export function withRec(c, today = todayISO()) {
   const rec = getRec(c.key);
   const phase = phaseOf(c, rec, today);
   const dday = phase.target ? daysBetween(today, phase.target) : null;
-  const stage = stageOf(c, rec, today);
+  const stage = stageOf(c, rec);
   const x = { ...c, rec, phase, dday, stage, photos: c.photos || [] };
   x.search = searchText(x);
   return x;
@@ -94,10 +110,10 @@ export function sortByUrgency(list) {
 /** Calendar events: my visit, review deadline, announcement. */
 export function eventsOf(c) {
   const ev = [];
-  if (c.rec.visit) ev.push({ date: c.rec.visit, kind: 'visit', label: '방문', c });
+  if (c.rec.visit) ev.push({ date: c.rec.visit, kind: 'visit', label: '방문', time: c.rec.time, c });
   if (c.phase.id === 'review') {
     ev.push({ date: c.reviewEnd, kind: 'deadline', label: '리뷰 마감', c });
-  } else if (c.phase.id === 'open' || c.phase.id === 'waiting') {
+  } else if (c.phase.id === 'waiting') {
     if (c.announce) ev.push({ date: c.announce, kind: 'announce', label: '발표', c });
   }
   return ev.filter((e) => e.date);
@@ -132,7 +148,8 @@ function searchText(c) {
   return [
     c.name, c.region, c.offer, c.address, SITE_NAME[c.site], c.phase.label,
     c.stage ? STAGES[c.stage].label : '', c.rec.postUrl ? '리뷰 완료 포스팅 작성 완료' : '',
-    c.rec.visit ? `방문 ${dateForms(c.rec.visit)}` : '',
+    c.rec.visit ? `방문 ${dateForms(c.rec.visit)}` : '', c.rec.visited ? '방문 완료 다녀옴' : '',
+    c.rec.note || '', (c.info?.keywords || []).join(' '),
     dateForms(c.announce), dateForms(c.reviewEnd), dateForms(c.reviewStart), dateForms(c.applyEnd),
   ].join(' ').toLowerCase();
 }
