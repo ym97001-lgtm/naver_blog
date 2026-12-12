@@ -9,8 +9,8 @@ Claude와 사람 모두 이 문서부터 읽는다. 시스템이 바뀌면 같�
 |---|---|---|---|
 | 1 | 블로그 글 자동 포스팅 (`/post`) | [01-blog-posting.md](01-blog-posting.md) | 조사·초안 동작, 업로드는 사진 2장째부터 막힘 |
 | 2 | 문체 분석 (`/analyze-style`) | [02-style-analysis.md](02-style-analysis.md) | 동작 (2026-10-27 1차 분석) |
-| 3 | 체험단 신청·취소 | [03-campaign-apply.md](03-campaign-apply.md) | 강남맛집 매일 자동 신청 운영 중, 리뷰노트·리뷰플레이스 수동 |
-| 4 | 체험단 현황판 (웹) | [04-campaign-dashboard.md](04-campaign-dashboard.md) | Vercel 배포 운영 중 |
+| 3 | 체험단 신청·취소 | [03-campaign-apply.md](03-campaign-apply.md) | 예약 작업 `체험단 신청`이 매일 세 사이트(강남맛집·리뷰플레이스·리뷰노트) 신청 + 선정 분석 + 현황판 갱신 |
+| 4 | 체험단 신청현황 사이트 (현황판) | [04-campaign-dashboard.md](04-campaign-dashboard.md) | Vercel 운영 중, Vercel CLI로 직접 배포 |
 | 5 | 블로그 활성화 (이웃·댓글·공감) | [05-blog-activation.md](05-blog-activation.md) | 규칙만 있음, 미구현 |
 
 사용자 지시·결정의 날짜별 기록: [../decisions-log.md](../decisions-log.md)
@@ -29,6 +29,7 @@ Claude와 사람 모두 이 문서부터 읽는다. 시스템이 바뀌면 같�
 
 ## 지킬 것 (모든 시스템)
 
+- **GitHub에는 시스템 뼈대만 올린다.** 선정 기준·신청 멘트·사이트 목록·절차·스크립트·예약 작업 프롬프트가 바뀌면 push한다. 신청·선정한 가게, 체험권·리뷰기간 같은 캠페인 내용, 현황판 데이터는 올리지 않는다.
 - **공개 저장소다.** 비밀번호·이메일·전화번호·API 비밀 키·대화 원문은 커밋하지 않는다. 대화는 원문 대신 결정 사항만 [decisions-log](../decisions-log.md)에 요약한다.
 - 비밀번호는 Claude가 받거나 입력하지 않는다. 로그인은 항상 사용자가 한다. 캡차가 뜨면 멈추고 알린다.
 - 신청서 제출·취소, 글 발행, 댓글 게시처럼 밖으로 드러나는 일은 각 문서의 확인 규칙을 따른다.

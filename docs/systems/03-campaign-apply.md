@@ -3,16 +3,16 @@
 체험단 사이트에서 조건에 맞는 맛집 캠페인을 골라 신청하고, 기록하고, 조건에 안 맞으면 취소한다.
 
 - 사이트 목록·사이트별 주소·신청서 답변 기준·**신청 규칙 전체**: [../campaign-sites.md](../campaign-sites.md) (규칙의 원본은 여기 하나)
-- 신청·선정·취소 기록: [../campaigns-log.md](../campaigns-log.md)
-- 매일 자동 신청 예약 작업 프롬프트 사본: [scheduled-tasks/gangnam-matzip-daily-apply.md](scheduled-tasks/gangnam-matzip-daily-apply.md)
+- 신청·선정·취소 기록: `docs/campaigns-log.md` (로컬 기록, GitHub에는 올리지 않음)
+- 예약 작업 `체험단 신청` 프롬프트 사본 (신청 → 선정 분석 → 현황판 갱신): [scheduled-tasks/gangnam-matzip-daily-apply.md](scheduled-tasks/gangnam-matzip-daily-apply.md)
 
 ## 사이트
 
 | 사이트 | 운영 방식 |
 |---|---|
-| 강남맛집 (`강남맛집.net`) | 매일 1회 예약 작업이 자동 신청 |
-| 리뷰플레이스 | 요청 시 수동 신청 |
-| 리뷰노트 | 요청 시 수동 신청 (자동 신청 범위는 아직 미정) |
+| 강남맛집 (`강남맛집.net`) | 예약 작업 `체험단 신청`이 매일 자동 신청 |
+| 리뷰플레이스 | 예약 작업 `체험단 신청`이 매일 자동 신청 |
+| 리뷰노트 | 예약 작업 `체험단 신청`이 매일 자동 신청 (선정 후 취소 시 페널티라 더 엄격하게) |
 
 브라우저는 Chrome(`Claude in Chrome`). 로그인은 사용자가 직접 한다. 강남맛집은 네이버 간편 로그인이라 Claude가 대신 할 수 없다 (Chrome 확장에서 naver.com 차단 + 비밀번호 입력 금지). 세션이 자주 풀리므로 로그아웃이면 신청하지 말고 사용자에게 알린다.
 

@@ -22,10 +22,10 @@
 
 체험단 사이트는 로그인이 필요해 Vercel 서버가 직접 읽을 수 없다. 로그인된 Chrome에서 읽어 와 저장소에 반영하고, push하면 Vercel이 다시 배포한다.
 
-1. Chrome(`claude-in-chrome`)에서 각 사이트 `나의 캠페인` 페이지를 열고 `collect-<site>.js`를 실행한다.
+1. Chrome(`claude-in-chrome`)에서 각 사이트 `나의 캠페인` 페이지를 열고 `collect-<site>.js`를 실행한다. (예약 작업 `체험단 신청`이 매일 수행)
 2. 결과를 `analysis/campaigns/<site>-raw.json`에 저장한다 (형식: `fields` + `rows`, `collected` 날짜).
 3. `node scripts/campaigns/build-data.mjs`
-4. 커밋 → push → Vercel 자동 배포.
+4. `web/`에서 Vercel CLI로 배포 (`vercel deploy --prod --yes`). GitHub에는 올리지 않는다.
 
 ## 새 체험단 사이트 추가
 
