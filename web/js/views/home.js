@@ -1,5 +1,5 @@
 import { icon } from '../icons.js';
-import { esc, fmtMD, fmtMDW, fmtKo, todayISO, daysBetween, sortByUrgency, eventsOf, dLabel, fmtTime } from '../model.js';
+import { esc, fmtMD, fmtMDW, fmtKo, todayISO, daysBetween, sortByUrgency, eventsOf, dLabel, fmtTime, savedValue } from '../model.js';
 import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, naverMapUrl, secHead, contentsHref } from '../components.js';
 import { mountSearch } from '../search.js';
 import { takeRefreshNote } from '../refresh-note.js';
@@ -98,16 +98,9 @@ function weekAgenda(list) {
 }
 
 /** Won value written in an offer ("3만원", "약 10만원", "66000원"); 0 when there is none. */
-function offerValue(offer) {
-  const man = String(offer).match(/(\d+(?:\.\d+)?)\s*만\s*원/);
-  if (man) return Number(man[1]) * 10000;
-  const won = String(offer).match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s*원/);
-  return won ? Number(won[1].replace(/,/g, '')) : 0;
-}
-
 function ledger(list) {
   const mine = list.filter((c) => c.stage);
-  const priced = mine.map((c) => offerValue(c.offer)).filter(Boolean);
+  const priced = mine.map(savedValue).filter(Boolean);
   const total = priced.reduce((a, b) => a + b, 0);
   const posted = mine.filter((c) => c.stage === 'posted').length;
   return `<div class="ledger reveal">
