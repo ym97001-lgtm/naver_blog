@@ -53,6 +53,8 @@ function sanitize(r) {
     hours: text(r.hours, 300),
     note: text(r.note, 1000),
     checks: Object.keys(checks).length ? checks : undefined,
+    // Value of what I received, in won, when the offer text has no amount (or I know better).
+    value: Number.isInteger(r.value) && r.value > 0 && r.value <= 10_000_000 ? r.value : undefined,
   };
   for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
   return out;
@@ -109,6 +111,8 @@ export function getSettings() {
     name: text(s.name, 20) || DEFAULTS.name,
     party: Number.isInteger(s.party) && s.party > 0 && s.party < 20 ? s.party : DEFAULTS.party,
     pcUrl: pcUrl(s.pcUrl),
+    // Platforms I asked to connect next (names from the platform catalog).
+    want: Array.isArray(s.want) ? s.want.filter((x) => typeof x === 'string').slice(0, 100) : [],
   };
 }
 

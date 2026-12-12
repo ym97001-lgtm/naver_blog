@@ -11,20 +11,26 @@ import { renderCalendar } from './views/calendar.js';
 import { renderMine } from './views/mine.js';
 import { renderTools } from './views/tools.js';
 import { renderReview } from './views/review.js';
+import { renderSavings } from './views/savings.js';
+import { renderMy } from './views/my.js';
 
 const VIEWS = {
   home: { label: '홈', ic: 'home', render: renderHome },
   list: { label: '목록', ic: 'list', render: renderList },
   calendar: { label: '달력', ic: 'calendar', render: renderCalendar },
-  mine: { label: '내 체험', ic: 'user', render: renderMine },
+  mine: { label: '내 체험', ic: 'pen', render: renderMine },
   review: { label: '콘텐츠', ic: 'camera', render: renderReview },
-  tools: { label: '도구', ic: 'tool', render: renderTools },
+  savings: { label: '절약', ic: 'wallet', render: renderSavings },
+  my: { label: '마이', ic: 'user', render: renderMy },
+  // Reached from 마이페이지, not the tab bar.
+  tools: { label: '도구', ic: 'tool', render: renderTools, hidden: true },
 };
 
 const main = document.getElementById('view');
 const nav = document.getElementById('nav');
 const foot = document.getElementById('foot');
 nav.innerHTML = Object.entries(VIEWS)
+  .filter(([, v]) => !v.hidden)
   .map(([id, v]) => `<a href="#${id}" data-view="${id}">${icon(v.ic, 22)}<span>${v.label}</span></a>`)
   .join('');
 
@@ -58,7 +64,7 @@ function footer() {
 let shownId = null;
 function route({ keepScroll = false } = {}) {
   const { id, params, anchor } = parseHash();
-  nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.view === id));
+  nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.view === (id === 'tools' ? 'my' : id)));
   if (!data) return;
   if (anchor && shownId === id) {
     document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -175,7 +181,15 @@ document.addEventListener('change', (e) => {
   if (t.dataset.field) {
     // Picking a date before any visit is saved also keeps the time field as typed.
     const quiet = t.dataset.field === 'note' || t.dataset.field === 'hours';
-    setRec(key, { [t.dataset.field]: t.value }, { quiet });
+    const v = t.dataset.field === 'value' ? Number.parseInt(t.value, 10) || undefined : t.value;
+    // Same range as store.js sanitize; out of range would silently drop the saved amount.
+    if (t.dataset.field === 'value' && v !== undefined && !(v > 0 && v <= 10_000_000)) {
+      t.value = getRec(key).value || '';
+      say('금액은 1원부터 1,000만원까지 넣을 수 있어요');
+      return;
+    }
+    setRec(key, { [t.dataset.field]: v }, { quiet });
+    if (t.dataset.field === 'value') say(v ? '금액을 저장했어요' : '금액을 지웠어요');
     if (t.dataset.field === 'visit' && t.value) say('방문 날짜를 저장했어요');
   } else if (t.dataset.flag) {
     setRec(key, { [t.dataset.flag]: t.checked });

@@ -164,3 +164,35 @@ export function matches(c, q) {
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+// ---------- savings ----------
+/** Won amount written in the offer ("3만원 체험권", "39,000원 상당"), or 0 when none. */
+const AMOUNTS = [
+  // 3만원, 3.5만원, 3만5천원, 1만 5천원
+  [/(?<![\d.,])(\d+(?:\.\d+)?)\s*만(?:\s*(\d)\s*천)?\s*원/g, (m) => Number(m[1]) * 10000 + Number(m[2] || 0) * 1000],
+  // 39,000원, 39000원
+  [/(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{4,7})\s*원/g, (m) => Number(m[1].replace(/,/g, ''))],
+  // 5천원
+  [/(?<![\d.,])(\d)\s*천\s*원/g, (m) => Number(m[1]) * 1000],
+];
+export function offerValue(offer) {
+  // The first amount written wins: "39,000원 상당 (2인 7만원)" is 39,000.
+  let best = null;
+  for (const [re, val] of AMOUNTS) {
+    for (const m of String(offer).matchAll(re)) if (!best || m.index < best.at) best = { at: m.index, v: val(m) };
+  }
+  return best ? best.v : 0;
+}
+
+/** What one selected campaign saved me: my own figure first, then the offer text. */
+export const savedValue = (c) => c.rec.value || offerValue(c.offer);
+
+/** Spending groups for the savings view. */
+export const KINDS = [
+  ['food', '음식'], ['culture', '문화생활'], ['beauty', '뷰티'], ['etc', '기타'],
+];
+const KIND_OF = { meal: 'food', meat: 'food', cafe: 'food', bar: 'food', seafood: 'food', noodle: 'food', beauty: 'beauty', activity: 'culture' };
+export const kindOf = (c) => KIND_OF[c.category] || 'etc';
+
+/** The day a saving counts on: my visit, else the review start, else the announcement. */
+export const savedOn = (c) => c.rec.visit || c.reviewStart || c.announce || '';
