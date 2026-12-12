@@ -12,6 +12,7 @@ Claude와 사람 모두 이 문서부터 읽는다. 시스템이 바뀌면 같�
 | 3 | 체험단 신청·취소 | [03-campaign-apply.md](03-campaign-apply.md) | 예약 작업 `체험단 신청`이 매일 세 사이트(강남맛집·리뷰플레이스·리뷰노트) 신청 + 선정 분석 + 현황판 갱신 |
 | 4 | 체험단 신청현황 사이트 (현황판) | [04-campaign-dashboard.md](04-campaign-dashboard.md) | Vercel 운영 중, Vercel CLI로 직접 배포 |
 | 5 | 블로그 활성화 (이웃·댓글·공감) | [05-blog-activation.md](05-blog-activation.md) | 규칙만 있음, 미구현 |
+| 6 | 체험 콘텐츠 수집 (휴대폰 사진·동영상·메모 → `review/`) | [06-review-contents.md](06-review-contents.md) | PC 서버 `review-server.cmd`, 집 Wi-Fi에서 동작 (2026-12-12) |
 
 사용자 지시·결정의 날짜별 기록: [../decisions-log.md](../decisions-log.md)
 

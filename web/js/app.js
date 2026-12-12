@@ -10,12 +10,14 @@ import { renderList } from './views/list.js';
 import { renderCalendar } from './views/calendar.js';
 import { renderMine } from './views/mine.js';
 import { renderTools } from './views/tools.js';
+import { renderReview } from './views/review.js';
 
 const VIEWS = {
   home: { label: '홈', ic: 'home', render: renderHome },
   list: { label: '목록', ic: 'list', render: renderList },
   calendar: { label: '달력', ic: 'calendar', render: renderCalendar },
   mine: { label: '내 체험', ic: 'user', render: renderMine },
+  review: { label: '콘텐츠', ic: 'camera', render: renderReview },
   tools: { label: '도구', ic: 'tool', render: renderTools },
 };
 

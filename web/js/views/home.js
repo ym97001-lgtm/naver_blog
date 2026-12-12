@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
 import { esc, fmtMD, fmtMDW, fmtKo, todayISO, daysBetween, sortByUrgency, eventsOf, dLabel, fmtTime } from '../model.js';
-import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, naverMapUrl, secHead } from '../components.js';
+import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, naverMapUrl, secHead, contentsHref } from '../components.js';
 import { mountSearch } from '../search.js';
 import { takeRefreshNote } from '../refresh-note.js';
 import { todayTasks } from '../tasks.js';
@@ -48,7 +48,7 @@ function taskAction(t) {
     case 'book': return `<button type="button" class="link-btn" data-copy="booking" data-key="${k}">${icon('copy', 14)}예약 문자</button><button type="button" class="link-btn" data-plan="${k}">${icon('calendar', 14)}일정</button>`;
     case 'today': return `<a class="link-btn" href="${esc(naverMapUrl(t.c))}" target="_blank" rel="noopener">${icon('map', 14)}길찾기</a><button type="button" class="link-btn" data-plan="${k}">${icon('clock', 14)}지침</button>`;
     case 'overdue': return `<button type="button" class="link-btn primary" data-mark="visited" data-key="${k}">${icon('check', 14)}다녀왔어요</button><button type="button" class="link-btn" data-plan="${k}">날짜 바꾸기</button>`;
-    case 'write': return `<button type="button" class="link-btn" data-copy="info" data-key="${k}">${icon('note', 14)}글 준비 메모</button><button type="button" class="link-btn" data-open="${k}">${icon('check', 14)}체크리스트</button>`;
+    case 'write': return `<a class="link-btn primary" href="${contentsHref(t.c)}">${icon('camera', 14)}사진·메모</a><button type="button" class="link-btn" data-open="${k}">${icon('check', 14)}체크리스트</button>`;
     case 'submit': return `<a class="link-btn" href="${esc(t.c.url)}" target="_blank" rel="noopener">${icon('external', 14)}사이트</a><button type="button" class="link-btn primary" data-mark="submitted" data-key="${k}">${icon('check', 14)}등록 완료</button>`;
     default: return `<a class="link-btn" href="#list?phase=waiting">${icon('list', 14)}목록</a>`;
   }

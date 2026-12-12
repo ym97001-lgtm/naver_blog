@@ -103,6 +103,9 @@ export function campaignCard(c, sites) {
   </article>`;
 }
 
+/** The contents page (photos, videos, memo) for one selected campaign. */
+export const contentsHref = (c) => `#review?key=${encodeURIComponent(c.key)}${c.rec.visit ? `&date=${c.rec.visit}` : ''}`;
+
 export function emptyState(text) {
   return `<div class="empty">${icon('search', 28)}<p>${esc(text)}</p></div>`;
 }
