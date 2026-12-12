@@ -2,6 +2,12 @@
 // the site is static and campaign data is rebuilt on every sync.
 const KEY = 'my-records-v1';
 const SETTINGS_KEY = 'my-settings-v1';
+// Cloud sync bookkeeping, per record: when it last changed here (ms) and which changes are
+// not in the cloud yet. Merging per record means one device can never wipe another's edits.
+const SYNC_KEY = 'my-sync-v1';
+const saveListeners = new Set();
+/** Called after any local change to records or settings (the cloud sync listens). */
+export const onLocalSave = (fn) => saveListeners.add(fn);
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -18,6 +24,18 @@ function readJson(key) {
 
 let records = readJson(KEY);
 const listeners = new Set();
+const sync = (() => {
+  const v = readJson(SYNC_KEY);
+  return { at: v.at && typeof v.at === 'object' ? v.at : {}, dirty: Array.isArray(v.dirty) ? v.dirty : [], settingsAt: Number(v.settingsAt) || 0, settingsDirty: Boolean(v.settingsDirty) };
+})();
+const saveSync = () => localStorage.setItem(SYNC_KEY, JSON.stringify(sync));
+function changed(keys, settings = false) {
+  const now = Date.now();
+  for (const k of keys) { sync.at[k] = now; if (!sync.dirty.includes(k)) sync.dirty.push(k); }
+  if (settings) { sync.settingsAt = now; sync.settingsDirty = true; }
+  saveSync();
+  saveListeners.forEach((fn) => fn());
+}
 
 export const getRec = (key) => records[key] || {};
 export const allRecs = () => records;
@@ -66,6 +84,7 @@ export function setRec(key, patch, { quiet = false } = {}) {
   if (Object.keys(next).length) records[key] = next;
   else delete records[key];
   localStorage.setItem(KEY, JSON.stringify(records));
+  changed([key]);
   notify(key, quiet);
 }
 
@@ -77,6 +96,60 @@ export function toggleCheck(key, name) {
 
 export function exportRecs() {
   return JSON.stringify({ version: 2, savedAt: new Date().toISOString(), records, settings: getSettings() }, null, 1);
+}
+
+// Settings that belong to this device only (the PC address differs per network).
+const DEVICE_ONLY = ['pcUrl'];
+const shared = (st) => Object.fromEntries(Object.entries(st).filter(([k]) => !DEVICE_ONLY.includes(k)));
+
+/** Changes not in the cloud yet: { records: {key: {at, rec|null}}, settings?: {at, value} }. */
+export function pendingChanges() {
+  const out = { records: {} };
+  for (const k of sync.dirty) out.records[k] = { at: sync.at[k] || 0, rec: records[k] || null };
+  if (sync.settingsDirty) out.settings = { at: sync.settingsAt, value: shared(getSettings()) };
+  return out;
+}
+
+/** The cloud accepted these; forget them unless they changed again meanwhile. */
+export function sent(p) {
+  sync.dirty = sync.dirty.filter((k) => !p.records[k] || (sync.at[k] || 0) !== p.records[k].at);
+  if (p.settings && sync.settingsAt === p.settings.at) sync.settingsDirty = false;
+  saveSync();
+}
+
+/** Take what is newer in the cloud, record by record; mark what is newer here to send. */
+export function mergeRemote(remote) {
+  let touched = false;
+  const rr = remote?.records || {};
+  for (const [k, e] of Object.entries(rr)) {
+    if (!e || !(e.at > (sync.at[k] || 0))) continue;
+    const s2 = e.rec ? sanitize(e.rec) : {};
+    if (Object.keys(s2).length) records[k] = s2; else delete records[k];
+    sync.at[k] = e.at;
+    sync.dirty = sync.dirty.filter((x) => x !== k);
+    touched = true;
+  }
+  // Records the cloud has never seen (made before signing in) or older there: send them.
+  for (const k of Object.keys(records)) {
+    if (!rr[k] || rr[k].at < (sync.at[k] || 0)) {
+      // Made before sync existed: stamp 1 so it beats "nothing" on other devices but loses to any real edit.
+      sync.at[k] ||= 1;
+      if (!sync.dirty.includes(k)) sync.dirty.push(k);
+    }
+  }
+  const rs = remote?.settings;
+  if (rs && rs.at > sync.settingsAt) {
+    const mine = getSettings();
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...rs.value, ...Object.fromEntries(DEVICE_ONLY.map((k) => [k, mine[k]])) }));
+    sync.settingsAt = rs.at;
+    sync.settingsDirty = false;
+    touched = true;
+  } else if (!rs || rs.at < sync.settingsAt) {
+    if (localStorage.getItem(SETTINGS_KEY)) { sync.settingsAt ||= 1; sync.settingsDirty = true; }
+  }
+  if (touched) localStorage.setItem(KEY, JSON.stringify(records));
+  saveSync();
+  if (touched) notify(null);
 }
 
 export function importRecs(raw) {
@@ -91,6 +164,7 @@ export function importRecs(raw) {
   records = { ...records, ...clean };
   localStorage.setItem(KEY, JSON.stringify(records));
   if (v.settings) saveSettings(v.settings);
+  changed(Object.keys(clean));
   notify(null);
   return Object.keys(clean).length;
 }
@@ -121,4 +195,6 @@ export function saveSettings(patch) {
   next.party = Number(next.party);
   next.pcUrl = pcUrl(next.pcUrl);
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  // A device-only change (the PC address) is not sent to the cloud.
+  changed([], Object.keys(patch).some((k) => !DEVICE_ONLY.includes(k)));
 }

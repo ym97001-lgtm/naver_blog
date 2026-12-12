@@ -6,16 +6,14 @@
 import http from 'node:http';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { rename, rm, writeFile, stat } from 'node:fs/promises';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { rename, rm, stat } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
 import { join, resolve, sep, extname, basename } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { infoMd, memoMd, missing, MEMO_FIELDS, TAGS } from '../../web/js/review-doc.js';
+import { missing, MEMO_FIELDS, TAGS } from '../../web/js/review-doc.js';
+import { WEB, REVIEW, campaign, snapshot, safeName, isDate, index, read, freeFolder, save, withLock, load, view } from './folders.mjs';
+import { syncCloud } from './sync.mjs';
 
-const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-const WEB = join(ROOT, 'web');
-const REVIEW = join(ROOT, 'review');
 const PORT = Number(process.env.REVIEW_PORT || 5180);
 const MAX_UPLOAD = 4 * 1024 ** 3;
 
@@ -73,88 +71,6 @@ function lanUrls() {
     .filter((a) => a && a.family === 'IPv4' && !a.internal)
     .map((a) => `http://${a.address}:${PORT}`);
 }
-
-// ---------- campaigns ----------
-let campCache = { mtime: 0, map: new Map() };
-function campaign(key) {
-  const file = join(WEB, 'data', 'campaigns.json');
-  const mtime = existsSync(file) ? statSync(file).mtimeMs : 0;
-  if (mtime !== campCache.mtime) {
-    const list = mtime ? JSON.parse(readFileSync(file, 'utf8')).campaigns : [];
-    campCache = { mtime, map: new Map(list.map((c) => [c.key, c])) };
-  }
-  return campCache.map.get(key);
-}
-// What info.md needs, kept in the folder so it still works after the campaign leaves the data.
-const snapshot = (c) => ({
-  key: c.key, name: c.name, site: c.site, category: c.category, address: c.address, region: c.region,
-  offer: c.offer, reviewEnd: c.reviewEnd, url: c.url, info: c.info ? { titleKeywords: c.info.titleKeywords, keywords: c.info.keywords, mission: c.info.mission } : null,
-});
-
-// ---------- folders ----------
-const safeName = (s) => String(s).replace(/[\\/:*?"<>|\x00-\x1f]+/g, '').replace(/\s+/g, '').replace(/[. ]+$/, '').slice(0, 60) || '가게';
-const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
-const today = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
-
-/** key -> folder name, rebuilt from each review folder's review.json so hand-renamed folders still resolve. */
-function index() {
-  const map = new Map();
-  for (const d of readdirSync(REVIEW, { withFileTypes: true })) {
-    if (!d.isDirectory() || d.name.startsWith('.')) continue;
-    const f = join(REVIEW, d.name, 'review.json');
-    if (!existsSync(f)) continue;
-    try { map.set(JSON.parse(readFileSync(f, 'utf8')).key, d.name); } catch { /* broken manifest: skip, do not crash the list */ }
-  }
-  return map;
-}
-const read = (folder) => JSON.parse(readFileSync(join(REVIEW, folder, 'review.json'), 'utf8'));
-
-function freeFolder(date, name, key) {
-  const base = `${date}_${safeName(name)}`;
-  for (let i = 1; ; i++) {
-    const n = i === 1 ? base : `${base}_${i}`;
-    const f = join(REVIEW, n, 'review.json');
-    if (!existsSync(join(REVIEW, n)) || (existsSync(f) && JSON.parse(readFileSync(f, 'utf8')).key === key)) return n;
-  }
-}
-
-async function save(folder, m) {
-  m.updated = new Date().toISOString();
-  const dir = join(REVIEW, folder);
-  await writeFile(join(dir, 'review.json'), JSON.stringify(m, null, 1));
-  await writeFile(join(dir, 'memo.md'), memoMd(m));
-  // Once /post has started (status drafted/published) info.md belongs to /post: research fills go there.
-  if (!m.status || m.status === 'collecting') await writeFile(join(dir, 'info.md'), infoMd(m));
-}
-
-function create(key, date) {
-  const c = campaign(key);
-  if (!c) return null;
-  const d = isDate(date) ? date : today();
-  const folder = freeFolder(d, c.name, key);
-  mkdirSync(join(REVIEW, folder, 'contents'), { recursive: true });
-  const m = { version: 1, key, date: d, time: '', created: new Date().toISOString(), status: 'collecting', campaign: snapshot(c), memo: {}, files: [] };
-  return { folder, m };
-}
-
-// One writer per campaign at a time: uploads and memo saves both rewrite review.json.
-const locks = new Map();
-function withLock(key, fn) {
-  const run = (locks.get(key) || Promise.resolve()).then(fn);
-  locks.set(key, run.catch(() => {}));
-  return run;
-}
-
-async function load(key, date, { make = false } = {}) {
-  const folder = index().get(key);
-  if (folder) return { folder, m: read(folder) };
-  if (!make) return null;
-  const made = create(key, date);
-  if (made) await save(made.folder, made.m);
-  return made;
-}
-
-const view = (folder, m) => ({ folder, path: `review/${folder}`, manifest: m, missing: missing(m) });
 
 // Windows cannot rename a folder while a file inside is open (upload or video stream).
 const busy = new Map(); // folder -> open handles
@@ -357,4 +273,8 @@ server.listen(PORT, '0.0.0.0', () => {
   for (const u of lanUrls()) console.log(`  휴대폰에서: ${u}/#review   (같은 Wi-Fi)`);
   console.log(`  PIN:        ${state.pin}`);
   console.log(`  저장 위치:  ${REVIEW}\n`);
+  // Photos uploaded on the website (cloud) land in review/ while this window is open.
+  const pull = () => syncCloud({ log: (m) => console.log(`  [클라우드] ${m}`), isBusy }).catch((e) => console.log(`  [클라우드] ${e.message}`));
+  pull();
+  setInterval(pull, 3 * 60_000);
 });

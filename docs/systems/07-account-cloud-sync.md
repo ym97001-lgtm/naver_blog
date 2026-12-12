@@ -1,6 +1,6 @@
-# 시스템 7: 계정, 웹 업로드, 체험단 연동 (설계, 승인 대기)
+# 시스템 7: 계정, 웹 업로드, 체험단 연동
 
-상태: **설계안**. 클라우드 저장소, 새 패키지, 환경변수, 네이버 개발자센터 앱 등록이 필요해 사용자 승인 후 구현한다. 지금 동작하는 것은 아래 "현재 구현"만.
+상태: 절약·마이 탭 동작. 웹 업로드·네이버 로그인·기록 동기화는 구현 완료 (2026-12-13 승인), 네이버 앱 등록 후 켜짐. 체험단 사이트 연동은 설계안.
 
 ## 사용자 지시 (2026-12-12)
 
@@ -14,26 +14,29 @@
 - **마이 탭 (`#my`, `web/js/views/my.js`):** 블로거 이름, 블로그, 네이버 로그인 자리(연결 전), 연동된 체험단 3곳(신청·선정·리뷰 완료 수, 내 캠페인 바로가기), 체험단 사이트 70곳 목록(`web/js/platforms.js`, 체험모아 기준)과 `연동하기`(이 기기의 요청 목록, 설정 `want`. `요청 목록 복사`로 PC의 Claude에게 전달). 도구(원고 점검, 예약 문자, 백업)는 마이 탭에서 들어간다.
 - 사용자가 말한 "체험로그"라는 사이트는 검색에서 찾지 못해, 플랫폼을 가장 많이 모은 **체험모아**(cheheum.com, 86곳 표방, 필터에 70곳)를 출처로 썼다.
 
-## 설계: 웹 업로드 + 네이버 로그인
+## 웹 업로드 + 네이버 로그인 (구현 2026-12-13, 네이버 앱 등록 대기)
 
 ```
-휴대폰(어디서든) ─ 네이버 로그인 ─▶ 현황판(Vercel)
-   │                                 ├─ /api/auth/naver, /api/auth/callback  (네이버 OAuth, 내 아이디만 허용)
-   │  사진·동영상 직접 업로드 ───────▶ ├─ /api/upload-token  (로그인 확인 후 업로드 허가증 발급)
-   │                                 ├─ /api/review         (가게별 메모·사진 메모 JSON 읽기/쓰기)
-   │                                 └─ Vercel Blob  inbox/<캠페인키>/...  (임시 보관)
-PC: scripts/review/sync.mjs (예약 작업, review-server.cmd 켤 때) ─▶ Blob에서 내려받아
-    blog/review/<날짜>_<가게명>/contents/ 에 저장, review.json 병합, 내려받은 Blob은 지움
+휴대폰(어디서든) ─ 네이버 로그인 ─▶ 현황판(Vercel, web/api/)
+   │                                 ├─ auth/naver, auth/callback   네이버 OAuth. 처음 로그인한 아이디가 주인(state/owner.json)
+   │                                 ├─ auth/me                      로그인 상태 (GET), 로그아웃 (POST)
+   │  사진·동영상 직접 업로드 ───────▶ ├─ upload                       로그인 확인 후 업로드 허가 (inbox/<키>/files|thumbs/ 만)
+   │                                 ├─ review?key=, reviews         가게별 메모·사진 메모 JSON, 1시간짜리 보기 링크
+   │                                 ├─ records                      방문일·메모 등 기록과 설정 (기기 사이 동기화)
+   │                                 └─ Vercel Blob (private 스토어 gongttuni-contents)
+PC: scripts/review/sync.mjs ─▶ inbox/<키>/files/ 원본을 blog/review/<날짜>_<가게명>/contents/ 로 내려받고
+    review.json·info.md·memo.md 갱신, 받은 원본은 클라우드에서 지움 (미리보기 thumbs/와 review.json은 남김)
 ```
 
-- **저장소: Vercel Blob.** 이미 쓰는 Vercel 프로젝트에 붙는다. Hobby는 저장 1GB, 내려받기 월 10GB가 무료이고 넘으면 과금 대신 30일 차단된다. 업로드는 브라우저에서 Blob으로 바로 가서(client upload) 함수 4.5MB 제한이 없다. PC가 내려받은 뒤 지우므로 1GB를 넘기 어렵다.
-- **새 패키지:** `@vercel/blob` 2.9.0 (Vercel 공식, Apache-2.0, 주간 1,130만 다운로드, 2026-11 갱신). `web/package.json`이 생기고 `web/api/`에 함수가 생긴다.
-- **로그인: 네이버 아이디로 로그인.** 앱을 `개발 중` 상태로 두면 등록한 아이디만 로그인되므로 검수가 필요 없다. 콜백에서 받은 네이버 고유 id가 `OWNER_NAVER_ID`와 같을 때만 세션 쿠키(HttpOnly, Secure, 서명)를 준다. 비밀번호는 네이버 화면에서만 입력하고 이 시스템은 받지 않는다.
-- **환경변수 (Vercel, 로컬 `.env.local`):** `BLOB_READ_WRITE_TOKEN`(스토어 연결 시 자동), `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`, `OWNER_NAVER_ID`, `SESSION_SECRET`.
-- **덤:** 로그인되면 방문일·메모 같은 기록(`my-records-v1`)도 Blob의 JSON으로 저장해 휴대폰과 PC가 같은 기록을 본다.
-- **사진 공개 범위:** Blob 주소는 추측할 수 없는 임의 주소이고, PC가 내려받으면 바로 지운다. 업로드 허가증은 로그인한 나에게만, 사진·동영상 형식만, 파일당 2GB까지.
-- **사용자가 할 일 (한 번):** 네이버 개발자센터(developers.naver.com)에서 애플리케이션 등록. 사용 API `네이버 로그인`, 제공 정보는 `별명`만, 서비스 URL `https://blog-manager-eeoneyhad.vercel.app`, Callback URL `https://blog-manager-eeoneyhad.vercel.app/api/auth/callback`. 발급된 Client ID와 Secret은 Claude가 Vercel 환경변수에 넣는다(채팅에 붙여넣지 않고 Vercel 대시보드에 직접 넣어도 된다).
-- 인증이 바뀌므로 구현 뒤 `/security-review` 필수.
+- **저장소: Vercel Blob, private.** 파일 주소만으로는 못 열고, 로그인한 나에게만 1시간짜리 서명 링크를 준다. Hobby는 저장 1GB, 내려받기 월 10GB 무료이고 넘으면 과금 대신 30일 차단된다. 업로드는 브라우저에서 Blob으로 바로 가서 함수 4.5MB 제한이 없다 (50MB 넘는 파일은 나눠 올림). PC가 내려받은 뒤 원본을 지우므로 1GB를 넘기 어렵다.
+- **브라우저 업로드 코드:** 현황판은 빌드가 없어 `@vercel/blob/client`의 `upload`를 `web/vendor/blob-client.js`로 한 번 묶어 둔다 (생성 파일. 패키지를 올리면 `npx esbuild@0.24.2`로 다시 묶는다: 입력 `export { upload } from '@vercel/blob/client';`, `--bundle --format=esm --platform=browser --minify`).
+- **패키지:** `web/package.json`에 `@vercel/blob` 2.9.0. Vercel 배포 때 자동 설치된다. `node_modules/`, `.env*.local`은 git 제외.
+- **로그인:** 네이버 앱을 `개발 중` 상태로 둬 등록한 아이디만 로그인된다. 그중 **처음 로그인한 아이디가 주인**이 되고(`state/owner.json`), 다른 아이디는 거절한다. 주인을 바꾸려면 Blob에서 `state/owner.json`을 지운다. 세션은 서명된 쿠키 `gs` (HttpOnly, Secure, SameSite=Lax, 30일, HMAC `SESSION_SECRET`). 쓰기 요청은 Origin이 현황판 주소가 아니면 거절. 비밀번호는 네이버 화면에서만 입력한다.
+- **환경변수 (Vercel Production):** `BLOB_READ_WRITE_TOKEN`(스토어 연결로 자동), `SESSION_SECRET`(설정됨), `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`(앱 등록 후). 로컬 `web/.env.local`에는 Blob 토큰과 세션 비밀값이 있고 PC 동기화가 읽는다.
+- **동시 저장:** 휴대폰, 다른 탭, PC 동기화가 같은 `review.json`을 고칠 수 있어, 쓰기는 읽은 판(ETag)이 그대로일 때만 들어가고 아니면 다시 읽어 합친다 (`mutate`). 기록(`records`)은 기기별 마지막 수정 시각이 더 새 것이 이긴다.
+- **콘텐츠 탭:** 로그인돼 있으면 클라우드, 아니면 PC 서버에서 연 화면이면 PC 서버, 둘 다 아니면 로그인 안내 (`web/js/review-backends.js`). 업로드할 때 브라우저가 640px 미리보기 JPEG도 만들어 올려, 원본이 PC로 옮겨진 뒤에도 화면에 사진이 보인다. 동영상은 PC로 옮겨지면 `PC` 표시만 남는다.
+- **PC 동기화:** `review-server.cmd`가 켜져 있으면 3분마다, 아니면 `node scripts/review/sync.mjs`를 직접 실행. 캠페인 정보가 로컬 데이터에 없어도 클라우드에 저장해 둔 요약으로 폴더를 만든다. 웹에서 뺀 파일은 PC의 `trash/`로 옮긴다.
+- **사용자가 할 일 (한 번):** 네이버 개발자센터(developers.naver.com) → Application → 애플리케이션 등록. 사용 API `네이버 로그인`, 제공 정보 `별명`만, 환경 `PC 웹`, 서비스 URL `https://blog-manager-eeoneyhad.vercel.app`, Callback URL `https://blog-manager-eeoneyhad.vercel.app/api/auth/callback`. 발급된 Client ID와 Client Secret을 Vercel 프로젝트 Settings → Environment Variables에 `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`(Production)으로 넣거나 Claude에게 맡긴다. 넣은 뒤 재배포해야 켜진다.
 
 ## 설계: 체험단 사이트 연동
 
@@ -44,11 +47,7 @@ PC: scripts/review/sync.mjs (예약 작업, review-server.cmd 켤 때) ─▶ Bl
 3. **(선택) 휴대폰에서 바로 갱신:** 웹 업로드 단계가 끝나 로그인이 생기면, 사이트의 `나의 캠페인` 화면에서 누르는 북마클릿 `현황판으로 보내기`가 표를 읽어 `/api/sync`로 보낸다. 사용자가 이미 로그인한 화면을 그대로 읽으므로 비밀번호가 오가지 않는다.
 4. `want` 목록은 지금 브라우저 설정에만 있다. 로그인 단계 뒤에는 서버에 저장해 Claude가 바로 읽게 한다.
 
-## 구현 순서 (승인 후)
+## 남은 일
 
-1. Vercel Blob 스토어 연결, `@vercel/blob` 추가, 네이버 앱 등록(사용자), 환경변수.
-2. `/api/auth/*` 로그인과 세션, 마이 탭 로그인 버튼 켜기.
-3. `/api/upload-token`, `/api/review`, 콘텐츠 탭을 웹 업로드로 바꾸기 (PC 서버 방식은 집 안 대용량용으로 남김).
-4. `scripts/review/sync.mjs`와 예약 작업 연결.
-5. 기록 동기화, 북마클릿.
-6. `/security-review`, 문서 갱신.
+1. 사용자: 네이버 앱 등록 → `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` 넣기 → 재배포.
+2. 체험단 사이트 연동 (위 설계), 북마클릿, `want` 목록 서버 저장.
