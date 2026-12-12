@@ -1,22 +1,27 @@
 import { icon } from './icons.js';
-import { enrich } from './model.js';
-import { setRec, onRecChange, cleanUrl } from './store.js';
+import { enrich, esc, fmtMD } from './model.js';
+import { setRec, getRec, toggleCheck, onRecChange, cleanUrl } from './store.js';
 import { setRefreshNote } from './refresh-note.js';
 import { setupSheet, setupPeek } from './sheet.js';
+import { setupMotion, playLoader, playEntrance } from './motion.js';
+import { bookingMessage, disclosure, hashtags, infoMd, inboxFolder, ics, download, copyText } from './kit.js';
 import { renderHome } from './views/home.js';
 import { renderList } from './views/list.js';
 import { renderCalendar } from './views/calendar.js';
 import { renderMine } from './views/mine.js';
+import { renderTools } from './views/tools.js';
 
 const VIEWS = {
   home: { label: '홈', ic: 'home', render: renderHome },
   list: { label: '목록', ic: 'list', render: renderList },
   calendar: { label: '달력', ic: 'calendar', render: renderCalendar },
   mine: { label: '내 체험', ic: 'user', render: renderMine },
+  tools: { label: '도구', ic: 'tool', render: renderTools },
 };
 
 const main = document.getElementById('view');
 const nav = document.getElementById('nav');
+const foot = document.getElementById('foot');
 nav.innerHTML = Object.entries(VIEWS)
   .map(([id, v]) => `<a href="#${id}" data-view="${id}">${icon(v.ic, 22)}<span>${v.label}</span></a>`)
   .join('');
@@ -24,6 +29,7 @@ nav.innerHTML = Object.entries(VIEWS)
 let data = null;
 const sheet = setupSheet(() => data);
 setupPeek(() => data);
+setupMotion(main);
 
 function parseHash() {
   const [name, query] = location.hash.slice(1).split('?');
@@ -32,33 +38,19 @@ function parseHash() {
   return { id: VIEWS[base] ? base : 'home', params: new URLSearchParams(query || ''), anchor: name !== base ? name : null };
 }
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-// Big numbers count up from zero when a view first appears.
-function countUp(root) {
-  if (calm.matches) return;
-  root.querySelectorAll('.stat-num, .stage-tile b').forEach((el) => {
-    const end = Number(el.textContent);
-    if (!Number.isFinite(end) || end <= 0) return;
-    const t0 = performance.now(), dur = 700;
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
-      el.textContent = String(Math.round(end * (1 - (1 - k) ** 3)));
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    el.textContent = '0';
-    requestAnimationFrame(tick);
-  });
-}
-
-let enterTimer = 0;
-function playEntrance() {
-  main.classList.remove('is-entering');
-  void main.offsetWidth; // restart the animation
-  main.classList.add('is-entering');
-  clearTimeout(enterTimer);
-  enterTimer = setTimeout(() => main.classList.remove('is-entering'), 1100);
-  countUp(main);
+function footer() {
+  foot.innerHTML = `<div class="foot-in">
+    <div class="foot-top">
+      <p class="foot-line">Find the<br><em>next table.</em></p>
+      <div class="foot-cols">
+        <div><p class="micro">Sites 체험단</p>${data.sites.map((s) => `<a href="${esc(s.myPage)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div>
+        <div><p class="micro">Blog 블로그</p><a href="https://blog.naver.com/eenoeyh" target="_blank" rel="noopener">공뚜니의 먹짱일기</a><a href="#tools">도구</a></div>
+        <div><p class="micro">Updated 업데이트</p><span>${esc(fmtMD(data.updatedAt))}</span><a href="#tools">백업</a></div>
+      </div>
+    </div>
+    <p class="wordmark" aria-hidden="true">Gongttuni<i>.</i></p>
+    <p class="foot-legal">© 2026 공뚜니의 먹짱일기. Seoul food diary.</p>
+  </div>`;
 }
 
 let shownId = null;
@@ -74,10 +66,11 @@ function route({ keepScroll = false } = {}) {
   main.innerHTML = '';
   VIEWS[id].render(main, data, params);
   shownId = id;
-  if (keepScroll) { window.scrollTo(0, y); return; }
+  if (keepScroll) { window.scrollTo(0, y); main.querySelectorAll('.reveal').forEach((el) => el.classList.add('in')); return; }
   main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-  playEntrance();
+  if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }));
+  else window.scrollTo(0, 0);
+  playEntrance(main);
 }
 
 async function loadData() {
@@ -90,12 +83,16 @@ async function loadData() {
 
 async function boot() {
   main.innerHTML = '<div class="loading"><span class="spinner"></span>불러오는 중</div>';
+  const loader = playLoader();
   try {
     data = await loadData();
-  } catch (e) {
+  } catch {
+    await loader;
     main.innerHTML = `<div class="empty">${icon('sync', 28)}<p>데이터를 불러오지 못했어요.<br>새로고침해 주세요.</p></div>`;
     return;
   }
+  await loader;
+  footer();
   route();
 }
 
@@ -106,36 +103,84 @@ async function refresh(btn) {
   try {
     data = await loadData();
     setRefreshNote(JSON.stringify(data.campaigns) !== before ? '새 현황을 불러왔어요' : '이미 최신 현황이에요');
-  } catch (e) {
+  } catch {
     setRefreshNote('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');
   }
+  footer();
   route();
 }
 
+// ---------- toast ----------
+const toast = document.createElement('div');
+toast.className = 'toast';
+toast.setAttribute('role', 'status');
+document.body.appendChild(toast);
+let toastTimer = 0;
+function say(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+const COPY = {
+  booking: (c) => [bookingMessage(c), '예약 문자를 복사했어요'],
+  disclosure: (c) => [disclosure(c.site), '공정위 문구를 복사했어요'],
+  hashtags: (c) => [hashtags(c), '해시태그를 복사했어요'],
+  keywords: (c) => [[...(c.info?.titleKeywords || []), ...(c.info?.keywords || [])].join(', '), '키워드를 복사했어요'],
+  info: (c) => [`폴더: inbox/${inboxFolder(c)}\n\n${infoMd(c)}`, '글 준비 메모를 복사했어요'],
+};
+
 // My records changed: rebuild derived fields and redraw in place.
-onRecChange(() => {
+onRecChange((key, quiet) => {
   if (!data) return;
   data = { ...data, list: enrich(data.campaigns) };
   route({ keepScroll: true });
-  sheet.refresh();
+  // Redrawing the sheet on a text field's blur would swallow the click that caused the blur.
+  if (!quiet) sheet.refresh();
 });
 
-document.addEventListener('click', (e) => {
+const find = (key) => data?.list.find((c) => c.key === key);
+
+document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-action="refresh"]');
   if (btn && !btn.disabled) refresh(btn);
-  // Open the native date picker wherever the visit button is clicked.
-  const visit = e.target.closest('.visit-btn');
-  if (visit && e.target.tagName !== 'INPUT') {
-    const input = visit.querySelector('input');
-    try { input.showPicker(); } catch { input.focus(); }
+  const copy = e.target.closest('[data-copy]');
+  if (copy) {
+    const c = find(copy.dataset.key);
+    if (!c) return;
+    const [value, msg] = COPY[copy.dataset.copy](c);
+    say((await copyText(value)) ? msg : '복사하지 못했어요');
+  }
+  const cal = e.target.closest('[data-ics]');
+  if (cal) {
+    const c = find(cal.dataset.ics);
+    if (c) download(`${inboxFolder(c)}.ics`, ics([c]), 'text/calendar');
+  }
+  const mark = e.target.closest('[data-mark]');
+  if (mark) {
+    setRec(mark.dataset.key, { [mark.dataset.mark]: true });
+    say(mark.dataset.mark === 'visited' ? '다녀온 곳으로 옮겼어요. 이제 리뷰 쓸 차례예요' : '사이트 등록 완료로 표시했어요');
   }
   const clear = e.target.closest('[data-post-clear]');
   if (clear && confirm('저장한 포스팅 링크를 지울까요?')) setRec(clear.dataset.postClear, { postUrl: '' });
 });
 
 document.addEventListener('change', (e) => {
-  const input = e.target.closest('input[data-visit]');
-  if (input) setRec(input.dataset.visit, { visit: input.value });
+  const t = e.target;
+  const key = t.dataset?.key;
+  if (!key) return;
+  if (t.dataset.field) {
+    // Picking a date before any visit is saved also keeps the time field as typed.
+    const quiet = t.dataset.field === 'note' || t.dataset.field === 'hours';
+    setRec(key, { [t.dataset.field]: t.value }, { quiet });
+    if (t.dataset.field === 'visit' && t.value) say('방문 날짜를 저장했어요');
+  } else if (t.dataset.flag) {
+    setRec(key, { [t.dataset.flag]: t.checked });
+    if (t.dataset.flag === 'visited' && t.checked && !getRec(key).visit) say('방문 날짜도 넣어 두면 달력에 남아요');
+  } else if (t.dataset.check) {
+    toggleCheck(key, t.dataset.check);
+  }
 });
 
 document.addEventListener('submit', (e) => {
@@ -144,7 +189,8 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   const url = cleanUrl(form.elements.url.value);
   if (!url) { form.querySelector('.post-error').hidden = false; return; }
-  setRec(form.dataset.post, { postUrl: url });
+  setRec(form.dataset.post, { postUrl: url, visited: true });
+  say('리뷰 완료! 사이트에도 링크를 등록해 주세요');
 });
 
 window.addEventListener('hashchange', () => route());

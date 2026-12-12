@@ -68,8 +68,15 @@ function loadPhotos(siteId) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 }
 
+// Visit rules, mission and keywords from collect-details.mjs (optional file).
+function loadDetails(siteId) {
+  const file = join(rawDir, `details-${siteId}.json`);
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+}
+
 function normalize(site, raw) {
   const photos = loadPhotos(site.id);
+  const details = loadDetails(site.id);
   return raw.rows.map((row) => {
     const r = Object.fromEntries(raw.fields.map((f, i) => [f, row[i]]));
     const m = r.title.match(/^\[([^\]]+)\]\s*(.+)$/) || [null, '', r.title];
@@ -95,6 +102,7 @@ function normalize(site, raw) {
       lat: r.lat ?? null,
       lng: r.lng ?? null,
       photos: (photos[r.id] || []).slice(0, 4),
+      info: details[r.id] ? (({ fetched, ...d }) => d)(details[r.id]) : null,
     };
   });
 }

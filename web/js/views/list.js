@@ -4,9 +4,12 @@ import { campaignCard, emptyState } from '../components.js';
 import { mountSearch } from '../search.js';
 
 const PHASES = [
-  ['all', '전체 상태'], ['review', '가야 할 곳'], ['waiting', '발표 대기'],
-  ['open', '모집중'], ['missed', '발표 지남'], ['done', '리뷰 완료'],
+  ['all', '전체 상태'], ['review', '선정 (가야 할 곳)'], ['waiting', '발표 대기 전체'],
+  ['closed', '발표 대기 (모집 마감)'], ['missed', '발표 지남'], ['done', '리뷰 완료'],
 ];
+// Old links (#list?phase=open) still land somewhere sensible.
+const ALIAS = { open: 'waiting' };
+const fits = (c, phase) => phase === 'all' || (phase === 'closed' ? c.phase.id === 'waiting' && c.phase.closed : c.phase.id === phase);
 
 function select(id, label, ic, options, value) {
   return `<label class="select">${icon(ic, 18)}<span class="sr-only">${label}</span>
@@ -18,13 +21,13 @@ function select(id, label, ic, options, value) {
 export function renderList(root, data, params) {
   const { list, sites } = data;
   const state = {
-    phase: params.get('phase') || 'all',
+    phase: ALIAS[params.get('phase')] || params.get('phase') || 'all',
     site: params.get('site') || 'all',
     q: params.get('q') || '',
   };
 
   root.innerHTML = `
-  <header class="view-head"><h1>${icon('list', 22)}목록</h1><span class="count-pill" id="count"></span></header>
+  <header class="page-head reveal"><p class="micro">N°00 Every campaign</p><h1 class="page-title"><em>Index</em><span>목록</span><span class="count-pill" id="count"></span></h1></header>
   <div class="filters">
     <div id="list-search"></div>
     <div class="filter-row">
@@ -38,7 +41,7 @@ export function renderList(root, data, params) {
     const q = state.q.trim();
     const rows = sortByUrgency(
       list.filter((c) =>
-        (state.phase === 'all' || c.phase.id === state.phase) &&
+        fits(c, state.phase) &&
         (state.site === 'all' || c.site === state.site) &&
         (!q || matches(c, q))),
     );

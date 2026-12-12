@@ -1,5 +1,5 @@
 import { icon, CATEGORY_LABEL } from './icons.js';
-import { esc, fmtMD, fmtMDW, dLabel, offerLines, STAGES } from './model.js';
+import { esc, fmtMD, fmtMDW, fmtTime, dLabel, offerLines, STAGES, visitOverdue } from './model.js';
 
 export function siteBadge(siteId, sites) {
   const s = sites.find((x) => x.id === siteId);
@@ -22,15 +22,24 @@ export function ddayChip(c) {
   return `<span class="dday phase-${c.phase.id}${urgent ? ' urgent' : ''}">${dLabel(c.dday)}</span>`;
 }
 
+/** Where this campaign stands, in words: my stage when selected, the phase otherwise. */
 export function stageChip(c) {
-  if (!c.stage) return `<span class="phase-label phase-${c.phase.id}">${c.phase.label}</span>`;
-  const s = STAGES[c.stage];
-  return `<span class="stage-chip stage-${c.stage}">${icon(s.ic, 13)}${s.label}</span>`;
+  if (c.stage) {
+    const s = STAGES[c.stage];
+    const late = visitOverdue(c);
+    return `<span class="stage-chip stage-${c.stage}${late ? ' late' : ''}">${icon(late ? 'bell' : s.ic, 13)}${late ? '방문 확인' : s.label}</span>`;
+  }
+  if (c.phase.id === 'waiting') {
+    const sub = c.phase.closed ? '모집 마감' : `모집 ${fmtMD(c.applyEnd)}까지`;
+    const head = c.announce ? `발표 ${fmtMD(c.announce)}` : '발표 대기';
+    return `<span class="phase-chip phase-waiting">${icon('bell', 13)}${head}</span><span class="phase-sub">${sub}</span>`;
+  }
+  return `<span class="phase-chip phase-${c.phase.id}">${c.phase.label}</span>`;
 }
 
 /** Three-step progress: 신청 → 발표 → 리뷰. */
 export function steps(c) {
-  const at = { open: 0, waiting: 1, missed: 1, review: 2, done: 3 }[c.phase.id];
+  const at = { waiting: c.phase.closed ? 1 : 0, missed: 1, review: 2, done: 3 }[c.phase.id];
   const items = [
     ['send', '신청 마감', fmtMD(c.applyEnd)],
     ['bell', '발표', fmtMD(c.announce)],
@@ -52,12 +61,25 @@ export function offerList(c, max = 3) {
   }</ul>`;
 }
 
-export function visitButton(c) {
-  const v = c.rec.visit;
-  return `<label class="visit-btn${v ? ' set' : ''}">
-    ${icon('calendar', 16)}<span>${v ? `${fmtMDW(v)} 방문` : '방문일 정하기'}</span>
-    <input type="date" data-visit="${esc(c.key)}" value="${esc(v || '')}" min="${esc(c.reviewStart || '')}" max="${esc(c.reviewEnd || '')}" aria-label="${esc(c.name)} 방문일">
-  </label>`;
+/** Opens the visit planner in the detail sheet. Shows the plan once there is one. */
+export function planButton(c) {
+  const { visit, time, reserved, visited } = c.rec;
+  if (!visit) return `<button type="button" class="plan-btn" data-plan="${esc(c.key)}">${icon('calendar', 16)}<span>방문 일정 정하기</span></button>`;
+  const state = visited ? '다녀옴' : reserved ? '예약 완료' : '예약 전';
+  return `<button type="button" class="plan-btn set${visited ? ' done' : reserved ? ' booked' : ''}" data-plan="${esc(c.key)}">
+    ${icon(visited ? 'check' : 'calendar', 16)}<span class="plan-when">${fmtMDW(visit)}${time ? ` ${fmtTime(time)}` : ''}</span><span class="plan-state">${state}</span>
+  </button>`;
+}
+
+export function naverMapUrl(c) {
+  return `https://map.naver.com/p/search/${encodeURIComponent(c.address ? `${c.name} ${c.address.split(' ').slice(0, 3).join(' ')}` : c.name)}`;
+}
+
+/** Shop's visit rules, first line in bold where people look. */
+export function rulesList(c, max = 4) {
+  const rules = c.info?.visitRules || [];
+  if (!rules.length) return '';
+  return `<ul class="rules">${rules.slice(0, max).map((r) => `<li>${icon('clock', 14)}<span>${esc(r)}</span></li>`).join('')}</ul>`;
 }
 
 export function campaignCard(c, sites) {
@@ -69,8 +91,9 @@ export function campaignCard(c, sites) {
         <div class="card-meta">${siteBadge(c.site, sites)}<span class="region">${icon('pin', 12)}${esc(c.region || '')}</span></div>
         <button type="button" class="card-title" data-open="${esc(c.key)}">${esc(c.name)}</button>
       </div>
-      <div class="card-side">${stageChip(c)}${ddayChip(c)}</div>
+      ${ddayChip(c)}
     </div>
+    <div class="chip-row">${stageChip(c)}</div>
     ${offerList(c)}
     ${steps(c)}
     <div class="card-actions">
@@ -82,4 +105,12 @@ export function campaignCard(c, sites) {
 
 export function emptyState(text) {
   return `<div class="empty">${icon('search', 28)}<p>${esc(text)}</p></div>`;
+}
+
+/** Section heading in the editorial style: number, rule, English italic word, Korean title. */
+export function secHead(no, en, ko, extra = '') {
+  return `<div class="sec-head reveal">
+    <div class="sec-meta"><span class="sec-no">N°${String(no).padStart(2, '0')}</span><span class="sec-line"></span>${extra}</div>
+    <h2 class="sec-title"><em>${esc(en)}</em><span>${esc(ko)}</span></h2>
+  </div>`;
 }

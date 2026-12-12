@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>체험단 현황판 | 공뚜니</title>
-  <meta name="description" content="공뚜니의 체험단 신청, 선정, 리뷰 기간을 한눈에">
+  <meta name="description" content="공뚜니의 체험단 신청, 선정, 방문, 리뷰를 한곳에서">
   <meta name="theme-color" content="#f7f3ec">
   <meta name="robots" content="noindex">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,17 +13,22 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="#home"><img src="icon.svg" alt="" width="36" height="36"><span><b>체험단 현황판</b><small>공뚜니의 먹짱일기</small></span></a>
-      <nav id="nav" class="nav" aria-label="화면 전환"></nav>
-    </aside>
-    <main id="view" class="view" tabindex="-1"></main>
+  <div id="loader" class="loader" aria-hidden="true">
+    <span class="loader-num">000</span>
+    <span class="loader-note">Setting the table<br>오늘의 체험을 정리하는 중</span>
   </div>
+  <header class="topbar">
+    <a class="brand" href="#home"><img src="icon.svg" alt="" width="28" height="28"><span>Gongttuni <i>&amp;</i> Table</span></a>
+    <nav id="nav" class="nav" aria-label="화면 전환"></nav>
+    <button type="button" class="top-refresh" data-action="refresh" aria-label="새로고침"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>새로고침</span></button>
+  </header>
+  <main id="view" class="view" tabindex="-1"></main>
+  <aside id="rail" class="rail" aria-hidden="true" hidden><span class="rail-no">N°00</span><span class="rail-track"><i></i></span></aside>
+  <footer id="foot" class="foot"></footer>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
