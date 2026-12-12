@@ -4,11 +4,11 @@
 
 | 사이트 | 주소 | 브라우저 | 로그인 | 비고 |
 |---|---|---|---|---|
-| 강남맛집 | https://강남맛집.net (`xn--939au0g4vj8sq.net`) | Chrome(`claude-in-chrome`) | `공뚜니` 계정으로 로그인 유지 중 (2026-12-10 확인). 풀리면 사용자가 직접 로그인 | 신청 내역: 상단 `공뚜니` → `나의 캠페인` (`/mypage/index.php`), 탭: 신청한·선정된·등록한·종료된·미등록 |
+| 강남맛집 | https://강남맛집.net (`xn--939au0g4vj8sq.net`) | Chrome(`claude-in-chrome`) | 네이버 간편 로그인 (`공뚜니`). 세션이 풀리면 Claude가 "네이버로 로그인" 버튼으로 재로그인 | 신청 내역: 상단 `공뚜니` → `나의 캠페인` (`/mypage/index.php`), 탭: 신청한·선정된·등록한·종료된·미등록 |
 
-| 리뷰플레이스 | https://www.reviewplace.co.kr | Chrome(`claude-in-chrome`) | `een2` 계정 로그인 유지 중 (2026-12-10 확인) | 지역 > 맛집 (`/pr/?ct1=지역&ct2=맛집`, 활동지역 서울 전체). 신청서는 `/pr/?id=<id>&request=wrq`. 신청 내역 `/my/cmp_req.php` |
+| 리뷰플레이스 | https://www.reviewplace.co.kr | Chrome(`claude-in-chrome`) | 네이버 간편 로그인 (`een2`). 세션이 풀리면 Claude가 "네이버로 로그인" 버튼으로 재로그인 | 지역 > 맛집 (`/pr/?ct1=지역&ct2=맛집`, 활동지역 서울 전체). 신청서는 `/pr/?id=<id>&request=wrq`. 신청 내역 `/my/cmp_req.php` |
 
-| 리뷰노트 | https://www.reviewnote.co.kr | Chrome(`claude-in-chrome`) | `공뚜니` 계정 로그인 유지 중 (2026-12-11 확인) | 신청 내역 `/users/my_campaign` (신청 카드에 `취소` 버튼). 캠페인 정보 `/api/campaign?id=<id>` (일정·주소·좌표). 현황판 수집: `scripts/campaigns/collect-reviewnote.js` |
+| 리뷰노트 | https://www.reviewnote.co.kr | Chrome(`claude-in-chrome`) | 네이버 간편 로그인 (네이버 아이디 `ym97001`). 세션이 풀리면 Claude가 "네이버로 로그인" 버튼으로 재로그인 | 신청 내역 `/users/my_campaign` (신청 카드에 `취소` 버튼). 캠페인 정보 `/api/campaign?id=<id>` (일정·주소·좌표). 현황판 수집: `scripts/campaigns/collect-reviewnote.js` |
 
 ### 모든 사이트 공통 규칙 (2026-12-10 사용자 지시)
 
@@ -57,7 +57,7 @@
 
 ## 신청 절차
 
-1. 사이트 로그인 상태 확인. 안 되어 있으면 사용자에게 로그인 요청 (비밀번호는 받지 않는다).
+1. 사이트 로그인 상태 확인. 안 되어 있으면 "네이버로 로그인" 버튼으로 재로그인. 네이버 비밀번호 입력 화면이 나오면 사용자에게 요청 (비밀번호는 받지도 입력하지도 않는다).
 2. 모집 중인 캠페인 중 위 기준에 맞고 아직 신청하지 않은 것을 고른다 (`docs/campaigns-log.md`와 대조).
 3. 신청서를 작성해 제출한다.
 4. `docs/campaigns-log.md`에 기록한다. 선정 여부는 `선정된 캠페인` 탭에서 확인한다.
