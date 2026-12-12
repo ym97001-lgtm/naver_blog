@@ -37,6 +37,7 @@ Thumbs.db
 # The dashboard is deployed straight from web/ with the Vercel CLI.
 docs/campaigns-log.md
 analysis/campaigns/*.json
+analysis/campaigns/runs/
 web/data/campaigns.json
 
 # Photos, videos and memos uploaded from the phone (review/<date>_<shop>/...) are personal:

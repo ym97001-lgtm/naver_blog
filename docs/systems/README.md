@@ -9,7 +9,7 @@ Claude와 사람 모두 이 문서부터 읽는다. 시스템이 바뀌면 같�
 |---|---|---|---|
 | 1 | 블로그 글 자동 포스팅 (`/post`) | [01-blog-posting.md](01-blog-posting.md) | 조사·초안 동작, 업로드는 사진 2장째부터 막힘 |
 | 2 | 문체 분석 (`/analyze-style`) | [02-style-analysis.md](02-style-analysis.md) | 동작 (2026-10-27 1차 분석) |
-| 3 | 체험단 신청·취소 | [03-campaign-apply.md](03-campaign-apply.md) | 예약 작업 `체험단 신청`이 매일 세 사이트(강남맛집·리뷰플레이스·리뷰노트) 신청 + 선정 분석 + 현황판 갱신 |
+| 3 | 체험단 신청·취소 (`/apply-campaign`) | [03-campaign-apply.md](03-campaign-apply.md) | 예약 작업 `체험단 신청`이 매일 세 사이트(강남맛집·리뷰플레이스·리뷰노트) 신청 + 선정 분석 + 현황판 갱신 |
 | 4 | 체험단 신청현황 사이트 (현황판) | [04-campaign-dashboard.md](04-campaign-dashboard.md) | Vercel 운영 중, Vercel CLI로 직접 배포 |
 | 5 | 블로그 활성화 (이웃·댓글·공감) | [05-blog-activation.md](05-blog-activation.md) | 규칙만 있음, 미구현 |
 | 7 | 계정·웹 업로드·체험단 연동 | [07-account-cloud-sync.md](07-account-cloud-sync.md) | 절약 탭과 마이 탭 동작, 웹 업로드·네이버 로그인은 설계안 (승인 대기) |
@@ -39,6 +39,6 @@ Claude와 사람 모두 이 문서부터 읽는다. 시스템이 바뀌면 같�
 ## 이 문서들을 계속 최신으로 유지하는 규칙
 
 - 시스템을 새로 만들거나 절차·규칙·주소·셀렉터가 바뀌면, **그 작업의 커밋에 해당 `docs/systems/0N-*.md` 수정을 같이 넣는다.**
-- 사용자가 새 지시("앞으로 ~해", "이런 건 하지 마")를 하면 [decisions-log](../decisions-log.md)에 날짜와 함께 한 줄 추가하고, 해당 시스템 문서의 규칙에도 반영한다.
+- 사용자가 새 지시("앞으로 ~해", "이런 건 하지 마")를 하면 [decisions-log](../decisions-log.md)에 날짜와 함께 한 줄 추가하고, 해당 시스템 문서의 규칙에도 반영한다. 그 시스템에 스킬(`.claude/skills/`)이 있으면 스킬의 체크리스트·절차도 같은 커밋에서 고친다.
 - 새 시스템이 생기면 위 표에 한 줄과 `0N-<이름>.md`를 추가한다.
 - 예약 작업 프롬프트를 바꾸면 `scheduled-tasks/`의 사본도 같이 바꾼다.

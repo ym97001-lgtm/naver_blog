@@ -2,9 +2,11 @@
 
 체험단 사이트에서 조건에 맞는 맛집 캠페인을 골라 신청하고, 기록하고, 조건에 안 맞으면 취소한다.
 
+- **실행 절차: 스킬 `/apply-campaign`** ([../../.claude/skills/apply-campaign/SKILL.md](../../.claude/skills/apply-campaign/SKILL.md)). 정기·단건 신청·수정·취소 모두 이 스킬로 한다. 판정표(C1~C7)와 보고 형식이 고정돼 있다.
 - 사이트 목록·사이트별 주소·신청서 답변 기준·**신청 규칙 전체**: [../campaign-sites.md](../campaign-sites.md) (규칙의 원본은 여기 하나)
 - 신청·선정·취소 기록: `docs/campaigns-log.md` (로컬 기록, GitHub에는 올리지 않음)
-- 예약 작업 `체험단 신청` 프롬프트 사본 (신청 → 선정 분석 → 현황판 갱신): [scheduled-tasks/gangnam-matzip-daily-apply.md](scheduled-tasks/gangnam-matzip-daily-apply.md)
+- 예약 작업 `체험단 신청` 프롬프트 사본: [scheduled-tasks/gangnam-matzip-daily-apply.md](scheduled-tasks/gangnam-matzip-daily-apply.md). 2026-12-12부터 스킬을 `정기` 모드로 부르기만 한다 (절차는 스킬에만).
+- 스킬을 쓰다가 사용자가 바꾼 판정·문구·절차, 발견한 사이트 변경은 그 세션에서 스킬과 이 문서에 반영한다.
 
 ## 사이트
 
