@@ -1,6 +1,7 @@
 import { icon, CATEGORY_LABEL } from './icons.js';
 import { esc, fmtMD, fmtMDW, fmtTime, dLabel, offerLines, STAGES, visitOverdue } from './model.js';
 import { riskFlags } from './risk.js';
+import { deadlineOf, dText, menusOf, menuLabel } from './shop.js';
 
 export function siteBadge(siteId, sites) {
   const s = sites.find((x) => x.id === siteId);
@@ -91,24 +92,37 @@ export function riskBadges(c, max = 4) {
   return `<ul class="risk-row" aria-label="꼭 지킬 조건">${flags.slice(0, max).map((f) => `<li class="risk risk-${f.id}" title="${esc(f.why)}">${icon(RISK_IC[f.id], 13)}${esc(f.label)}</li>`).join('')}</ul>`;
 }
 
+/** The date to watch, big: "리뷰 마감 D-3 · 1.1(목)". hot ≤3 days, soon ≤7. */
+export function deadlineBadge(c, size = 'md') {
+  const d = deadlineOf(c);
+  if (!d) return '';
+  return `<span class="due due-${d.level} due-${size}"><span class="due-k">${d.label}</span><b>${dText(d.d)}</b><span class="due-date">${d.when}</span></span>`;
+}
+
+export function menuChips(c, max = 4) {
+  const { items } = menusOf(c);
+  if (!items.length) return '';
+  return `<div class="menu-row" aria-label="${menuLabel(c)}"><span class="menu-k">${menuLabel(c)}</span>${items.slice(0, max).map((m) => `<span class="menu">${esc(m)}</span>`).join('')}</div>`;
+}
+
+const cover = (c) => (c.photos.length
+  ? `<img src="${esc(c.photos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('broken')">`
+  : '');
+
+/** Card view: photo, deadline, what the shop serves, what I get. The whole card opens the details. */
 export function campaignCard(c, sites) {
   return `
-  <article class="card phase-${c.phase.id}-card" data-peek="${esc(c.key)}">
-    <div class="card-top">
-      ${thumb(c)}
-      <div class="card-head">
-        <div class="card-meta">${siteBadge(c.site, sites)}<span class="region">${icon('pin', 12)}${esc(c.region || '')}</span></div>
-        <button type="button" class="card-title" data-open="${esc(c.key)}">${esc(c.name)}</button>
-      </div>
-      ${ddayChip(c)}
-    </div>
-    ${c.stage && c.stage !== 'posted' ? riskBadges(c) : ''}
-    <div class="chip-row">${stageChip(c)}</div>
-    ${offerList(c)}
-    ${steps(c)}
-    <div class="card-actions">
-      <button type="button" class="link-btn" data-open="${esc(c.key)}">${icon('list', 15)}자세히</button>
-      <a class="link-btn" href="${esc(c.url)}" target="_blank" rel="noopener">${icon('external', 15)}사이트</a>
+  <article class="ccard">
+    <button type="button" class="ccard-hit" data-open="${esc(c.key)}" aria-label="${esc(c.name)} 자세히"></button>
+    <div class="ccard-photo${c.photos.length ? '' : ' broken'}">${cover(c)}<span class="ccard-cat">${icon(c.category, 22)}</span>
+      <div class="ccard-over">${siteBadge(c.site, sites)}${deadlineBadge(c, 'sm')}</div></div>
+    <div class="ccard-body">
+      <p class="ccard-meta">${icon('pin', 12)}${esc(c.region || '')}<span>${esc(CATEGORY_LABEL[c.category] || '')}</span></p>
+      <h3 class="ccard-name">${esc(c.name)}</h3>
+      ${menuChips(c, 3)}
+      <p class="ccard-offer">${icon('gift', 14)}<span>${esc(offerLines(c.offer)[0] || c.offer || '')}</span></p>
+      ${c.stage && c.stage !== 'posted' ? riskBadges(c, 3) : ''}
+      ${c.stage ? `<div class="chip-row">${stageChip(c)}</div>` : ''}
     </div>
   </article>`;
 }

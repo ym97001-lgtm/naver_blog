@@ -18,6 +18,18 @@
 - **명암:** 보조 글씨 색을 `--muted #5b5148`, `--faint #6f645a`로 진하게 하고 12px 아래 글씨를 키웠다. 스크린리더용 표와 달력 날짜 `aria-label`은 그대로.
 - 기록에 새로 들어가는 칸: `extra`(더 낸 돈), `phone`, `nameFix`, `offerFix`.
 
+## 업무 기능 (2026-12-13 5차, 사용자 지시)
+
+- **없앤 것:** 예약 문자 복사, 리뷰 체크리스트, 영업시간 직접 입력칸, 시트의 해시태그·공정위 문구·글 준비 메모 복사 버튼, 도구의 예약 문자 설정. 사용자가 할 필요 없는 일은 화면에 두지 않는다.
+- **가게 정보는 캠페인 사이트 기준:** 대표 메뉴(뷰티는 대표 시술)는 캠페인의 제공 내역·키워드에서 뽑고(`web/js/shop.js`), 선정된 곳은 Claude가 캠페인 사진을 보고 `analysis/campaigns/shop-notes.json`에 메뉴를 적는다. 영업시간·휴무도 Claude가 같은 파일에 채운다 (사용자에게 묻지 않는다). 형식: `{ "<캠페인키>": { "menus": [], "hours": [], "closed": "", "source": "" } }`.
+- **마감 강조:** 지금 볼 날짜 하나(모집 중이면 신청 마감, 마감 후엔 발표, 선정 후엔 리뷰 마감)를 큰 배지로. 3일 이내 붉은색, 7일 이내 황토색, 그 외 먹색.
+- **목록:** `카드`(사진, 마감 배지, 대표 메뉴, 체험권)와 `리스트`(관리 표) 두 가지. 표 열은 위치, 상호명, 신청 기간, 마감일, 등록일(포스팅 날짜), 상태. 기본은 우선순위(마감 빠른 순, 리뷰 등록한 곳은 맨 아래), 열 제목을 누르면 그 열로 정렬(다시 누르면 반대), `우선순위 순으로`로 되돌림. 보기 방식은 기기에 기억.
+- **카드 자세히:** 사진 여러 장, 마감 패널과 일정, 대표 메뉴, 내 방문 일정(선정된 곳), 체험 제공, 위치 지도(핀), 영업시간, 방문·예약 안내, 리뷰 조건.
+- **지도:** 주소를 OpenStreetMap Nominatim으로 좌표로 바꿔(`scripts/campaigns/geocode.mjs`, 캐시 `analysis/campaigns/geo.json`) OSM 타일 위에 표시. 건물까지 찾은 곳은 핀, 동네까지만 찾은 곳은 `이 근처` 원. 리뷰노트는 사이트가 좌표를 준다.
+- **달력:** 방문 예정(남색), 다녀옴(황토), 리뷰 완료(주황, 포스팅 날짜 기준), 리뷰 마감(붉은 글씨) 칸에 가게 이름. 발표는 개수·점만. 달력 아래 `가야 할 곳` 지도(방문 예정·미정 가게 번호 핀)와 목록.
+- **포스팅 날짜:** 포스팅 주소를 넣으면 그날로 `postedOn` 기록, 카드 자세히에서 고칠 수 있다.
+- **마이 탭 대시보드:** 전체 캠페인, 선정(선정률), 리뷰 완료, 체험단 사이트별 신청·선정·리뷰 완료·선정률, 내 블로그(포스팅 수, 이웃 수, 글당 공감). 블로그 수치는 `analysis/posts-list.json`(블로그 수집)과 `analysis/blog-stats.json`(`{ "neighbors": n, "posts": n, "checkedAt": "YYYY-MM-DD" }`, ego-browser로 채움)에서 빌드 때 넣는다.
+
 ## 업무 기능 (2026-12-12 4차)
 
 - **탭:** 홈, 목록, 달력, 내 체험, 콘텐츠, 절약, 마이 (도구는 마이 탭 안).
@@ -70,6 +82,8 @@
 1. Chrome(`Claude in Chrome`)에서 각 사이트 `나의 캠페인`을 열고 `scripts/campaigns/collect-<site>.js` 실행.
 2. 결과를 `analysis/campaigns/<site>-raw.json`에 저장.
 3. `node scripts/campaigns/collect-details.mjs` (새 캠페인의 방문 지침·미션, 공개 페이지라 Chrome 불필요)
+   `node scripts/campaigns/geocode.mjs` (새 주소만 좌표로, 1초에 1건)
+   새로 선정된 곳은 캠페인 사진을 보고 `analysis/campaigns/shop-notes.json`에 대표 메뉴를 적는다 (영업시간·휴무는 ego-browser로 네이버 플레이스를 볼 수 있을 때).
    `node scripts/campaigns/build-data.mjs`
 4. 배포: `$env:NODE_OPTIONS = '--require C:/Users/user/Desktop/blog/scripts/vercel-ascii-hostname.cjs'; Set-Location C:\Users\user\Desktop\blog\web; npx vercel deploy --prod --yes`
 5. `/data/campaigns.json`의 `updatedAt`이 오늘인지 확인. 데이터는 커밋하지 않는다.

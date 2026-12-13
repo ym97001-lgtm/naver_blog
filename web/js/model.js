@@ -112,8 +112,10 @@ export function sortByUrgency(list) {
 /** Calendar events: my visit, review deadline, announcement. */
 export function eventsOf(c) {
   const ev = [];
-  if (c.rec.visit) ev.push({ date: c.rec.visit, kind: 'visit', label: '방문', time: c.rec.time, c });
-  if (c.phase.id === 'review') {
+  // Once I said I went, the visit shows as visited; the review shows on the day I posted it.
+  if (c.rec.visit) ev.push({ date: c.rec.visit, kind: c.rec.visited ? 'visited' : 'visit', label: c.rec.visited ? '다녀옴' : '방문', time: c.rec.visited ? '' : c.rec.time, c });
+  if (c.rec.postedOn) ev.push({ date: c.rec.postedOn, kind: 'posted', label: '리뷰 완료', c });
+  if (c.phase.id === 'review' && c.stage !== 'posted') {
     ev.push({ date: c.reviewEnd, kind: 'deadline', label: '리뷰 마감', c });
   } else if (c.phase.id === 'waiting') {
     if (c.announce) ev.push({ date: c.announce, kind: 'announce', label: '발표', c });

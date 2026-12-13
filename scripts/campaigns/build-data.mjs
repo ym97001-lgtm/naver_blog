@@ -1,6 +1,7 @@
 // Turns analysis/campaigns/<site>-raw.json into web/data/campaigns.json for the dashboard.
 // Usage: node scripts/campaigns/build-data.mjs
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { cleanAddress } from './geocode.mjs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -74,6 +75,12 @@ function loadDetails(siteId) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 }
 
+// Map positions from geocode.mjs, keyed by the cleaned address (optional file).
+const geo = existsSync(join(rawDir, 'geo.json')) ? JSON.parse(readFileSync(join(rawDir, 'geo.json'), 'utf8')) : {};
+// What Claude found out about each shop (menus seen in the campaign photos, hours, closed days),
+// keyed by campaign key (optional file, written by hand or by a task; never by the browser).
+const notes = existsSync(join(rawDir, 'shop-notes.json')) ? JSON.parse(readFileSync(join(rawDir, 'shop-notes.json'), 'utf8')) : {};
+
 function normalize(site, raw) {
   const photos = loadPhotos(site.id);
   const details = loadDetails(site.id);
@@ -98,13 +105,19 @@ function normalize(site, raw) {
       reviewEnd,
       resultDate: toDate(r.result, raw.collected),
       address: r.addr || null,
-      // Some sites give coordinates; the map then skips geocoding.
-      lat: r.lat ?? null,
-      lng: r.lng ?? null,
+      // Some sites give coordinates; otherwise geocode.mjs found them from the address.
+      ...position(r),
       photos: (photos[r.id] || []).slice(0, 4),
       info: details[r.id] ? (({ fetched, ...d }) => d)(details[r.id]) : null,
+      shop: notes[`${site.id}-${r.id}`] || null,
     };
   });
+}
+
+function position(r) {
+  if (r.lat != null && r.lng != null) return { lat: r.lat, lng: r.lng, geoExact: true };
+  const g = r.addr ? geo[cleanAddress(r.addr)] : null;
+  return g ? { lat: g.lat, lng: g.lng, geoExact: g.exact } : { lat: null, lng: null, geoExact: false };
 }
 
 const campaigns = [];
@@ -119,5 +132,25 @@ for (const site of SITES) {
 
 const sites = SITES.map(({ campaignUrl, ...s }) => s);
 mkdirSync(dirname(outFile), { recursive: true });
-writeFileSync(outFile, JSON.stringify({ updatedAt, sites, campaigns }, null, 1) + '\n');
+// My blog in numbers for the 마이 page: posts from the last crawl (scripts/analyze), and
+// neighbours/visitors when a task has written analysis/blog-stats.json (optional).
+function blogStats() {
+  const list = join(root, 'analysis', 'posts-list.json');
+  const extra = join(root, 'analysis', 'blog-stats.json');
+  const posts = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')) : [];
+  const more = existsSync(extra) ? JSON.parse(readFileSync(extra, 'utf8')) : {};
+  const dates = posts.map((p) => p.date).filter(Boolean).sort((a, b) => b - a);
+  const iso = (t) => new Date(t + 9 * 3600_000).toISOString().slice(0, 10);
+  return {
+    posts: more.posts ?? posts.length,
+    lastPost: dates.length ? iso(dates[0]) : null,
+    sympathyAvg: posts.length ? Math.round(posts.reduce((n, p) => n + (p.sympathy || 0), 0) / posts.length) : null,
+    commentsAvg: posts.length ? Math.round(posts.reduce((n, p) => n + (p.comments || 0), 0) / posts.length) : null,
+    neighbors: more.neighbors ?? null,
+    visitorsToday: more.visitorsToday ?? null,
+    checkedAt: more.checkedAt || (existsSync(list) ? iso(statSync(list).mtimeMs) : null),
+  };
+}
+
+writeFileSync(outFile, JSON.stringify({ updatedAt, sites, blog: blogStats(), campaigns }, null, 1) + '\n');
 console.log(`wrote ${campaigns.length} campaigns → web/data/campaigns.json`);

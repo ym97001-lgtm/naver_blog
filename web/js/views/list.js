@@ -1,6 +1,7 @@
 import { icon } from '../icons.js';
 import { esc, sortByUrgency, matches, districtOf, savedValue, todayISO } from '../model.js';
 import { campaignCard, emptyState, secHead } from '../components.js';
+import { campaignTable } from '../table.js';
 import { mountSearch } from '../search.js';
 
 // Where each campaign stands for me. Places I won come first: they have deadlines; the long
@@ -42,6 +43,9 @@ export function renderList(root, data, params) {
     gu: params.get('gu') || 'all',
     sort: SORTS.some(([v]) => v === params.get('sort')) ? params.get('sort') : 'urgent',
     todayOnly: params.get('today') === '1',
+    // Cards or the management table (default); the table has its own column sort.
+    view: localStorage.getItem('list-view') === 'cards' ? 'cards' : 'rows',
+    tsort: { col: '', dir: 'asc' },
     q: params.get('q') || '',
     limit: {},
   };
@@ -56,15 +60,20 @@ export function renderList(root, data, params) {
     <div class="filter-row">
       ${select('site', '사이트', 'external', [['all', '모든 사이트'], ...sites.map((s) => [s.id, s.name])], state.site)}
       ${select('gu', '지역(구)', 'pin', [['all', '모든 지역'], ...gus.map(([g, n]) => [g, `${g} (${n})`])], state.gu)}
-      ${select('sort', '정렬', 'list', SORTS.map(([v, l]) => [v, l]), state.sort)}
+      <span id="sort-wrap">${select('sort', '정렬', 'list', SORTS.map(([v, l]) => [v, l]), state.sort)}</span>
       <span id="rec-wrap">${select('rec', '모집 상태', 'flag', [['all', '모집 전체'], ['open', '모집 진행중만'], ['closed', '모집 마감만']], state.rec)}</span>
       <label class="toggle-pill seg-sub${state.todayOnly ? ' on' : ''}" id="today-wrap"><input type="checkbox" id="today-only"${state.todayOnly ? ' checked' : ''}>${icon('bell', 15)}오늘 발표만<b class="tp-n">${annToday}</b></label>
+      <div class="view-switch" role="group" aria-label="보기 방식">
+        <button type="button" data-view="cards" aria-pressed="${state.view === 'cards'}">${icon('grid', 15)}카드</button>
+        <button type="button" data-view="rows" aria-pressed="${state.view === 'rows'}">${icon('list', 15)}리스트</button>
+      </div>
+      <button type="button" class="chip" id="prio" hidden>${icon('flag', 14)}우선순위 순으로</button>
     </div>
   </div>
   <div id="cards"></div>`;
 
   const sortRows = (rows) => SORTS.find(([v]) => v === state.sort)[2](rows);
-  const grid = (rows) => `<div class="card-grid">${rows.map((c) => campaignCard(c, sites)).join('')}</div>`;
+  const grid = (rows) => `<div class="ccard-grid">${rows.map((c) => campaignCard(c, sites)).join('')}</div>`;
   /** One type's cards, cut to a page with a button for the next page. */
   const pageOf = (t, rows, first) => {
     const n = state.limit[t.id] || first;
@@ -97,6 +106,12 @@ export function renderList(root, data, params) {
     root.querySelector('#count').textContent = `${total}건`;
     if (!total) { root.querySelector('#cards').innerHTML = emptyState(state.todayOnly ? '오늘 발표하는 캠페인이 없어요.' : '조건에 맞는 캠페인이 없어요.'); return; }
     // "전체" shows every type as its own section so the kinds never mix.
+    root.querySelector('#sort-wrap').hidden = state.view === 'rows';
+    // The table is one list for everything: priority order already puts open work first.
+    if (state.view === 'rows') {
+      root.querySelector('#cards').innerHTML = campaignTable(shown.flatMap((t) => byType[t.id]), sites, state.tsort);
+      return;
+    }
     root.querySelector('#cards').innerHTML = state.type === 'all'
       ? shown.filter((t) => byType[t.id].length).map((t, i) => `<section class="block type-group" id="lt-${t.id}">
           ${secHead(i + 1, t.en, t.ko, `<span class="count-pill">${byType[t.id].length}곳</span>`)}${pageOf(t, byType[t.id], t.id === 'applied' ? FIRST : MORE)}</section>`).join('')
@@ -140,5 +155,27 @@ export function renderList(root, data, params) {
   });
   for (const id of ['site', 'gu', 'sort', 'rec']) root.querySelector(`#${id}`).addEventListener('change', (e) => { state[id] = e.target.value; reset(); });
   root.querySelector('#today-only').addEventListener('change', (e) => { state.todayOnly = e.target.checked; reset(); });
+  root.querySelector('.view-switch').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]');
+    if (!b) return;
+    state.view = b.dataset.view;
+    localStorage.setItem('list-view', state.view);
+    root.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    draw();
+  });
+  // Table sort: click a column title (again to flip); "우선순위 순으로" goes back to deadline order.
+  root.querySelector('#cards').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sort]');
+    if (!b) return;
+    e.stopPropagation();
+    const col = b.dataset.sort;
+    state.tsort = state.tsort.col === col ? { col, dir: state.tsort.dir === 'asc' ? 'desc' : 'asc' } : { col, dir: 'asc' };
+    root.querySelector('#prio').hidden = false;
+    draw();
+  });
+  root.querySelector('#cards').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('tr[data-open]')) e.target.click();
+  });
+  root.querySelector('#prio').addEventListener('click', () => { state.tsort = { col: '', dir: 'asc' }; root.querySelector('#prio').hidden = true; draw(); });
   draw();
 }

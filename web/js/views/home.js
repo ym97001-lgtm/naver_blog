@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
 import { esc, fmtMD, fmtMDW, fmtKo, todayISO, daysBetween, sortByUrgency, eventsOf, dLabel, fmtTime, savedValue, netSaved, wentThere } from '../model.js';
-import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, naverMapUrl, secHead, contentsHref, riskBadges } from '../components.js';
+import { thumb, siteBadge, offerList, planButton, stageChip, rulesList, naverMapUrl, secHead, contentsHref, riskBadges, deadlineBadge, menuChips } from '../components.js';
 import { mountSearch } from '../search.js';
 import { takeRefreshNote } from '../refresh-note.js';
 import { todayTasks } from '../tasks.js';
@@ -26,10 +26,12 @@ function goCard(c, sites) {
           <div class="card-meta">${siteBadge(c.site, sites)}<span class="region">${icon('pin', 12)}${esc(c.region)}</span></div>
           <button type="button" class="card-title" data-open="${esc(c.key)}">${esc(c.name)}</button>
         </div>
-        ${ddayChip(c)}
+
       </div>
+      ${deadlineBadge(c)}
       ${riskBadges(c)}
-      <div class="chip-row">${stageChip(c)}<span class="phase-sub">리뷰 마감 ${fmtMDW(c.reviewEnd)}</span></div>
+      <div class="chip-row">${stageChip(c)}</div>
+      ${menuChips(c, 4)}
       ${offerList(c, 2)}
       ${rulesList(c, 2)}
       <div class="go-actions">
@@ -46,10 +48,10 @@ const TASK_IC = { book: 'phone', today: 'pin', overdue: 'bell', write: 'pen', su
 function taskAction(t) {
   const k = esc(t.c.key);
   switch (t.kind) {
-    case 'book': return `<button type="button" class="link-btn" data-copy="booking" data-key="${k}">${icon('copy', 14)}예약 문자</button><button type="button" class="link-btn" data-book="${k}">${icon('phone', 14)}연락하기</button><button type="button" class="link-btn" data-plan="${k}">${icon('calendar', 14)}일정</button>`;
+    case 'book': return `<button type="button" class="link-btn primary" data-plan="${k}">${icon('calendar', 14)}일정 정하기</button><button type="button" class="link-btn" data-book="${k}">${icon('phone', 14)}연락하기</button>`;
     case 'today': return `<a class="link-btn" href="${esc(naverMapUrl(t.c))}" target="_blank" rel="noopener">${icon('map', 14)}길찾기</a><button type="button" class="link-btn" data-plan="${k}">${icon('clock', 14)}지침</button>`;
     case 'overdue': return `<button type="button" class="link-btn primary" data-mark="visited" data-key="${k}">${icon('check', 14)}다녀왔어요</button><button type="button" class="link-btn" data-plan="${k}">날짜 바꾸기</button>`;
-    case 'write': return `<a class="link-btn primary" href="${contentsHref(t.c)}">${icon('camera', 14)}사진·메모</a><button type="button" class="link-btn" data-open="${k}">${icon('check', 14)}체크리스트</button>`;
+    case 'write': return `<a class="link-btn primary" href="${contentsHref(t.c)}">${icon('camera', 14)}사진·메모 올리기</a>`;
     case 'submit': return `<a class="link-btn" href="${esc(t.c.url)}" target="_blank" rel="noopener">${icon('external', 14)}사이트</a><button type="button" class="link-btn primary" data-mark="submitted" data-key="${k}">${icon('check', 14)}등록 완료</button>`;
     default: return `<a class="link-btn" href="#list?phase=waiting">${icon('list', 14)}목록</a>`;
   }
