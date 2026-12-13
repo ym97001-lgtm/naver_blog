@@ -1,8 +1,8 @@
 import { icon } from '../icons.js';
 import { esc, fmtMDW, sortByUrgency, matches, STAGES, visitOverdue } from '../model.js';
-import { thumb, siteBadge, ddayChip, offerList, planButton, stageChip, rulesList, secHead, contentsHref, riskBadges } from '../components.js';
+import { thumb, siteBadge, offerList, planButton, stageChip, rulesList, secHead, contentsHref, riskBadges } from '../components.js';
 import { mountSearch } from '../search.js';
-import { checkItems } from '../kit.js';
+import { deadlineBadge, menuChips } from '../components.js';
 
 const ORDER = ['plan', 'visit', 'write', 'posted'];
 const EN = { plan: 'Book', visit: 'Visit', write: 'Write', posted: 'Done' };
@@ -20,11 +20,8 @@ function nextStep(c) {
       <button type="button" class="link-btn primary" data-mark="visited" data-key="${k}">${icon('check', 14)}다녀왔어요</button></div>`;
   }
   if (c.stage === 'write') {
-    const items = checkItems(c);
-    const done = items.filter(([id]) => c.rec.checks?.[id]).length;
     return `<div class="tool-row">
       <a class="link-btn primary" href="${contentsHref(c)}">${icon('camera', 14)}사진·메모 올리기</a>
-      <button type="button" class="link-btn" data-open="${k}">${icon('check', 14)}체크리스트 ${done}/${items.length}</button>
     </div>
     <form class="post-form" data-post="${k}">
       <label class="post-input">${icon('link', 16)}<input type="url" name="url" inputmode="url" placeholder="내 포스팅 주소 붙여넣기" aria-label="${esc(c.name)} 포스팅 주소"></label>
@@ -49,10 +46,11 @@ function row(c, sites) {
         <div class="card-meta">${siteBadge(c.site, sites)}<span class="region">${icon('pin', 12)}${esc(c.region || '')}</span></div>
         <button type="button" class="card-title" data-open="${esc(c.key)}">${esc(c.name)}</button>
       </div>
-      ${ddayChip(c)}
     </div>
+    ${deadlineBadge(c)}
     ${c.stage === 'posted' ? '' : riskBadges(c)}
-    <div class="chip-row">${stageChip(c)}<span class="phase-sub">리뷰 ${fmtMDW(c.reviewStart)} ~ ${fmtMDW(c.reviewEnd)}</span></div>
+    <div class="chip-row">${stageChip(c)}</div>
+    ${menuChips(c, 4)}
     ${offerList(c, 2)}
     ${c.stage === 'plan' || c.stage === 'visit' ? rulesList(c, 2) : ''}
     <div class="mine-actions">${c.stage === 'posted' ? '' : planButton(c)}${nextStep(c)}</div>

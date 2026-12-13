@@ -1,10 +1,10 @@
 import { icon } from './icons.js';
-import { enrich, esc, fmtMD } from './model.js';
-import { setRec, getRec, toggleCheck, onRecChange, cleanUrl } from './store.js';
+import { enrich, esc, fmtMD, todayISO } from './model.js';
+import { setRec, getRec, onRecChange, cleanUrl } from './store.js';
 import { setRefreshNote } from './refresh-note.js';
 import { setupSheet, setupPeek } from './sheet.js';
 import { setupMotion, playLoader, playEntrance } from './motion.js';
-import { bookingMessage, disclosure, hashtags, infoMd, inboxFolder, ics, download, copyText } from './kit.js';
+import { disclosure, hashtags, infoMd, inboxFolder, ics, download, copyText } from './kit.js';
 import { renderHome } from './views/home.js';
 import { renderList } from './views/list.js';
 import { renderCalendar } from './views/calendar.js';
@@ -169,7 +169,6 @@ function say(msg) {
 }
 
 const COPY = {
-  booking: (c) => [bookingMessage(c), '예약 문자를 복사했어요'],
   disclosure: (c) => [disclosure(c.site), '공정위 문구를 복사했어요'],
   hashtags: (c) => [hashtags(c), '해시태그를 복사했어요'],
   keywords: (c) => [[...(c.info?.titleKeywords || []), ...(c.info?.keywords || [])].join(', '), '키워드를 복사했어요'],
@@ -258,8 +257,6 @@ document.addEventListener('change', (e) => {
   } else if (t.dataset.flag) {
     setRec(key, { [t.dataset.flag]: t.checked });
     if (t.dataset.flag === 'visited' && t.checked && !getRec(key).visit) say('방문 날짜도 넣어 두면 달력에 남아요');
-  } else if (t.dataset.check) {
-    toggleCheck(key, t.dataset.check);
   }
 });
 
@@ -269,7 +266,8 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   const url = cleanUrl(form.elements.url.value);
   if (!url) { form.querySelector('.post-error').hidden = false; return; }
-  setRec(form.dataset.post, { postUrl: url, visited: true });
+  const key = form.dataset.post;
+  setRec(key, { postUrl: url, visited: true, postedOn: getRec(key).postedOn || todayISO() });
   say('리뷰 완료! 사이트에도 링크를 등록해 주세요');
 });
 

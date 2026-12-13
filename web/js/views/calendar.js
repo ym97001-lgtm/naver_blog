@@ -1,14 +1,16 @@
 import { icon } from '../icons.js';
 import { esc, todayISO, eventsOf, fmtMDW, fmtTime } from '../model.js';
-import { siteBadge, thumb } from '../components.js';
+import { siteBadge, thumb, deadlineBadge } from '../components.js';
+import { multiMap } from '../mapbox.js';
 import { mountSearch } from '../search.js';
 
-const KIND = { visit: '방문', deadline: '리뷰 마감', announce: '발표' };
-const SHORT = { visit: '방문', deadline: '마감', announce: '발표' };
+const KIND = { visit: '방문 예정', visited: '다녀옴', posted: '리뷰 완료', deadline: '리뷰 마감', announce: '발표' };
+const ORDER = { posted: 0, visited: 1, visit: 2, deadline: 3, announce: 4 };
 
 // Legend doubles as a filter: on busy days 발표 can hide the visits and deadlines that matter.
-const LEGEND = [['visit', '방문'], ['deadline', '리뷰 마감'], ['announce', '발표'], ['window', '리뷰 기간']];
-const KINDS_KEY = 'cal-kinds';
+const LEGEND = [['visit', '방문 예정'], ['visited', '다녀옴'], ['posted', '리뷰 완료'], ['deadline', '리뷰 마감'], ['announce', '발표'], ['window', '리뷰 기간']];
+// v2: 다녀옴 and 리뷰 완료 were added; an older saved choice would hide them.
+const KINDS_KEY = 'cal-kinds-v2';
 function loadKinds() {
   try {
     const v = JSON.parse(localStorage.getItem(KINDS_KEY) || 'null');
@@ -31,6 +33,23 @@ function dayDetail(date, events, sites) {
       <a class="icon-btn" href="${esc(e.c.url)}" target="_blank" rel="noopener" aria-label="${esc(e.c.name)} 캠페인 열기">${icon('external', 16)}</a>
     </li>`)
     .join('')}</ul>`;
+}
+
+/** Shops I still have to visit, on one map, in visit order (undecided ones last). */
+function togoMap(list) {
+  const togo = list.filter((c) => c.stage === 'plan' || c.stage === 'visit')
+    .sort((a, b) => (a.rec.visit || '9999').localeCompare(b.rec.visit || '9999') || (a.reviewEnd || '').localeCompare(b.reviewEnd || ''));
+  if (!togo.length) return '';
+  const items = togo.map((c) => ({ c, tone: c.rec.visit ? 'visit' : 'plan' }));
+  const located = items.filter((x) => x.c.lat != null);
+  return `<section class="block togo">
+    <h2 class="sheet-sub">${icon('map', 18)}가야 할 곳<span class="count-pill">${togo.length}곳</span></h2>
+    ${multiMap(located)}
+    <ol class="togo-list">${located.map((x, i) => `<li><button type="button" data-open="${esc(x.c.key)}"><b class="mm-no mm-${x.tone}">${i + 1}</b>
+      <span class="togo-name">${esc(x.c.name)}<small>${esc(x.c.region || '')} · ${x.c.rec.visit ? `방문 ${fmtMDW(x.c.rec.visit)}${x.c.rec.time ? ` ${fmtTime(x.c.rec.time)}` : ''}` : '방문일 미정'}</small></span>
+      ${deadlineBadge(x.c, 'sm')}</button></li>`).join('')}</ol>
+    ${items.length > located.length ? `<p class="muted small">위치를 찾지 못한 곳: ${items.filter((x) => x.c.lat == null).map((x) => esc(x.c.name)).join(', ')}</p>` : ''}
+  </section>`;
 }
 
 export function renderCalendar(root, data) {
@@ -64,7 +83,8 @@ export function renderCalendar(root, data) {
       <div class="cal-grid" id="days"></div>
     </div>
     <aside class="cal-detail panel" id="detail" aria-live="polite"></aside>
-  </div>`;
+  </div>
+  ${togoMap(list)}`;
 
   const draw = () => {
     const { y, m, kinds } = state;
@@ -79,15 +99,13 @@ export function renderCalendar(root, data) {
       const date = iso(y, m, d);
       const evs = (byDate.get(date) || []).filter((e) => kinds.has(e.kind));
       const inWindow = kinds.has('window') && windows.some((c) => date >= c.reviewStart && date <= c.reviewEnd);
-      const counts = {};
-      evs.forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
-      const pills = Object.entries(counts)
-        .map(([k, n]) => `<span class="pill pill-${k}">${SHORT[k]}${n > 1 ? ` ${n}` : ''}</span>`)
-        .join('');
-      const names = evs.filter((e) => e.kind !== 'announce').map((e) => `<span class="pill-name pn-${e.kind}">${e.time ? `${e.time} ` : ''}${esc(e.c.name)}</span>`).join('');
+      // Shop names in their event colour; announcements (many, not mine yet) only as a count.
+      const named = evs.filter((e) => e.kind !== 'announce').sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
+      const ann = evs.length - named.length;
+      const names = named.map((e) => `<span class="pill-name pn-${e.kind}">${esc(e.c.name)}</span>`).join('')
+        + (ann ? `<span class="pill-name pn-announce">발표 ${ann}</span>` : '');
       cells.push(`<button class="day${date === today ? ' today' : ''}${date === state.sel ? ' sel' : ''}${inWindow ? ' window' : ''}${evs.length ? ' has' : ''}" data-date="${date}" aria-label="${fmtMDW(date)} 일정 ${evs.length}건">
-        <span class="num">${d}</span><span class="pills">${pills}${names}</span>
-        <span class="dots">${Object.keys(counts).map((k) => `<i class="d-${k}"></i>`).join('')}</span>
+        <span class="num">${d}</span><span class="pills">${names}</span>
       </button>`);
     }
     root.querySelector('#days').innerHTML = cells.join('');

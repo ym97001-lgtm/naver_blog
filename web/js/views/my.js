@@ -27,12 +27,16 @@ export function renderMy(root, data) {
     </div>
   </section>
 
-  <section class="block">${secHead(2, 'Connected', '연동된 체험단', `<span class="count-pill">${data.sites.length}곳</span>`)}
+  <section class="block">${secHead(2, 'Dashboard', '활동 한눈에')}
+    ${dashboard(data)}
+  </section>
+
+  <section class="block">${secHead(3, 'Connected', '연동된 체험단', `<span class="count-pill">${data.sites.length}곳</span>`)}
     <div class="my-sites">${data.sites.map((site) => siteCard(site, data)).join('')}</div>
     <p class="muted small reveal">PC의 예약 작업 <code>체험단 신청</code>이 매일 로그인된 Chrome에서 내 캠페인을 읽어 이곳을 갱신해요. 마지막 갱신 ${esc(fmtMD(data.updatedAt))}.</p>
   </section>
 
-  <section class="block">${secHead(3, 'Platforms', '체험단 사이트', `<span class="count-pill">${PLATFORMS.length}곳</span>`)}
+  <section class="block">${secHead(4, 'Platforms', '체험단 사이트', `<span class="count-pill">${PLATFORMS.length}곳</span>`)}
     <p class="muted small reveal">목록 출처: <a class="u" href="${PLATFORM_SOURCE.url}" target="_blank" rel="noopener">${PLATFORM_SOURCE.name}</a> (${PLATFORM_SOURCE.date} 기준). <b>연동하기</b>로 고른 사이트는 이 기기에 요청 목록으로 남아요. <b>요청 목록 복사</b>를 눌러 PC의 Claude에게 붙여넣으면 그 사이트 수집기를 만들어 붙여요.</p>
     <div class="filters">
       <div class="seg" id="pf-seg" role="tablist"></div>
@@ -42,10 +46,9 @@ export function renderMy(root, data) {
     <ul class="pf-list" id="pf-list"></ul>
   </section>
 
-  <section class="block">${secHead(4, 'Tools', '도구와 백업')}
+  <section class="block">${secHead(5, 'Tools', '도구와 백업')}
     <div class="my-tools reveal">
       <a class="panel my-tool" href="#tools">${icon('pen', 20)}<b>원고 점검</b><small>글자 수, 키워드, 공정위 문구</small></a>
-      <a class="panel my-tool" href="#tools">${icon('phone', 20)}<b>예약 문자 설정</b><small>이름, 인원</small></a>
       <a class="panel my-tool" href="#tools">${icon('download', 20)}<b>일정 내보내기, 백업</b><small>휴대폰 캘린더, 기록 파일</small></a>
     </div>
   </section>`;
@@ -207,4 +210,53 @@ async function drawLink(box) {
     }
     drawLink(box);
   };
+}
+// ---------- dashboard ----------
+const isSelected = (c) => Boolean(c.stage);
+const decided = (c) => c.phase.id !== 'waiting';
+const rate = (sel, dec) => (dec ? `${Math.round((sel / dec) * 100)}%` : '-');
+
+function counts(list) {
+  const sel = list.filter(isSelected);
+  return {
+    all: list.length,
+    waiting: list.filter((c) => !decided(c)).length,
+    selected: sel.length,
+    posted: sel.filter((c) => c.stage === 'posted').length,
+    rate: rate(sel.length, list.filter(decided).length),
+  };
+}
+
+function dashboard(data) {
+  const t = counts(data.list);
+  const b = data.blog || {};
+  const tile = (k, v, sub = '') => `<div class="dash-tile"><span class="dash-k">${k}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const sites = data.sites.map((site) => ({ site, n: counts(data.list.filter((c) => c.site === site.id)) }));
+  const max = Math.max(1, ...sites.map((x) => x.n.all));
+  return `<div class="dash reveal">
+    <div class="dash-tiles">
+      ${tile('전체 캠페인', `${t.all}<i>건</i>`, `발표 대기 ${t.waiting}건`)}
+      ${tile('선정', `${t.selected}<i>건</i>`, `선정률 ${t.rate}`)}
+      ${tile('리뷰 완료', `${t.posted}<i>건</i>`, `남은 리뷰 ${t.selected - t.posted}건`)}
+    </div>
+    <div class="panel dash-sites">
+      <p class="plan-k">체험단 사이트별</p>
+      <table class="dash-table">
+        <thead><tr><th scope="col">사이트</th><th scope="col">신청</th><th scope="col">선정</th><th scope="col">리뷰 완료</th><th scope="col">선정률</th></tr></thead>
+        <tbody>${sites.map(({ site, n }) => `<tr>
+          <th scope="row"><span class="site-badge site-${esc(site.id)}">${esc(site.name)}</span><span class="dash-bar" style="--w:${(n.all / max) * 100}%"><i style="--s:${n.all ? (n.selected / n.all) * 100 : 0}%"></i></span></th>
+          <td>${n.all}</td><td><b>${n.selected}</b></td><td>${n.posted}</td><td>${n.rate}</td></tr>`).join('')}</tbody>
+      </table>
+      <p class="muted small">막대: 신청 수, 진한 부분은 그중 선정. 선정률은 발표가 난 캠페인 기준.</p>
+    </div>
+    <div class="panel dash-blog">
+      <p class="plan-k">${icon('home', 14)}내 블로그</p>
+      <div class="dash-tiles">
+        ${tile('포스팅', b.posts != null ? `${b.posts}<i>개</i>` : '-', b.lastPost ? `마지막 글 ${fmtMD(b.lastPost)}` : '')}
+        ${tile('이웃', b.neighbors != null ? `${b.neighbors.toLocaleString()}<i>명</i>` : '-', b.neighbors == null ? '다음 블로그 수집 때 채워요' : '')}
+        ${tile('글당 공감', b.sympathyAvg != null ? b.sympathyAvg : '-', b.commentsAvg != null ? `댓글 평균 ${b.commentsAvg}` : '')}
+      </div>
+      <p class="muted small">${b.checkedAt ? `블로그 수치는 ${esc(fmtMD(b.checkedAt))}에 읽은 값이에요.` : ''}</p>
+    </div>
+  </div>`;
 }

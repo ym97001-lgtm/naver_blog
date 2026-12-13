@@ -69,6 +69,8 @@ function sanitize(r) {
     reserved: r.reserved === true || undefined,
     visited: r.visited === true || undefined,
     postUrl: r.postUrl ? cleanUrl(r.postUrl) || undefined : undefined,
+    // The day the blog post went up: where it shows on the calendar and the 등록일 column.
+    postedOn: DATE.test(r.postedOn || '') ? r.postedOn : undefined,
     submitted: r.submitted === true || undefined,
     hours: text(r.hours, 300),
     note: text(r.note, 1000),
