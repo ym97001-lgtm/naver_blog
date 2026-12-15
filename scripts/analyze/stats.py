@@ -67,6 +67,9 @@ for r in rows:
 print("\nMEDIANS:")
 for k in keys:
     vals = [r[k] for r in rows if r[k] is not None]
+    if not vals:
+        print(f"  {k}: none")
+        continue
     print(f"  {k}: median={st.median(vals)} min={min(vals)} max={max(vals)}")
 print("\nENDINGS:", endings.most_common(15))
 print("\nOPENERS:", openers.most_common(5))
@@ -75,3 +78,47 @@ print("\nBLOCK TYPES:", Counter(b["t"] for p in posts for b in p["blocks"]).most
 print("\nALL TAGS:")
 for p in posts:
     print(" ", p["tags"])
+
+
+# Formatting and photo layout. Crawls before 2026-12-15 have no fmt/kind fields:
+# then this section says so instead of printing zeros.
+def formatting(posts):
+    text_fmt = [(x, f) for p in posts for b in p["blocks"] if b["t"] == "text"
+                for x, f in zip(b["paras"], b.get("fmt", [])) if x]
+    if not text_fmt:
+        print("\nFORMATTING: no formatting fields in this crawl (re-run fetch-posts.mjs)")
+        return
+    n = len(text_fmt)
+    align = Counter(f["align"] for _, f in text_fmt)
+    print(f"\nFORMATTING ({n} non-empty text paragraphs):")
+    print("  align:", {k: f"{v} ({v * 100 // n}%)" for k, v in align.most_common()})
+    print("  font size:", Counter(s for _, f in text_fmt for s in f.get("fs", ["default"])).most_common())
+    print("  font family:", Counter(s for _, f in text_fmt for s in f.get("ff", ["default"])).most_common())
+    print("  color:", Counter(c for _, f in text_fmt for c in f.get("color", [])).most_common(10))
+    print("  background:", Counter(c for _, f in text_fmt for c in f.get("bg", [])).most_common(10))
+    for key in ("bold", "italic", "underline", "strike"):
+        hits = [x for x, f in text_fmt if f.get(key)]
+        print(f"  {key}: {len(hits)} paras", [h[:30] for h in hits[:8]])
+    big = [(x, f["fs"]) for x, f in text_fmt if any(s not in ("fs15", "fs16") for s in f.get("fs", []))]
+    print("  non-body font size examples:", [(x[:25], s) for x, s in big[:12]])
+    print("  colored text examples:", [(x[:25], f["color"]) for x, f in text_fmt if f.get("color")][:12])
+
+    print("  quote layouts:", Counter(" ".join(b.get("layout", [])) or "?" for p in posts for b in p["blocks"] if b["t"] == "quote").most_common())
+    print("  hr layouts:", Counter(" ".join(b.get("layout", [])) or "?" for p in posts for b in p["blocks"] if b["t"] == "hr").most_common())
+    print("  sticker packs:", Counter(b.get("pack") or "?" for p in posts for b in p["blocks"] if b["t"] == "sticker").most_common())
+
+    imgs = [b for p in posts for b in p["blocks"] if b["t"] == "img"]
+    print("\nPHOTO LAYOUT:")
+    print("  kind x photos:", Counter(f"{b.get('kind', '?')} x{b['n']}" for b in imgs).most_common())
+    print("  layouts:", Counter(" ".join(b.get("layout", [])) or "?" for b in imgs).most_common())
+    ratios = Counter()
+    for b in imgs:
+        for s in b.get("sizes") or []:
+            if s:
+                w, h = s
+                ratios["portrait" if h > w * 1.1 else "landscape" if w > h * 1.1 else "square"] += 1
+    print("  orientation:", ratios.most_common())
+    print("  captions:", [b["caption"][:40] for b in imgs if b.get("caption")])
+
+
+formatting(posts)
