@@ -1,10 +1,16 @@
 // Fetch every post of blog.naver.com/eenoeyh through the mobile blog API and
-// the mobile post page, and save block-level content for style analysis.
+// the mobile post page, and save block-level content for style analysis:
+// text with per-paragraph formatting (align, font size/family, color, bold...),
+// quote/line styles, image layout + captions + URLs, sticker packs.
+// It also saves a few sample photos per post so editing (crop, filter, text
+// overlay) can be checked by eye.
 // Run with: ego-browser nodejs -e "await import('file:///C:/Users/USER/Desktop/blog/scripts/analyze/fetch-posts.mjs')"
 // ego-browser scripts do not inherit cwd, so every path below is absolute.
 const fs = await import("node:fs/promises");
 const BLOG_ID = "eenoeyh";
 const OUT_DIR = "C:/Users/USER/Desktop/blog/analysis/";
+const PHOTO_DIR = OUT_DIR + "photos/"; // git-ignored
+const SAMPLE_PHOTOS = 4; // per post: first, last and two spread in between. 0 = skip
 
 const task = await taskSpace(`${BLOG_ID} blog analysis`);
 const page = task.page("p1");
@@ -43,45 +49,144 @@ await fs.writeFile(OUT_DIR + "posts-list.json", JSON.stringify(list, null, 1), "
 console.log({ total: list.length });
 
 // 2) each post: SmartEditor ONE components in document order
+function extract() {
+  // Runs inside the page. Keeps the old fields (t, paras, n, text) so older
+  // scripts still work, and adds formatting fields next to them.
+  const layoutOf = (el) => (el.className.match(/se-l-[\w-]+/g) || []);
+  const seClasses = (el) => (el.className.match(/se-[\w-]+/g) || []).filter((c) => c !== "se-component");
+  const colorOf = (s) => s && s !== "inherit" ? s.replace(/\s/g, "").toLowerCase() : null;
+
+  function paraFormat(p) {
+    const align = (p.className.match(/se-text-paragraph-align-(\w+)/) || [])[1] || "left";
+    const fs = new Set(), ff = new Set(), color = new Set(), bg = new Set();
+    let bold = 0, italic = 0, underline = 0, strike = 0;
+    for (const el of p.querySelectorAll("span, b, strong, i, em, u, s")) {
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").replace(/\u200b/g, "");
+      for (const c of el.classList) {
+        if (c.startsWith("se-fs-")) fs.add(c.replace("se-fs-", ""));
+        if (c.startsWith("se-ff-")) ff.add(c.replace("se-ff-", ""));
+      }
+      const c = colorOf(el.style.color); if (c) color.add(c);
+      const b = colorOf(el.style.backgroundColor); if (b) bg.add(b);
+      if (!own.trim()) continue;
+      const tag = el.tagName;
+      const w = el.style.fontWeight;
+      if (tag === "B" || tag === "STRONG" || w === "bold" || +w >= 600) bold += own.length;
+      if (tag === "I" || tag === "EM") italic += own.length;
+      if (tag === "U" || /underline/.test(el.style.textDecoration)) underline += own.length;
+      if (tag === "S" || /line-through/.test(el.style.textDecoration)) strike += own.length;
+    }
+    const f = { align };
+    if (fs.size) f.fs = [...fs];
+    if (ff.size) f.ff = [...ff];
+    if (color.size) f.color = [...color];
+    if (bg.size) f.bg = [...bg];
+    if (bold) f.bold = bold;
+    if (italic) f.italic = italic;
+    if (underline) f.underline = underline;
+    if (strike) f.strike = strike;
+    return f;
+  }
+
+  function imgInfo(comp) {
+    const imgs = [...comp.querySelectorAll("img")].filter((i) => !/se-sticker/.test(i.className));
+    const urls = imgs.map((i) => i.getAttribute("data-lazy-src") || i.getAttribute("src") || "").filter((u) => /^https?:/.test(u));
+    const sizes = imgs.map((i) => {
+      const w = +(i.getAttribute("data-width") || i.naturalWidth || 0);
+      const h = +(i.getAttribute("data-height") || i.naturalHeight || 0);
+      return w && h ? [w, h] : null;
+    });
+    const cls = comp.className;
+    const kind = /se-imageStrip/.test(cls) ? "strip"
+      : /se-imageGroup/.test(cls) ? (/slide/.test(cls) || comp.querySelector("[class*=slide]") ? "slide" : /collage/.test(cls) ? "collage" : "group")
+      : "single";
+    const caption = [...comp.querySelectorAll(".se-caption, .se-image-caption")].map((c) => c.innerText.trim()).filter(Boolean).join(" / ");
+    const link = comp.querySelector("a[href]:not([data-linktype=img])")?.getAttribute("href") || null;
+    const info = { t: "img", n: imgs.length || 1, kind, layout: layoutOf(comp), cls: seClasses(comp), urls, sizes };
+    if (caption) info.caption = caption;
+    if (link && !/postfiles|blogfiles/.test(link)) info.link = link;
+    return info;
+  }
+
+  const root = document.querySelector(".se-main-container") || document.body;
+  const blocks = [];
+  for (const comp of root.querySelectorAll(".se-component")) {
+    const cls = comp.className;
+    if (/se-image|se-imageGroup|se-imageStrip/.test(cls)) {
+      blocks.push(imgInfo(comp));
+    } else if (/se-placesMap|se-map/.test(cls)) {
+      blocks.push({ t: "map", text: comp.innerText.trim().slice(0, 120) });
+    } else if (/se-text/.test(cls)) {
+      const ps = [...comp.querySelectorAll(".se-text-paragraph")];
+      blocks.push({
+        t: "text",
+        paras: ps.map((x) => x.innerText.replace(/\u200b/g, "").trim()),
+        fmt: ps.map(paraFormat),
+      });
+    } else if (/se-quotation/.test(cls)) {
+      const ps = [...comp.querySelectorAll(".se-text-paragraph")];
+      blocks.push({ t: "quote", text: comp.innerText.trim(), layout: layoutOf(comp), fmt: ps.map(paraFormat) });
+    } else if (/se-horizontalLine/.test(cls)) {
+      blocks.push({ t: "hr", layout: layoutOf(comp) });
+    } else if (/se-sticker/.test(cls)) {
+      const src = comp.querySelector("img")?.getAttribute("src") || "";
+      // pack = path segment that names the sticker set, e.g. ogq_xxx or line_xxx
+      const pack = (src.match(/\/([a-z]+_[\w-]+)\//i) || [])[1] || null;
+      blocks.push({ t: "sticker", src, pack });
+    } else if (/se-oglink|se-link/.test(cls)) {
+      blocks.push({ t: "link", text: comp.innerText.trim().slice(0, 120) });
+    } else if (/se-video/.test(cls)) {
+      blocks.push({ t: "video", layout: layoutOf(comp) });
+    } else {
+      const m = cls.match(/se-component\s+(se-[\w-]+)/);
+      blocks.push({ t: "other", cls: m ? m[1] : cls.slice(0, 40), text: comp.innerText.trim().slice(0, 80) });
+    }
+  }
+  const tags = [...document.querySelectorAll("a")].map((a) => a.innerText.trim()).filter((s) => /^#\S+$/.test(s));
+  const doc = document.querySelector(".se-main-container")?.closest("[class*=se-viewer]") || root;
+  return { blocks, tags: [...new Set(tags)], editor: (doc.className.match(/se-[\w-]+/g) || []).slice(0, 6) };
+}
+
+async function savePhotos(post) {
+  if (!SAMPLE_PHOTOS) return;
+  const urls = post.blocks.filter((b) => b.t === "img").flatMap((b) => b.urls || []);
+  if (!urls.length) return;
+  const pick = [...new Set([0, Math.floor(urls.length / 3), Math.floor((urls.length * 2) / 3), urls.length - 1])]
+    .slice(0, SAMPLE_PHOTOS);
+  const dir = `${PHOTO_DIR}${post.logNo}/`;
+  await fs.mkdir(dir, { recursive: true });
+  for (const i of pick) {
+    // w773 = the mobile viewer size; pstatic serves images only with a Naver referer
+    const url = urls[i].replace(/\?type=\w+/, "") + "?type=w773";
+    try {
+      const r = await fetch(url, { headers: { Referer: "https://m.blog.naver.com/" } });
+      if (!r.ok) { console.log("photo fail", r.status, post.logNo, i); continue; }
+      const ext = /png/.test(r.headers.get("content-type") || "") ? "png" : "jpg";
+      await fs.writeFile(`${dir}${String(i + 1).padStart(2, "0")}.${ext}`, Buffer.from(await r.arrayBuffer()));
+    } catch (e) {
+      console.log("photo error", post.logNo, i, String(e).slice(0, 80));
+    }
+  }
+}
+
 const full = [];
 for (const p of list) {
   const url = `https://m.blog.naver.com/${BLOG_ID}/${p.logNo}`;
   await page.goto(url);
   await page.waitForLoadState();
   try { await page.waitForSelector(".se-main-container", { state: "attached", timeout: 15000 }); } catch {}
-  await page.waitForTimeout(800);
-  const data = await page.evaluate(() => {
-    const root = document.querySelector(".se-main-container") || document.body;
-    const blocks = [];
-    for (const comp of root.querySelectorAll(".se-component")) {
-      const cls = comp.className;
-      if (/se-image|se-imageGroup|se-imageStrip/.test(cls)) {
-        blocks.push({ t: "img", n: comp.querySelectorAll("img").length || 1 });
-      } else if (/se-placesMap|se-map/.test(cls)) {
-        blocks.push({ t: "map", text: comp.innerText.trim().slice(0, 120) });
-      } else if (/se-text/.test(cls)) {
-        const paras = [...comp.querySelectorAll(".se-text-paragraph")].map((x) => x.innerText.replace(/\u200b/g, "").trim());
-        blocks.push({ t: "text", paras });
-      } else if (/se-quotation/.test(cls)) {
-        blocks.push({ t: "quote", text: comp.innerText.trim() });
-      } else if (/se-horizontalLine/.test(cls)) {
-        blocks.push({ t: "hr" });
-      } else if (/se-sticker/.test(cls)) {
-        blocks.push({ t: "sticker" });
-      } else if (/se-oglink|se-link/.test(cls)) {
-        blocks.push({ t: "link", text: comp.innerText.trim().slice(0, 120) });
-      } else if (/se-video/.test(cls)) {
-        blocks.push({ t: "video" });
-      } else {
-        const m = cls.match(/se-component\s+(se-[\w-]+)/);
-        blocks.push({ t: "other", cls: m ? m[1] : cls.slice(0, 40), text: comp.innerText.trim().slice(0, 80) });
-      }
-    }
-    const tags = [...document.querySelectorAll("a")].map((a) => a.innerText.trim()).filter((s) => /^#\S+$/.test(s));
-    return { blocks, tags: [...new Set(tags)] };
+  // lazy images get their real src only after scrolling
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 800) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+    window.scrollTo(0, 0);
   });
-  full.push({ ...p, url, ...data });
-  console.log(p.logNo, p.title.slice(0, 30), "blocks:", data.blocks.length, "tags:", data.tags.length);
+  await page.waitForTimeout(800);
+  const data = await page.evaluate(extract);
+  const post = { ...p, url, ...data };
+  full.push(post);
+  await savePhotos(post);
+  const fmtParas = data.blocks.filter((b) => b.fmt).flatMap((b) => b.fmt).filter((f) => f.align !== "left" || f.fs || f.color || f.bold).length;
+  console.log(p.logNo, p.title.slice(0, 30), "blocks:", data.blocks.length, "tags:", data.tags.length, "styled paras:", fmtParas);
 }
 await fs.writeFile(OUT_DIR + "posts-full.json", JSON.stringify(full, null, 1), "utf8");
-console.log("saved", full.length, "posts to", OUT_DIR);
+console.log("saved", full.length, "posts to", OUT_DIR, SAMPLE_PHOTOS ? `(sample photos in ${PHOTO_DIR})` : "");

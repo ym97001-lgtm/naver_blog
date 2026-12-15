@@ -25,6 +25,8 @@ published/**/*-snapshot.txt
 
 # Crawl archives can get large; the current snapshot in analysis/ is tracked.
 analysis/archive/
+# Sample photos saved by fetch-posts.mjs for checking photo editing by eye
+analysis/photos/
 
 # Local tool state
 .claude/settings.local.json
