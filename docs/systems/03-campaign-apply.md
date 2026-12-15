@@ -47,11 +47,14 @@
 - 내 신청: `/users/my_campaign` (카드마다 `취소` 버튼). 신청서 `/applies/new?id=<id>`. 신청 목록 API `/api/v2/applies/myCampaigns`.
 - 낸 신청 한마디 보기: 캠페인 페이지 `/campaigns/<id>`의 `신청 정보` 탭. **신청 후 수정 기능은 없다** (취소만 가능).
 - **선정된 뒤 취소하면 취소횟수·페널티가 쌓인다.** 선정 전에 걸러야 한다.
-- 캠페인 정보 API `/api/campaign?id=<id>`는 몇 초에 수십 번 부르면 `{"error":"BURST_LIMITED","retryAfterSeconds":288}`로 5분 막힌다 (2026-12-13 확인). 하나씩 3초 간격으로 부른다.
+- 캠페인 정보 API `/api/campaign?id=<id>`는 몇 초에 수십 번 부르면 `{"error":"BURST_LIMITED","retryAfterSeconds":288}`로 5분 막힌다 (2026-12-13 확인). 하나씩 3초 간격으로 부른다 (`collect-reviewnote.js`도 3.5초 간격). 응답에 `sort`(VISIT/ETC), `channel`(BLOG/BLOG_CLIP/INSTAGRAM/REELS/TIKTOK), `offer`, `address1`, `lat`/`lng`, `possibleDays`/`possibleTime`, `keyword1~3`, `information`이 있어 판정에 쓴다. 좌표로 가장 가까운 역까지 직선거리를 재서 도보 기준(600m)을 본다.
+- 신청서 `/applies/new?id=<id>`: `textarea[name=body]`(신청 한마디), 동의 체크박스 `agree`·`thirdPartyAgree`, 버튼 `체험단 신청`. React 폼이라 값은 네이티브 setter + `input` 이벤트로 넣는다. **신청 한마디는 300자까지만 받는다** ("300자 이내로 입력해 주세요", 2026-12-15 확인). 줄이는 형식은 `docs/campaign-sites.md` 신청서 작성 규칙 8 (2026-12-15 사용자 확정). 넣은 뒤 `ta.value.length`와 "300자 이내" 경고가 없는지 확인한다.
+- 신청 목록 API `/api/v2/applies/myCampaigns`의 `selected`가 true여도 카드에 `취소` 버튼이 있으면 아직 발표 전일 수 있다 (2026-12-15 확인).
 
 ### 리뷰플레이스
 
 - 목록 `/pr/?ct1=지역&ct2=맛집`, 신청서 `/pr/?id=<id>&request=wrq`, 내 신청 `/my/cmp_req.php`, 선정 `/my/cmp_select.php`.
+- **목록은 계정의 `활동지역` 설정을 따른다.** 2026-12-15에는 활동지역이 `의정부/양주`로 바뀌어 있어 서울 캠페인이 안 보였다 (URL 파라미터로는 지역을 못 바꿈). 활동지역 변경은 계정 설정이라 Claude가 바꾸지 않고 사용자에게 묻는다.
 - 신청서 필수 질문은 라디오(`q_radioN`)를 고르면 숨은 `q_answer[]`에 값이 들어간다. 스크립트로 `.click()`만 하면 비는 경우가 있어 `change` 이벤트를 함께 보낸다 (2026-12-13 확인). 제출은 오른쪽 `리뷰 신청하기`(`button.rq_btn`), 성공하면 "캠페인 신청이 완료되었습니다" 토스트.
 - **수정**: 신청서 주소(`request=wrq`)를 다시 열면 기존 답이 채워져 있다 → 고친 뒤 `리뷰신청 수정하기`. 동의 체크박스는 매번 다시 체크해야 한다 (유의사항·개인정보, 2차 활용, 캠페인에 따라 **초상권 활용**까지 3개. 빠지면 "초상권 활용에 동의하여야 신청 가능합니다" 알림).
 - **취소**: 캠페인 페이지(`/pr/?id=<id>`)의 `리뷰신청 취소` 버튼 → 브라우저 기본 확인창(confirm) → 승인하면 페이지가 이동한다. 확장 프로그램에서는 확인창이 보이지 않으므로 `window.confirm=()=>true`로 바꾼 뒤 누른다. `/my/cmp_req.php` 목록에서 빠지면 성공.

@@ -34,7 +34,8 @@ await (async () => {
       [c.address1, c.address2].filter(Boolean).join(' '),
       announce, Number(c.lat) || null, Number(c.lng) || null,
     ]);
-    await sleep(300);
+    // /api/campaign answers BURST_LIMITED (5 min block) when called faster than ~3 s apart.
+    await sleep(3500);
   }
   const out = {
     fields: ['id', 'status', 'title', 'offer', 'apply', 'review', 'result', 'addr', 'announce', 'lat', 'lng'],
