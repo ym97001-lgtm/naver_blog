@@ -23,7 +23,7 @@ description: 체험단 사이트(강남맛집·리뷰플레이스·리뷰노트 
 | `<캠페인 URL>` | 0 → 1(그 사이트만) → 2(그 캠페인만) → 3 → 5 | **있음**: 판정표 한 줄 + 신청서 전문을 보여 주고 "제출할까요?" |
 | `취소 <URL>` | 0 → 1 → 취소 → 5 | **있음**: 가게명·사이트·선정 여부(리뷰노트 선정 후 취소는 페널티)를 보여 주고 확인 |
 | `수정 <URL>` | 0 → 1 → 수정 → 3의 저장 확인 → 5 | **있음**: 기존 원문과 고칠 문장을 나란히 보여 주고 확인. 사용자가 직접 쓴 원문이면 먼저 원문을 보고에 붙여 둔다 |
-| `엑셀 취소` (사용자가 "엑셀 취소 반영") | 0 → 1 → `read-cancel-xlsx.py`의 `cancel` 목록 일괄 취소 → 5 → 6 (엑셀 다시 만들기 포함) | 없음: 사용자가 엑셀에서 상태를 `취소`로 바꾼 것이 지시다 (사용자 신청이어도 취소). 단 선정된 것은 취소하지 않고 보고. 절차: `docs/systems/04-campaign-dashboard.md` 엑셀 신청 내역 절 |
+| `시트 취소` (사용자가 "시트 취소 반영", "취소 반영") | 0 → 1 → 시트 읽기 → `sheet-sync.py`의 `cancel` 일괄 취소 → 5 → 6 (시트 갱신) | 없음: 사용자가 구글 시트 `체험단 신청내역`에서 상태를 `취소`로 바꾼 것이 지시다 (사용자 신청이어도 취소). 선정은 절대 취소하지 않고 보고. 절차: `docs/systems/04-campaign-dashboard.md` 구글 시트 신청 내역 절 |
 
 ## 0. 먼저 읽기 (매번, 건너뛰지 않는다)
 
@@ -131,7 +131,7 @@ description: 체험단 사이트(강남맛집·리뷰플레이스·리뷰노트 
 3. `node scripts/campaigns/build-data.mjs` → `web/data/campaigns.json`
 4. 배포 (GitHub 거치지 않음): `$env:NODE_OPTIONS = '--require C:/Users/user/Desktop/blog/scripts/vercel-ascii-hostname.cjs'; Set-Location C:\Users\user\Desktop\blog\web; npx vercel deploy --prod --yes`
 5. `https://blog-manager-eeoneyhad.vercel.app/data/campaigns.json`의 `updatedAt`이 오늘인지, 선정 수가 맞는지 확인
-6. 엑셀 신청 내역: 리뷰노트 `myCampaigns` 페이지와 강남맛집 캠페인 페이지 신청 시각을 tsv로 저장하고, 새 가게는 `shop-types.tsv`에 종류·주력 메뉴, `visit-schedule.tsv`에 가이드의 체험 요일(OOOOXXX)·시간을 더하고 (가이드에 없으면 카카오맵 영업시간 → `map-hours.tsv`, 리뷰노트는 판정 때 받은 `possibleDays`·`possibleTime` → `visit-times.tsv`) 그 뒤 `python -I -X utf8 scripts/campaigns/export-xlsx.py` (04 문서 엑셀 신청 내역 절). 취소할 때마다 `cancelled.tsv`에 한 줄
+6. 구글 시트 `체험단 신청내역` 갱신 (기준은 시트, 04 문서 구글 시트 절): 시트를 읽어 `sheet-sync.py`로 사용자가 바꾼 취소를 먼저 처리하고, 상태 변경·새 행만 시트에 쓴다. 새 행 데이터 준비: 리뷰노트 `myCampaigns` 페이지와 강남맛집 캠페인 페이지 신청 시각을 tsv로 저장하고, 새 가게는 `shop-types.tsv`에 종류·주력 메뉴, `visit-schedule.tsv`에 가이드의 체험 요일(OOOOXXX)·시간을 더하고 (가이드에 없으면 카카오맵 영업시간 → `map-hours.tsv`, 리뷰노트는 판정 때 받은 `possibleDays`·`possibleTime` → `visit-times.tsv`) 그 뒤 `python -I -X utf8 scripts/campaigns/export-xlsx.py` (04 문서 엑셀 신청 내역 절). 취소할 때마다 `cancelled.tsv`에 한 줄
 
 ## 7. 정리와 보고
 
