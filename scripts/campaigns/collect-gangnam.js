@@ -30,8 +30,14 @@
       if (!next) break;
       const before = grab().map((x) => x.id).join();
       next.click();
-      await sleep(1500);
-      if (grab().map((x) => x.id).join() === before) break;
+      // The next page loads by AJAX and is sometimes slower than 1.5 s; stopping on the
+      // first unchanged check dropped half the applications (2026-12-17: 36 of 78).
+      let changed = false;
+      for (let wait = 0; wait < 5 && !changed; wait++) {
+        await sleep(1500);
+        changed = grab().map((x) => x.id).join() !== before;
+      }
+      if (!changed) break;
     }
     return seen;
   }

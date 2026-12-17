@@ -38,12 +38,13 @@
 ### 강남맛집
 
 - 신청 목록: `/cp/?ca=2005&loca_prt=서울&local_1=전체&local_2=서울`
-- 캠페인 페이지 `/cp/?id=<id>`의 버튼 `.go_apply.apply_btn`: `신청하기`면 미신청, `신청내용 수정하기`면 신청함.
+- 캠페인 페이지 `/cp/?id=<id>`의 버튼 `.go_apply.apply_btn`: `신청하기`면 미신청, `신청내용 수정하기`면 신청함. **신청 여부는 이 버튼 글자로만 본다.** 페이지 HTML 전체에는 미신청이어도 `신청내용 수정하기` 글자가 숨어 있어, 전체 문자열 검사로는 신청했다고 잘못 나온다 (2026-12-17 확인).
+- 저장된 신청서 확인: `/theme/go/skin/board/cmp/apply_cont.php?w=u&wr_id=<id>`의 `#req_msg`·`#req_option` 값 (`w=u` 없으면 빈 양식). `#req_msg`는 `#req_msg_ck`를 켜야 보인다. 제출 순서: `#rq_update` 클릭 → 확인창의 마지막 보이는 `신청하기` 버튼.
 - 신청: `신청하기` → 모달 `form#req_form` (`req_option` 입력사항, `req_msg_ck`+`req_msg` 신청 한마디, `[name=mb_open]` 동의, id는 `reg_cmp_open`) → `신청하기` → 확인창 `신청하기`. `신청자 N/M`이 늘면 성공.
 - **수정**: `신청내용 수정하기` → 모달 값 고치기 → `신청 수정하기`(`#rq_update`) → 확인창 `수정하기`. 모집이 끝난 캠페인은 버튼이 사라져 수정·취소할 수 없다.
 - **입력 주의**: 작은따옴표(`'`)·큰따옴표(`"`)는 서버가 `\'`처럼 역슬래시를 붙여 저장한다. 강조 괄호(「」)도 쓰지 않는다. 캠페인에 따라 `입력사항`(`req_option`) 칸이 없는 곳도 있다 (그때는 `신청 한마디`만).
 - **취소**: `신청내용 수정하기` → 모달 아래 `신청 취소하기` → 확인창 `신청 취소하기`. 버튼이 `캠페인 신청하기`로 바뀌고 신청자 수가 줄면 성공.
-- 내 신청: `/mypage/index.php` (신청한·선정된·등록한·종료된·미등록 탭).
+- 내 신청: `/mypage/index.php` (신청한·선정된·등록한·종료된·미등록 탭). 탭 안 목록은 12건씩 AJAX 페이지(`a.pg_page` `2페이지`…, 5페이지 뒤 `a.pg_next`)라 다음 페이지가 늦게 뜨면 수집이 끊긴다. `collect-gangnam.js`는 목록이 바뀔 때까지 최대 7.5초 기다린다 (2026-12-17 수정).
 - 확인창은 sweetalert(`.swal-button--confirm`)이다. 같은 출처 iframe에 `/cp/?id=`를 열어 위 순서를 스크립트로 돌릴 수 있다 (2026-12-13 정기 신청에서 사용).
 
 ### 리뷰노트
@@ -51,7 +52,7 @@
 - 내 신청: `/users/my_campaign` (카드마다 `취소` 버튼). 신청서 `/applies/new?id=<id>`. 신청 목록 API `/api/v2/applies/myCampaigns`.
 - 낸 신청 한마디 보기: 캠페인 페이지 `/campaigns/<id>`의 `신청 정보` 탭. **신청 후 수정 기능은 없다** (취소만 가능).
 - **선정된 뒤 취소하면 취소횟수·페널티가 쌓인다.** 선정 전에 걸러야 한다.
-- 캠페인 정보 API `/api/campaign?id=<id>`는 몇 초에 수십 번 부르면 `{"error":"BURST_LIMITED","retryAfterSeconds":288}`로 5분 막힌다 (2026-12-13 확인). 하나씩 3초 간격으로 부른다 (`collect-reviewnote.js`도 3.5초 간격). 응답에 `sort`(VISIT/ETC), `channel`(BLOG/BLOG_CLIP/INSTAGRAM/REELS/TIKTOK), `offer`, `address1`, `lat`/`lng`, `possibleDays`/`possibleTime`, `keyword1~3`, `information`이 있어 판정에 쓴다. 좌표로 가장 가까운 역까지 직선거리를 재서 도보 기준(600m)을 본다.
+- 캠페인 정보 API `/api/campaign?id=<id>`는 몇 초에 수십 번 부르면 `{"error":"BURST_LIMITED","retryAfterSeconds":288}`로 5분 막힌다 (2026-12-13 확인). 하나씩 3초 간격으로 부른다 (`collect-reviewnote.js`도 3.5초 간격). 3초 간격이어도 한 번에 수백 건(판정 200건 + 수집 70건)을 부르면 `{"error":"ACCESS_RESTRICTED"}`("비정상적인 접근으로 일시적으로 서비스 접속이 제한")로 막힌다 (2026-12-17). 막히면 그날은 더 부르지 않는다. 판정 때 받은 정보는 수집 때 다시 부르지 말고 재사용하고, 예약 작업이 도는 시간에는 따로 실행하지 않는다. 응답에 `sort`(VISIT/ETC), `channel`(BLOG/BLOG_CLIP/INSTAGRAM/REELS/TIKTOK), `offer`, `address1`, `lat`/`lng`, `possibleDays`/`possibleTime`, `keyword1~3`, `information`이 있어 판정에 쓴다. 좌표로 가장 가까운 역까지 직선거리를 재서 도보 기준(600m)을 본다.
 - 신청서 `/applies/new?id=<id>`: `textarea[name=body]`(신청 한마디), 동의 체크박스 `agree`·`thirdPartyAgree`, 버튼 `체험단 신청`. React 폼이라 값은 네이티브 setter + `input` 이벤트로 넣는다. **신청 한마디는 300자까지만 받는다** ("300자 이내로 입력해 주세요", 2026-12-15 확인). 줄이는 형식은 `docs/campaign-sites.md` 신청서 작성 규칙 8 (2026-12-15 사용자 확정). 넣은 뒤 `ta.value.length`와 "300자 이내" 경고가 없는지 확인한다.
 - 신청 목록 API `/api/v2/applies/myCampaigns`의 `selected`가 true여도 카드에 `취소` 버튼이 있으면 아직 발표 전일 수 있다 (2026-12-15 확인).
 
