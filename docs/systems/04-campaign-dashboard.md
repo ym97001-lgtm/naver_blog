@@ -89,7 +89,16 @@
 5. `/data/campaigns.json`의 `updatedAt`이 오늘인지 확인. 데이터는 커밋하지 않는다.
 6. 엑셀 신청 내역 갱신 (새 신청은 `shop-types.tsv`·`visit-schedule.tsv`·필요하면 `map-hours.tsv`에 줄 추가): `python -I -X utf8 scripts/campaigns/export-xlsx.py` → `analysis/campaigns/체험단-신청내역.xlsx` (아래 절).
 
-## 엑셀 신청 내역 (2026-12-17 사용자 지시)
+## 구글 시트 신청 내역 (2026-12-17 사용자 지시: "앞으로는 시트 내에서 변경해")
+
+**신청 내역의 기준은 구글 스프레드시트 `체험단 신청내역`이다.** 사용자도 Claude도 이 시트에서 보고 고친다. 시트 id·탭 정보는 `analysis/campaigns/sheet.json`(git 제외). 도구는 Google Sheets 커넥터(`get_spreadsheet`, `get_values`, `update_values`, `update_spreadsheet`), 작업 전 `anthropic-skills:google-workspace` 스킬의 sheets 참고를 읽는다.
+
+- 처음 만들 때만 `export-xlsx.py`로 만든 엑셀을 Drive `create_file`(파일 참조 업로드)로 올려 변환했다 (표·필터·상태 목록·색 규칙·링크가 그대로 넘어옴). 이후로는 새 파일을 만들지 않고 같은 시트를 고친다 (링크 유지).
+- **매 정기 실행·취소 요청 때:** ① `get_spreadsheet`로 `'신청내역'!A1:C`의 `formattedValue`·`hyperlink`를 읽어 파일로 저장 → ② `python -I -X utf8 scripts/campaigns/sheet-sync.py <그 파일>` → ③ `cancel`은 사이트에서 취소하고 확인한 뒤 `cancelled.tsv` 기록(행은 이미 취소라 그대로), `selected`는 취소하지 않고 보고, `status`는 해당 B칸만 `update_values`, `append`는 `append_at` 위치에 `update_values`로 쓴 뒤 표 범위·상태 목록(신청/선정/취소, 선정은 선정만)·요일 색이 새 행까지 오는지 확인한다.
+- 사용자가 시트에서 상태를 `취소`로 바꾼 행은 취소가 끝날 때까지 `취소`로 둔다 (sync가 덮어쓰지 않는다). 사용자 신청이어도 사용자가 바꾼 것이면 취소한다. 선정 행은 시트에서 선정만 고를 수 있고, 어떤 경우에도 취소하지 않는다.
+- 엑셀 파일(`체험단-신청내역.xlsx`)은 시트를 새로 만들어야 할 때의 원본으로만 남긴다.
+
+### 시트 열과 데이터 출처
 
 사용자가 필터로 찾아보고 상태를 바꿔 취소를 지시하는 표. 파일은 git 제외 (`analysis/campaigns/*.xlsx`, `*.tsv`). 늘 같은 경로에 덮어쓴다.
 
@@ -100,7 +109,7 @@
 - 가까운 역: 좌표가 있으면 `stations.json`으로 가장 가까운 역과 직선거리(대략 좌표면 `~`). 좌표가 없으면 `near-station.tsv`(판정 때 잰 값) → 키워드·상호의 역 이름 순.
 - 체험 요일·시간: 캠페인 가이드의 요일·시간 줄을 `scripts/campaigns/visit_schedule.py`로 요일별 O/X와 시간으로 나눈다. **가이드에 없으면 지도 영업시간으로 채운다** (사용자 지시). 네이버 지도는 일반 브라우저로 열 수 없어(ego-browser 전용) 카카오맵 검색 목록의 영업시간 줄을 쓴다 → `map-hours.tsv`(id, 지도 상호, 영업시간). 지도 상호가 다른 지점이면 버린다. 지도는 첫 영업시간 줄만 보여 주므로 언급 없는 요일은 `?`. 자동 해석은 틀리기 쉬워 가이드 기반 행은 사람이 읽고 `visit-schedule.tsv`(id, OOOOXXX, 시간, 메모)로 확정한다 (이 파일이 우선). 리뷰노트는 판정 때 `/api/campaign`의 `possibleDays`·`possibleTime`을 `visit-times.tsv`에 적어 둔다.
 - 취소 행: `analysis/campaigns/cancelled.tsv`(site, id, name, region, date, by, reason). Claude가 취소할 때마다 한 줄 더한다.
-- **엑셀로 취소 지시 받기:** 사용자가 상태를 `취소`로 바꾸고 "엑셀 취소 반영"이라고 하면 `python -I -X utf8 scripts/campaigns/read-cancel-xlsx.py` → `cancel` 목록을 사이트별 취소 방법(03 문서)으로 일괄 취소하고 목록에서 빠졌는지 확인 → `cancelled.tsv`·`campaigns-log.md` 기록 → 현황판·엑셀 다시 만들기. 사용자가 직접 지시한 것이라 사용자 신청이어도 취소한다. `selected`(선정된 것)는 계정 정지 위험이라 취소하지 않고 보고만 한다.
+- **(예전) 엑셀로 취소 지시 받기:** 지금은 위 시트 절차를 쓴다. 엑셀만 있을 때는 `python -I -X utf8 scripts/campaigns/read-cancel-xlsx.py` → `cancel` 목록을 사이트별 취소 방법(03 문서)으로 일괄 취소하고 목록에서 빠졌는지 확인 → `cancelled.tsv`·`campaigns-log.md` 기록 → 현황판·엑셀 다시 만들기. 사용자가 직접 지시한 것이라 사용자 신청이어도 취소한다. `selected`(선정된 것)는 계정 정지 위험이라 취소하지 않고 보고만 한다.
 
 ## 배포
 
