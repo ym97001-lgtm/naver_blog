@@ -69,6 +69,7 @@ blog/
 | 상황 | 불러올 것 | 산출물 |
 |---|---|---|
 | 체험단 신청·수정·취소, 예약 작업 `체험단 신청` | `/apply-campaign` (정기 / URL / 취소 / 수정) | 판정표 `analysis/campaigns/runs/<날짜>.md` + 고정 형식 보고. 규칙 원본은 `docs/campaign-sites.md` |
+| 체험단 작업 검증 ("체험단 검증해 줘", 매 `/apply-campaign` 실행 끝) | `campaign-checker` 에이전트 (읽기 전용) | 위반·보류 누락·신청서 형식·기록 누락 보고 |
 | 체험단 글 (휴대폰으로 올린 콘텐츠) | `/post review/<폴더명>` | review.json 순서·분류·메모와 info.md로 초안 → 승인 → 발행. 시스템: `docs/systems/06-review-contents.md` |
 | 휴대폰 사진 받기 | 웹(현황판 콘텐츠 탭, 네이버 로그인)으로 올린 것은 `node scripts/review/sync.mjs`, 집 Wi-Fi는 `review-server.cmd` (켜 두면 클라우드도 3분마다 받음) | `review/<날짜>_<가게명>/contents/` |
 | 새 글 하나 올리기 (사진만 있어도 됨) | `/post <inbox 폴더명>` | (info.md 없으면 인터뷰로 작성) → research.md → draft.md → 승인 → 네이버 발행 → published/ 이동 |
