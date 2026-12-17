@@ -24,6 +24,8 @@ await (async () => {
     const id = card.match(/^#(\d+)/)[1];
     const status = /\n취소\n/.test('\n' + card) ? 'ask' : 'sel';
     const c = await (await fetch('/api/campaign?id=' + id)).json();
+    // BURST_LIMITED / ACCESS_RESTRICTED come back as {error}; stop instead of saving empty rows.
+    if (c.error) throw new Error(`${c.error} at ${id} (${rows.length} rows read)`);
     const region = `${c.city || ''} ${(c.sido && c.sido.name) || ''}`.trim().replace(/구$/, '');
     const announce = nextDay(c.applyEndAt);
     rows.push([
