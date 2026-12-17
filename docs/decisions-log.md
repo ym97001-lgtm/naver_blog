@@ -73,3 +73,4 @@ Claude와 나눈 대화에서 정해진 것만 날짜순으로 남긴다. 대화
 | 2026-12-17 | 체험단 | 직원식당·구내식당·한식뷔페는 신청하지 않는다(예외 없음). 고급 뷔페·쿠우쿠우 같은 브랜드 뷔페는 신청 가능 | `campaign-sites.md` 0-3, `/apply-campaign` C3 |
 | 2026-12-17 | 체험단 | 엑셀: id 열 삭제, 시작일부터(일)는 계산값, 맨 윗줄 필터(엑셀 표), 가까운 역 열, 체험 요일(월~일 O/X 색)·가능 시간 분리. 가이드에 없으면 지도 영업시간(카카오맵). 선정 행은 취소로 못 바꿈 | `04-campaign-dashboard.md`, `export-xlsx.py`, `xlsx_sources.py`, `visit_schedule.py` |
 | 2026-12-17 | 체험단 | 신청 내역을 구글 스프레드시트 `체험단 신청내역`으로 올리고, 앞으로는 시트에서 보고 고친다 (사용자가 시트에서 취소로 바꾼 것 일괄 취소, 선정은 제외) | `04-campaign-dashboard.md`, `sheet-sync.py`, `sheet-values.py`, `/apply-campaign` |
+| 2026-12-17 | 체험단 | 닭 요리 전부(닭갈비·닭볶음탕·찜닭·치킨 등)와 쪽갈비는 신청하지 않는다(예외 없음). 신청 중인 Claude 쪽갈비 4건 취소 | `campaign-sites.md` 0-3, `/apply-campaign` C3 |
