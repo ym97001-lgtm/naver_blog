@@ -87,6 +87,18 @@
    `node scripts/campaigns/build-data.mjs`
 4. 배포: `$env:NODE_OPTIONS = '--require C:/Users/user/Desktop/blog/scripts/vercel-ascii-hostname.cjs'; Set-Location C:\Users\user\Desktop\blog\web; npx vercel deploy --prod --yes`
 5. `/data/campaigns.json`의 `updatedAt`이 오늘인지 확인. 데이터는 커밋하지 않는다.
+6. 엑셀 신청 내역 갱신: `python -I -X utf8 scripts/campaigns/export-xlsx.py` → `analysis/campaigns/체험단-신청내역.xlsx` (아래 절).
+
+## 엑셀 신청 내역 (2026-12-17 사용자 지시)
+
+사용자가 필터로 찾아보고 상태를 바꿔 취소를 지시하는 표. 파일은 git 제외 (`analysis/campaigns/*.xlsx`, `*.tsv`). 늘 같은 경로에 덮어쓴다.
+
+- 열: 사이트 · id · **상태(신청/선정/취소 드롭다운, 신청 파랑·선정 초록·취소 주황, 취소 행은 회색 글씨)** · 가게 · 종류 · 주력 메뉴 · 지역 · 제공 내용 · **신청일** · **신청 시작일** · 시작일부터(일) = 신청일 − 시작일(수식) · 발표일 · 리뷰 기간 · 신청한 사람 · 네이버 지도 링크. 신청 마감일 열은 두지 않는다. 머리줄 필터, 틀 고정.
+- 신청일 출처: 강남맛집은 캠페인 페이지 `/cp/?id=` 신청자 목록의 `공뚜니 YYYY-MM-DD HH:MM` (→ `gn-applied-at-<날짜>.tsv`). 리뷰노트는 사이트에 신청 시각이 없어 `claude-applied.json`의 날짜(사용자 신청은 빈칸). 리뷰노트 신청 시작일·선정 여부·키워드는 `/api/v2/applies/myCampaigns?page=N`(페이지당 여러 건, `hasMore`)에서 한 번에 받는다 (→ `rn-mycampaigns-<날짜>.tsv`). `/api/campaign`을 캠페인마다 부르지 않아도 된다. 리뷰플레이스는 신청일 표시가 없다.
+- 종류·주력 메뉴: `analysis/campaigns/shop-types.tsv` (id → 종류, 주력 메뉴). 새 신청이 생기면 캠페인 제목·제공·키워드를 보고 한 줄씩 더한다. 모르면 `[확인 필요]`.
+- 네이버 지도: 강남맛집은 캠페인의 네이버 플레이스 링크(`details-gangnam.json`의 `placeUrl`), 나머지는 `https://map.naver.com/p/search/<가게명 지역>`.
+- 취소 행: `analysis/campaigns/cancelled.tsv`(site, id, name, region, date, by, reason). Claude가 취소할 때마다 한 줄 더한다.
+- **엑셀로 취소 지시 받기:** 사용자가 상태를 `취소`로 바꾸고 "엑셀 취소 반영"이라고 하면 `python -I -X utf8 scripts/campaigns/read-cancel-xlsx.py` → `cancel` 목록을 사이트별 취소 방법(03 문서)으로 일괄 취소하고 목록에서 빠졌는지 확인 → `cancelled.tsv`·`campaigns-log.md` 기록 → 현황판·엑셀 다시 만들기. 사용자가 직접 지시한 것이라 사용자 신청이어도 취소한다. `selected`(선정된 것)는 계정 정지 위험이라 취소하지 않고 보고만 한다.
 
 ## 배포
 

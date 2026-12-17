@@ -50,3 +50,5 @@ web/data/campaigns.json
 node_modules/
 .env*.local
 analysis/campaigns/originals/
+analysis/campaigns/*.tsv
+analysis/campaigns/*.xlsx
