@@ -2,13 +2,14 @@
 
     python -I -X utf8 scripts/campaigns/read-cancel-xlsx.py
 
-Compares the workbook's 상태 column with the live state (web/data/campaigns.json and
-analysis/campaigns/cancelled.tsv) and prints JSON: `cancel` = still applied, cancel these;
-`selected` = marked 취소 but selected, never cancel (account suspension), only report.
+The campaign id comes from the link on the 가게 cell (the sheet has no id column). Compares the
+workbook's 상태 with the live state (web/data/campaigns.json, analysis/campaigns/cancelled.tsv) and
+prints JSON: `cancel` = still applied, cancel these; `selected` = selected, never cancel, report only.
 """
 import csv
 import json
 import os
+import re
 
 from openpyxl import load_workbook
 
@@ -22,15 +23,19 @@ with open(os.path.join(A, "cancelled.tsv"), encoding="utf-8") as f:
     done = {(r[0], r[1]) for r in list(csv.reader(f, delimiter="\t"))[1:] if r}
 
 ws = load_workbook(os.path.join(A, "체험단-신청내역.xlsx")).active
-head = [c.value for c in ws[1]]
-col = {h: i for i, h in enumerate(head)}
-out = {"cancel": [], "selected": []}
-for r in ws.iter_rows(min_row=2, values_only=True):
-    if r[col["상태"]] != "취소":
+col = {c.value: i for i, c in enumerate(ws[1])}
+out = {"cancel": [], "selected": [], "no_link": []}
+for row in ws.iter_rows(min_row=2):
+    if row[col["상태"]].value != "취소":
         continue
-    key = (SITE.get(r[col["사이트"]]), str(r[col["id"]]))
+    shop = row[col["가게"]]
+    m = re.search(r"(?:id=|campaigns/)(\d+)", shop.hyperlink.target if shop.hyperlink else "")
+    if not m:
+        out["no_link"].append(shop.value)
+        continue
+    key = (SITE.get(row[col["사이트"]].value), m.group(1))
     if key in done or key not in live:
         continue
-    item = {"site": key[0], "id": key[1], "name": r[col["가게"]], "who": r[col["신청한 사람"]]}
+    item = {"site": key[0], "id": key[1], "name": shop.value, "who": row[col["신청한 사람"]].value}
     out["selected" if live[key] == "selected" else "cancel"].append(item)
 print(json.dumps(out, ensure_ascii=False, indent=1))

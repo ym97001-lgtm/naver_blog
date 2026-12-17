@@ -87,16 +87,18 @@
    `node scripts/campaigns/build-data.mjs`
 4. 배포: `$env:NODE_OPTIONS = '--require C:/Users/user/Desktop/blog/scripts/vercel-ascii-hostname.cjs'; Set-Location C:\Users\user\Desktop\blog\web; npx vercel deploy --prod --yes`
 5. `/data/campaigns.json`의 `updatedAt`이 오늘인지 확인. 데이터는 커밋하지 않는다.
-6. 엑셀 신청 내역 갱신: `python -I -X utf8 scripts/campaigns/export-xlsx.py` → `analysis/campaigns/체험단-신청내역.xlsx` (아래 절).
+6. 엑셀 신청 내역 갱신 (새 신청은 `shop-types.tsv`·`visit-schedule.tsv`·필요하면 `map-hours.tsv`에 줄 추가): `python -I -X utf8 scripts/campaigns/export-xlsx.py` → `analysis/campaigns/체험단-신청내역.xlsx` (아래 절).
 
 ## 엑셀 신청 내역 (2026-12-17 사용자 지시)
 
 사용자가 필터로 찾아보고 상태를 바꿔 취소를 지시하는 표. 파일은 git 제외 (`analysis/campaigns/*.xlsx`, `*.tsv`). 늘 같은 경로에 덮어쓴다.
 
-- 열: 사이트 · id · **상태(신청/선정/취소 드롭다운, 신청 파랑·선정 초록·취소 주황, 취소 행은 회색 글씨)** · 가게 · 종류 · 주력 메뉴 · 지역 · 제공 내용 · **신청일** · **신청 시작일** · 시작일부터(일) = 신청일 − 시작일(수식) · 발표일 · 리뷰 기간 · 신청한 사람 · 네이버 지도 링크. 신청 마감일 열은 두지 않는다. 머리줄 필터, 틀 고정.
+- 열: 사이트 · **상태(신청/선정/취소 드롭다운, 신청 파랑·선정 초록·취소 주황, 취소 행은 회색 글씨, 선정 행은 선정만 고를 수 있음)** · 가게(캠페인 페이지 링크 = id 보관, id 열은 두지 않음) · 종류 · 주력 메뉴 · 지역 · **가까운 역(직선거리)** · 제공 내용 · **신청일** · **신청 시작일** · 시작일부터(일)(계산한 숫자) · **월 화 수 목 금 토 일**(O 초록 / X 빨강 / ? 회색) · **가능 시간** · 요일·시간 근거 · 발표일 · 리뷰 기간 · 신청한 사람 · 네이버 지도 링크. 신청 마감일 열은 두지 않는다. 엑셀 표(ApplyList)로 만들어 맨 윗줄 모든 칸에 필터 버튼, 틀 고정 (2026-12-17 사용자 지시: 사이트별로 골라 보기).
 - 신청일 출처: 강남맛집은 캠페인 페이지 `/cp/?id=` 신청자 목록의 `공뚜니 YYYY-MM-DD HH:MM` (→ `gn-applied-at-<날짜>.tsv`). 리뷰노트는 사이트에 신청 시각이 없어 `claude-applied.json`의 날짜(사용자 신청은 빈칸). 리뷰노트 신청 시작일·선정 여부·키워드는 `/api/v2/applies/myCampaigns?page=N`(페이지당 여러 건, `hasMore`)에서 한 번에 받는다 (→ `rn-mycampaigns-<날짜>.tsv`). `/api/campaign`을 캠페인마다 부르지 않아도 된다. 리뷰플레이스는 신청일 표시가 없다.
 - 종류·주력 메뉴: `analysis/campaigns/shop-types.tsv` (id → 종류, 주력 메뉴). 새 신청이 생기면 캠페인 제목·제공·키워드를 보고 한 줄씩 더한다. 모르면 `[확인 필요]`.
 - 네이버 지도: 강남맛집은 캠페인의 네이버 플레이스 링크(`details-gangnam.json`의 `placeUrl`), 나머지는 `https://map.naver.com/p/search/<가게명 지역>`.
+- 가까운 역: 좌표가 있으면 `stations.json`으로 가장 가까운 역과 직선거리(대략 좌표면 `~`). 좌표가 없으면 `near-station.tsv`(판정 때 잰 값) → 키워드·상호의 역 이름 순.
+- 체험 요일·시간: 캠페인 가이드의 요일·시간 줄을 `scripts/campaigns/visit_schedule.py`로 요일별 O/X와 시간으로 나눈다. **가이드에 없으면 지도 영업시간으로 채운다** (사용자 지시). 네이버 지도는 일반 브라우저로 열 수 없어(ego-browser 전용) 카카오맵 검색 목록의 영업시간 줄을 쓴다 → `map-hours.tsv`(id, 지도 상호, 영업시간). 지도 상호가 다른 지점이면 버린다. 지도는 첫 영업시간 줄만 보여 주므로 언급 없는 요일은 `?`. 자동 해석은 틀리기 쉬워 가이드 기반 행은 사람이 읽고 `visit-schedule.tsv`(id, OOOOXXX, 시간, 메모)로 확정한다 (이 파일이 우선). 리뷰노트는 판정 때 `/api/campaign`의 `possibleDays`·`possibleTime`을 `visit-times.tsv`에 적어 둔다.
 - 취소 행: `analysis/campaigns/cancelled.tsv`(site, id, name, region, date, by, reason). Claude가 취소할 때마다 한 줄 더한다.
 - **엑셀로 취소 지시 받기:** 사용자가 상태를 `취소`로 바꾸고 "엑셀 취소 반영"이라고 하면 `python -I -X utf8 scripts/campaigns/read-cancel-xlsx.py` → `cancel` 목록을 사이트별 취소 방법(03 문서)으로 일괄 취소하고 목록에서 빠졌는지 확인 → `cancelled.tsv`·`campaigns-log.md` 기록 → 현황판·엑셀 다시 만들기. 사용자가 직접 지시한 것이라 사용자 신청이어도 취소한다. `selected`(선정된 것)는 계정 정지 위험이라 취소하지 않고 보고만 한다.
 
