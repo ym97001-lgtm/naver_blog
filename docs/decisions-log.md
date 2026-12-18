@@ -80,3 +80,4 @@ Claude와 나눈 대화에서 정해진 것만 날짜순으로 남긴다. 대화
 | 2026-12-17 | 체험단 | 기록에 없는 신청이 0순위 음식 금지에 걸리면 사용자 신청으로 단정하지 않고 확인 필요로 묻는다 (사용자는 닭 요리를 신청하지 않음) | `campaign-sites.md` 0-1, `/apply-campaign` C0 |
 | 2026-12-17 | 체험단 | 스킬에 그동안의 지시를 모두 반영(지정 모드, 한국어 보고, 리뷰노트 접속 제한, 돈까스·강남 카페, 빈 신청서 확인). 스킬 기준으로 검증하는 `campaign-checker` 에이전트를 만들고 매 실행 끝에 돌린다 | `/apply-campaign`, `.claude/agents/campaign-checker.md` |
 | 2026-12-17 | 체험단 | 떡·떡 디저트가 주인 캠페인은 신청하지 않는다(예외 없음). 성수는 접근성이 좋아 카페 핫플레이스에 넣는다 | `campaign-sites.md` 0-3·0-6-1, `/apply-campaign` C3·C1-1, `campaign-checker` |
+| 2026-12-18 | 체험단 | 카레 전문점·일식 카레는 신청하지 않는다(예외 없음) | `campaign-sites.md` 0-3, `/apply-campaign` C3, `campaign-checker` |
