@@ -28,7 +28,7 @@ A missing file is itself a finding under `[기록 누락]`.
 ## What to check
 
 1. **Every Claude application of the date that is not `사용자 지정`**, against C0 → C9 in order, using the judging-table row, the offer and `shop-types.tsv`:
-   - Hard bans that nothing overrides: user-cancelled shop or campaign, Claude-cancelled campaign, outside Seoul, not a blog visit campaign, bars, staff canteen or Korean buffet, any chicken dish, 쪽갈비, any duck dish, rice-cake (떡) campaigns, katsu not confirmed Japanese, cafes near 숙대입구역.
+   - Hard bans that nothing overrides: user-cancelled shop or campaign, Claude-cancelled campaign, outside Seoul, not a blog visit campaign, bars, staff canteen or Korean buffet, any chicken dish, 쪽갈비, any duck dish, rice-cake (떡) campaigns, curry shops (카레), katsu not confirmed Japanese, cafes near 숙대입구역.
    - Premium (sushi, omakase, hanwoo, sashimi, course, or 70,000 KRW+ for two) or doubtful cases may break the other rules only if marked as pending (`0-7` note, `신청(보류)` in the table). Unmarked breaks are violations.
    - Cafes: only the listed hot spots; offers other than two drinks plus a dessert must be pending.
 2. **Application texts** (`applied-texts`), each against the self-check list: top line (cafe version for cafes), the three fixed lines, the relation line taken from the region table in campaign-sites.md, a shop-specific feature line that matches the offer; no blog URL, no quotes, no 「」, no banned phrases, no untrue claims; 리뷰노트 300 characters or fewer; `option` uses the SNS sentence. A text that is empty or just `-` is a violation.
