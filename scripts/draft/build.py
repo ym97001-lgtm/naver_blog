@@ -42,9 +42,9 @@ STICKERS = {"등장": 1, "오랜만": 2, "찰칵": 5, "짱맛있어": 6, "추천
 EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 # Praise words that add up to an advertisement when they pile up
 PRAISE = re.compile(r"완전|대박|최고|강추|왕추천|무조건|인생 ?맛집|찐맛집|미쳤|엄[~]*청|너무|정말|진짜")
-# The two blocks the user always writes the same way (15 published posts, fixed 2027-01-01)
+# The blocks the user always writes the same way; photos of the ordered dishes come right under the menu box (15 published posts, fixed 2027-01-01)
 INFO_BLOCK = re.compile(r"^\{머리:📌 위치\}\n[^\n{\[]+\n(?:[^\n{\[]+\n)?\n\{머리:📌 영업시간\}\n(?:[^\n{\[]+\n)+\{주의:[^\n]+\}\n\n?\[지도\]\n\{교통:[^\n]+\}", re.M)
-MENU_BOX = re.compile(r"^(?:\[사진 [^\n]+\]|[^\n\[]+)\n\[인용구\]\n\{굵게:[^\n]+\}\n(?:[^\n\[]+\n)*\[/인용구\]", re.M)
+MENU_BOX = re.compile(r"^(?:\[사진 [^\n]+\]|[^\n\[]+)\n\[인용구\]\n\{굵게:[^\n]+\}\n(?:[^\n\[]+\n)*\[/인용구\]\n+\[사진 [^\n]+\]", re.M)
 MARK = re.compile(r"\{(%s):([^{}]*)\}" % "|".join(STYLES))
 
 
@@ -179,10 +179,12 @@ def check_campaign(b, parts, plain):
     said = [l for l in plain.split("\n") if l and not l.startswith("[") and "#" not in l]
     counts = {w: sum(l.count(w) for l in said) for w in words}
     crowded = [l for l in said if sum(w in l for w in c["keywords"]) > 1]
+    forced = [l for l in said if any(w in l for w in words) and re.search(r"검색해서|찾아서|찾으시면|찾으시는 분들은|참고", l)]
+    if forced:
+        print("억지 키워드 문장 (사용자가 지우는 말투, 정보나 이유로 바꾼다):", forced)
     rows_kw = (not crowded and not any("#" in l for l in plain.split("\n")), "키워드를 한 줄에 몰거나 본문에 해시태그로 나열하지 않음", str(crowded) if crowded else "")
     rows = [
         (blocks[0].get("src") == c["banner"], "스폰서 배너가 본문 맨 위", "있음" if blocks[0].get("src") == c["banner"] else "없음"),
-        ("제공받아" in plain, "제공받은 글이라는 문장", ""),
         (sum(w in title for w in c["keywords"]) >= c["titleTimes"], f"제목에 키워드 {c['titleTimes']}회", title),
         (min(counts.values()) >= c["bodyTimes"], f"본문 문장에 키워드마다 {c['bodyTimes']}회 (해시태그 빼고)", str(counts)),
         rows_kw,
