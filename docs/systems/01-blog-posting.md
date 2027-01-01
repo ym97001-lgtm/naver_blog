@@ -35,13 +35,13 @@ inbox/<YYYY-MM-DD>_맛집_<가게명>/ (사진 + info.md)
 | `docs/post-template-food.md` | 맛집 글 섹션 순서 |
 | `docs/info-template-food.md` | `info.md` 양식 |
 | `docs/posts.md` | 발행 기록 (같은 가게 중복 확인) |
-| `docs/style-feedback.md` | 사용자가 초안을 고친 패턴 누적 |
+| `docs/edit-requests.md` | 사용자가 고쳐 달라고 한 것 누적 (어디를·어떻게·왜) |
 | `scripts/post/README.md` | 조사·업로드 스크립트 순서, **네이버 에디터 셀렉터 표** |
 | `scripts/post/*.mjs` | `research-place`, `research-place-apollo`, `research-blogs`, `open-editor`, `write-body` |
 
 ## 현재 막힌 곳 (2026-12-11)
 
-- 에디터 사진 업로드가 **첫 장만 성공**하고 두 번째부터 Windows 파일 선택 창이 떠서 멈춘다. 대안 2개(로컬 HTTP 서버 + 드롭 주입 / 한 번에 여러 장 선택)는 `docs/worklog.md`에 있다.
+- 에디터 사진 업로드가 **첫 장만 성공**하고 두 번째부터 Windows 파일 선택 창이 떠서 멈춘다. **해결 방법 확인(2027-01-01): 한꺼번에 선택하면 된다** ([08](08-draft-writer.md)의 `upload-blurred.mjs`). `write-body.mjs`에는 아직 적용하지 않았다. 이전에 적어 둔 대안 2개(로컬 HTTP 서버 + 드롭 주입 / 한 번에 여러 장 선택)는 `docs/worklog.md`에 있다.
 - 발행 스크립트 `publish.mjs`는 아직 없다.
 - 대기 중인 글: `inbox/2026-09-06_맛집_꽃게집` (초안 승인 완료, 업로드 대기).
 

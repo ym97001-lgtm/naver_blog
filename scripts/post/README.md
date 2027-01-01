@@ -50,7 +50,7 @@
 | 줄바꿈 | `keyboard.press("Enter")` | 빈 줄 = Enter 두 번 |
 | 이모지 | 텍스트와 **분리해서** `insertText` | 한 호출에 섞으면 앞 텍스트가 사라짐. `keyboard.type(이모지)`는 중복 입력 |
 | 끝에 새 문단 | `.se-canvas-bottom-button`("본문 추가")를 scrollIntoView 후 좌표 클릭 | 인용구·스티커·사진·지도 뒤에 빠져나오는 유일하게 확인된 방법. ArrowDown·캔버스 아래 클릭은 제목으로 튐 |
-| 사진 | `waitForFileChooser()` 무장 → `.se-image-toolbar-button` 클릭 → `setFiles([abs])` | **첫 장만 성공.** 2장째부터 OS 파일창이 떠서 ego 전체가 멈춤. 미해결 |
+| 사진 | `waitForFileChooser()` 무장 → `.se-image-toolbar-button` 클릭 → `setFiles([abs])` | **첫 장만 성공.** 2장째부터 OS 파일창이 떠서 ego 전체가 멈춤. **해결: 한 번에 전부 `setFiles([...])` → 배치 팝업에서 "개별사진"** (`scripts/draft/upload-blurred.mjs`, 2027-01-01) |
 | 장소 | `.se-map-toolbar-button` → `fill('input[placeholder="장소명을 입력하세요."]')` → Enter → `li.se-place-map-search-result-item` 중 주소 일치 항목 클릭 → 버튼 **"추가"** → 버튼 **"확인"** | 추가를 안 누르면 확인이 안 먹음 |
 | 인용구 | `.se-insert-quotation-default-toolbar-button` → 줄마다 insertText/Enter → "본문 추가"로 빠져나옴 | 더블 Enter·ArrowDown은 출처 칸/제목으로 감 |
 | 구분선 | `.se-insert-horizontal-line-default-toolbar-button` | 바로 뒤에 빈 문단이 자동 생성·포커스됨 |

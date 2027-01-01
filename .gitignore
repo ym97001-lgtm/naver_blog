@@ -53,3 +53,10 @@ node_modules/
 analysis/campaigns/originals/
 analysis/campaigns/*.tsv
 analysis/campaigns/*.xlsx
+
+# Backups and photos of temp-saved posts worked on by /finish-draft: personal, local only
+drafts/
+scripts/draft/draft.config.json
+scripts/draft/research.config.json
+# Other bloggers' text read for comparison: only our own findings are published
+analysis/top-posts/
