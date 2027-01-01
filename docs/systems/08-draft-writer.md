@@ -31,6 +31,8 @@ ego-browser 실행: `"$USERPROFILE/.local/share/ego/active_version_dir/ego-brows
 | `blur_faces.py` | 얼굴 찾기·가리기 | `uv run --script` |
 | `upload-blurred.mjs` | 가린 사진 올리기 → `blurred.json` | |
 | `build.py` | `post.md` → `result.json`, 빠진 사진·긴 줄·표시 검사 | `<outDir> [--check]` |
+| `read-live.mjs`, `edits.py` | 사용자가 네이버에서 직접 고친 부분 찾기 (임시저장·발행 글) | `live.config.json`: `blogId`, `dirs` |
+| `upload-video.mjs` | 영상 올리기 → `videos.json` (`[영상 n]`으로 배치) | `videoFile`, `videoTitle` |
 | `write-draft.mjs` | 임시저장, `saved.json`, `check/` 화면 | |
 
 `drafts/`와 설정 파일은 git에 올리지 않는다.
@@ -40,6 +42,9 @@ ego-browser 실행: `"$USERPROFILE/.local/share/ego/active_version_dir/ego-brows
 - **편집기 문서 직접 다루기:** `window.SmartEditor._editors.blogpc001`의 `getDocumentData()` / `setDocumentData()`. 이미 올라간 사진은 다시 올리지 않고 순서와 묶음만 바꿀 수 있다.
 - **사진 업로드:** 파일 창은 한 번만 쓸 수 있다. `setFiles`에 **전부 한꺼번에** 넣고 "개별사진"을 고르면 된다 (2027-01-01 사진 5장 성공). 한 장씩 여러 번 올리면 두 번째부터 Windows 창이 떠서 멈춘다.
 - **원본 보호:** 사용자가 결과 글을 직접 고친 뒤에는 `USER_EDITED_THE_POST`로 멈추고 `saved-by-user.json`에 남긴다. 덮어쓰지 않는다. `overwriteUserEdits`는 내가 만든 시험용 글에만 쓴다.
+- **사용자가 지금 고치고 있을 수 있다.** 2027-01-01에 사용자가 글을 고친 직후 저장이 돌 뻔했다. 사용자가 글을 고친다고 하면 그 글 저장을 바로 멈추고 `read-live.mjs`부터 돌린다.
+- **체험단 배너**는 사이트 주소를 그대로 쓰는 바깥 이미지(`internalResource: false`)다. 다시 저장해도 주소가 유지되는 것을 확인했다.
+- 영상 창의 `완료`는 `업로드 완료` 글자가 나온 뒤에 눌러야 먹는다.
 - 나란히 놓는 사진의 너비는 가로세로 비율로 나눠 높이를 맞춘다.
 - 장소 검색은 지역명을 붙이면 안 나올 수 있다. 가게명만 넣고 주소로 고른다.
 - 태그는 임시저장에 남지 않는다. 발행할 때 넣는다.

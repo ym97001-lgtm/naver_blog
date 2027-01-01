@@ -58,5 +58,6 @@ analysis/campaigns/*.xlsx
 drafts/
 scripts/draft/draft.config.json
 scripts/draft/research.config.json
+scripts/draft/live.config.json
 # Other bloggers' text read for comparison: only our own findings are published
 analysis/top-posts/
