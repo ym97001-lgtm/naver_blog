@@ -8,7 +8,7 @@
 임시저장 원본 (읽기만)
   → read-draft.mjs       원본 백업 + 사진
   → find-place.mjs       지도·주소·영업시간·역 거리
-  → research.mjs         같은 가게 글 5편 (사실만)   keywords.mjs 검색어 확인
+  → research.mjs         같은 가게 글 5편 (공감 많은 순, 사실만)   keywords.mjs 검색어 확인
   → blur_faces.py        detect → 눈으로 확인 → apply → upload-blurred.mjs
   → post.md              사진 순서·묶음 먼저, 그다음 글
   → build.py             네이버 글 형식으로 변환 + 검사
