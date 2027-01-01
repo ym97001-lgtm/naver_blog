@@ -175,12 +175,17 @@ def check_campaign(b, parts, plain):
     text = "".join(l for l in plain.split("\n") if not l.startswith("["))
     last_map = max((i for i, x in enumerate(blocks) if x["@ctype"] == "placesMap"), default=-1)
     words = c["keywords"] + ([c["ownKeyword"]] if c.get("ownKeyword") else [])
-    counts = {w: text.count(w) for w in words}
+    # Only real sentences count: a hashtag line or a list of keywords is stuffing, not writing (user, 2027-01-01)
+    said = [l for l in plain.split("\n") if l and not l.startswith("[") and "#" not in l]
+    counts = {w: sum(l.count(w) for l in said) for w in words}
+    crowded = [l for l in said if sum(w in l for w in c["keywords"]) > 1]
+    rows_kw = (not crowded and not any("#" in l for l in plain.split("\n")), "키워드를 한 줄에 몰거나 본문에 해시태그로 나열하지 않음", str(crowded) if crowded else "")
     rows = [
         (blocks[0].get("src") == c["banner"], "스폰서 배너가 본문 맨 위", "있음" if blocks[0].get("src") == c["banner"] else "없음"),
         ("제공받아" in plain, "제공받은 글이라는 문장", ""),
         (sum(w in title for w in c["keywords"]) >= c["titleTimes"], f"제목에 키워드 {c['titleTimes']}회", title),
-        (min(counts.values()) >= c["bodyTimes"], f"본문에 키워드마다 {c['bodyTimes']}회", str(counts)),
+        (min(counts.values()) >= c["bodyTimes"], f"본문 문장에 키워드마다 {c['bodyTimes']}회 (해시태그 빼고)", str(counts)),
+        rows_kw,
         (len(photos) >= c["minPhotos"], f"사진 {c['minPhotos']}장", f"{len(photos)}장"),
         (len(text.replace(" ", "")) >= c["minChars"], f"글자 {c['minChars']}자", f"공백 빼고 {len(text.replace(' ', ''))}자"),
         (0 <= last_map < len(blocks) * 0.3, "위쪽에 지도 (사용자 규칙)", f"{last_map + 1}/{len(blocks)}번째 블록"),
