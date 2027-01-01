@@ -32,6 +32,17 @@ async function search(page, q) {
   });
 }
 
+// Public like counts for all results in one request, so the posts people reacted to are read first. View counts are not public.
+async function byLikes(found) {
+  const id = (key) => key.replace("/", "_");
+  const q = found.map((f) => `BLOG[${id(f.key)}]`).join("|");
+  const r = await fetch("https://blog.like.naver.com/v1/search/contents?suppress_response_codes=true&q=" + encodeURIComponent(q), { headers: { Referer: "https://m.blog.naver.com/" } });
+  const contents = r.ok ? (await r.json().catch(() => ({}))).contents ?? [] : [];
+  if (!contents.length) { console.log("LIKES_UNAVAILABLE: search order is kept"); return found; }
+  const likes = Object.fromEntries(contents.map((c) => [c.contentsId, (c.reactions ?? []).reduce((sum, x) => sum + x.count, 0)]));
+  return found.map((f) => ({ ...f, likes: likes[id(f.key)] ?? 0 })).sort((a, b) => b.likes - a.likes);
+}
+
 // The influencer tab links to in.naver.com, which forwards to the blog post
 async function influencers(page, q, max) {
   await page.goto(`https://m.search.naver.com/search.naver?ssc=tab.m_influencer.chl&where=m_influencer&query=${encodeURIComponent(q)}`, { timeout: 30000 });
@@ -96,15 +107,16 @@ await Promise.all(pages.slice(0, 2).map(async (page, lane) => {
     let found = await (job.source === "influencer" ? influencers : search)(page, job.query, job.open ?? 5);
     if (found === "CAPTCHA") { console.log("CAPTCHA", job.query); return; }
     found = found.filter((f) => !f.key.startsWith(cfg.excludeBlogId + "/"));
+    if (job.source !== "influencer" && found.length) found = await byLikes(found);
     const posts = [];
     for (const [rank, f] of found.entries()) {
       if (posts.length >= (job.open ?? 5)) break;
       const p = await read(page, f.key);
       await sleep(700);
       if (!p || (job.must && !(p.title + JSON.stringify(p.outline)).replace(/\s/g, "").includes(job.must))) continue;
-      posts.push({ rank: rank + 1, key: f.key, ...p, influencer: f.influencer ?? null, home: job.visitors ? await home(page, f.key.split("/")[0]) : undefined });
+      posts.push({ rank: rank + 1, key: f.key, ...p, likes: f.likes ?? null, influencer: f.influencer ?? null, home: job.visitors ? await home(page, f.key.split("/")[0]) : undefined });
       await fs.writeFile(job.out, JSON.stringify({ query: job.query, found, posts }, null, 1), "utf8"); // keep what is read if the run is cut short
     }
-    console.log(job.query, "| found", found.length, "| read", posts.length);
+    console.log(job.query, "| found", found.length, "| read", posts.length, "| likes", found.slice(0, 5).map((f) => f.likes ?? "-").join(","));
   }
 }));
