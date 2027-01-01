@@ -37,6 +37,15 @@ description: 네이버 블로그 임시저장에 올려 둔 사진·영상·메�
 
 `docs/campaigns-log.md` 선정 목록에서 가게를 찾는다. 있으면 `docs/review-requirements.md`대로 조건을 읽어 `campaign.json`을 만들고, 글을 쓴 뒤 `MISS`가 없게 고친다. 그다음 말투를 다듬고 다시 검사한다. **마감일을 먼저 확인해 알린다.**
 
+**사이트마다 등록할 때 자동으로 검사하는 것이 다르다.** 글을 쓰기 전에 `docs/review-requirements.md`의 그 사이트 절(배너, 동영상, 글자 수)을 본다. 마감이 급해도 이것부터 맞춘다.
+
+## 발행된 글 고치기 (사용자가 그 글을 고치라고 했을 때만)
+
+1. `https://blog.naver.com/eenoeyh/postupdate?logNo=<번호>`를 열어 `getDocumentData()`를 `published-<번호>-<시각>.json`으로 백업한다.
+2. 백업본에서 바꿀 블록만 고친다. 사용자가 넣은 배너·링크·동영상·문장·제목은 그대로 둔다. `post.md`에서 통째로 다시 만들지 않는다.
+3. 넣기 직전에 지금 내용이 백업과 같은지 비교한다. 다르면 사용자가 그사이 고친 것이므로 다시 백업하고 그 위에서 고친다.
+4. 화면을 처음부터 끝까지 보고, 발행 설정(카테고리·공개 범위)이 그대로인지 확인한다.
+
 ## 1. 모으기
 
 `scripts/draft/draft.config.json`에 `{ "blogId": "eenoeyh", "logNo" 또는 "title", "outDir": ".../drafts/<날짜>_<가게명>/", "placeQuery": "<가게명>", "placeAddress": "<구 이름>" }`.
