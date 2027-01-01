@@ -10,9 +10,14 @@ const fs = await import("node:fs/promises");
 const BLOG_ID = "eenoeyh";
 const OUT_DIR = "C:/Users/USER/Desktop/blog/analysis/";
 const PHOTO_DIR = OUT_DIR + "photos/"; // git-ignored
-const SAMPLE_PHOTOS = 4; // per post: first, last and two spread in between. 0 = skip
+const SAMPLE_PHOTOS = 8; // per post, spread evenly from first to last. 0 = skip
 
-const task = await taskSpace(`${BLOG_ID} blog analysis`);
+const SPACE = `${BLOG_ID} blog analysis`;
+const entry = (await listTaskSpaces()).find((s) => s.name === SPACE);
+const task = !entry ? await createTaskSpace(SPACE)
+  : entry.ownership === "user" ? await claimTaskSpace(SPACE)
+  : entry.ownership === "agentDelegatedToUser" ? await takeOverTaskSpace(SPACE)
+  : await useTaskSpace(SPACE);
 const page = task.page("p1");
 console.log({ spaceId: task.spaceId });
 
@@ -53,7 +58,6 @@ function extract() {
   // Runs inside the page. Keeps the old fields (t, paras, n, text) so older
   // scripts still work, and adds formatting fields next to them.
   const layoutOf = (el) => (el.className.match(/se-l-[\w-]+/g) || []);
-  const seClasses = (el) => (el.className.match(/se-[\w-]+/g) || []).filter((c) => c !== "se-component");
   const colorOf = (s) => s && s !== "inherit" ? s.replace(/\s/g, "").toLowerCase() : null;
 
   function paraFormat(p) {
@@ -63,8 +67,8 @@ function extract() {
     for (const el of p.querySelectorAll("span, b, strong, i, em, u, s")) {
       const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").replace(/\u200b/g, "");
       for (const c of el.classList) {
-        if (c.startsWith("se-fs-")) fs.add(c.replace("se-fs-", ""));
-        if (c.startsWith("se-ff-")) ff.add(c.replace("se-ff-", ""));
+        if (/^se-fs-./.test(c)) fs.add(c.replace(/^se-fs-/, ""));
+        if (/^se-ff-./.test(c)) ff.add(c.replace(/^se-ff-/, ""));
       }
       const c = colorOf(el.style.color); if (c) color.add(c);
       const b = colorOf(el.style.backgroundColor); if (b) bg.add(b);
@@ -88,23 +92,40 @@ function extract() {
     return f;
   }
 
+  // Text runs that carry a highlight, color or bold, so the report can say WHAT is emphasized.
+  function marks(p) {
+    const out = [];
+    for (const span of p.querySelectorAll("span")) {
+      const text = span.textContent.replace(/\u200b/g, "").trim();
+      if (!text) continue;
+      const bg = colorOf(span.style.backgroundColor), color = colorOf(span.style.color), bold = !!span.querySelector("b, strong");
+      if (bg || color || bold) out.push({ text, ...(bg && { bg }), ...(color && { color }), ...(bold && { bold }) });
+    }
+    return out;
+  }
+
+  // A GIF is rendered as <video class="_gifmp4" data-gif-url>, a photo as <img> in a link with data-linkdata.
   function imgInfo(comp) {
-    const imgs = [...comp.querySelectorAll("img")].filter((i) => !/se-sticker/.test(i.className));
-    const urls = imgs.map((i) => i.getAttribute("data-lazy-src") || i.getAttribute("src") || "").filter((u) => /^https?:/.test(u));
-    const sizes = imgs.map((i) => {
-      const w = +(i.getAttribute("data-width") || i.naturalWidth || 0);
-      const h = +(i.getAttribute("data-height") || i.naturalHeight || 0);
-      return w && h ? [w, h] : null;
+    const items = [...comp.querySelectorAll(".se-module-image")].map((m) => {
+      const gif = m.querySelector("video._gifmp4, video[data-gif-url]");
+      const img = m.querySelector("img");
+      let d = {};
+      try { d = JSON.parse(m.querySelector("[data-linkdata]")?.getAttribute("data-linkdata") || "{}"); } catch { /* not JSON: fall back to the element */ }
+      const url = gif?.getAttribute("data-gif-url") || d.src || img?.getAttribute("data-lazy-src") || img?.getAttribute("src") || "";
+      const w = +(d.originalWidth || 0), h = +(d.originalHeight || 0);
+      return { url: url.replace(/\?type=.*$/, ""), size: w && h ? [w, h] : null, gif: !!gif || /\.gif/i.test(url) };
     });
     const cls = comp.className;
     const kind = /se-imageStrip/.test(cls) ? "strip"
-      : /se-imageGroup/.test(cls) ? (/slide/.test(cls) || comp.querySelector("[class*=slide]") ? "slide" : /collage/.test(cls) ? "collage" : "group")
-      : "single";
-    const caption = [...comp.querySelectorAll(".se-caption, .se-image-caption")].map((c) => c.innerText.trim()).filter(Boolean).join(" / ");
-    const link = comp.querySelector("a[href]:not([data-linktype=img])")?.getAttribute("href") || null;
-    const info = { t: "img", n: imgs.length || 1, kind, layout: layoutOf(comp), cls: seClasses(comp), urls, sizes };
+      : /se-l-slide/.test(cls) ? "slide"
+      : /se-l-collage/.test(cls) ? "collage"
+      : /se-imageGroup/.test(cls) ? "group" : "single";
+    const caption = [...comp.querySelectorAll(".se-caption")].map((c) => c.innerText.trim()).filter(Boolean).join(" / ");
+    const info = {
+      t: "img", n: items.length || 1, kind, layout: layoutOf(comp),
+      gifs: items.filter((i) => i.gif).length, urls: items.map((i) => i.url), sizes: items.map((i) => i.size),
+    };
     if (caption) info.caption = caption;
-    if (link && !/postfiles|blogfiles/.test(link)) info.link = link;
     return info;
   }
 
@@ -122,6 +143,7 @@ function extract() {
         t: "text",
         paras: ps.map((x) => x.innerText.replace(/\u200b/g, "").trim()),
         fmt: ps.map(paraFormat),
+        marks: ps.map(marks),
       });
     } else if (/se-quotation/.test(cls)) {
       const ps = [...comp.querySelectorAll(".se-text-paragraph")];
@@ -151,17 +173,17 @@ async function savePhotos(post) {
   if (!SAMPLE_PHOTOS) return;
   const urls = post.blocks.filter((b) => b.t === "img").flatMap((b) => b.urls || []);
   if (!urls.length) return;
-  const pick = [...new Set([0, Math.floor(urls.length / 3), Math.floor((urls.length * 2) / 3), urls.length - 1])]
-    .slice(0, SAMPLE_PHOTOS);
+  const n = Math.min(SAMPLE_PHOTOS, urls.length);
+  const pick = [...new Set(Array.from({ length: n }, (_, k) => Math.round((k * (urls.length - 1)) / Math.max(n - 1, 1))))];
   const dir = `${PHOTO_DIR}${post.logNo}/`;
   await fs.mkdir(dir, { recursive: true });
   for (const i of pick) {
-    // w773 = the mobile viewer size; pstatic serves images only with a Naver referer
-    const url = urls[i].replace(/\?type=\w+/, "") + "?type=w773";
+    // w800 = the mobile viewer size; pstatic serves images only with a Naver referer
+    const url = urls[i] + "?type=w800";
     try {
       const r = await fetch(url, { headers: { Referer: "https://m.blog.naver.com/" } });
       if (!r.ok) { console.log("photo fail", r.status, post.logNo, i); continue; }
-      const ext = /png/.test(r.headers.get("content-type") || "") ? "png" : "jpg";
+      const ext = ((r.headers.get("content-type") || "").match(/png|gif/) || ["jpg"])[0];
       await fs.writeFile(`${dir}${String(i + 1).padStart(2, "0")}.${ext}`, Buffer.from(await r.arrayBuffer()));
     } catch (e) {
       console.log("photo error", post.logNo, i, String(e).slice(0, 80));
@@ -173,7 +195,6 @@ const full = [];
 for (const p of list) {
   const url = `https://m.blog.naver.com/${BLOG_ID}/${p.logNo}`;
   await page.goto(url);
-  await page.waitForLoadState();
   try { await page.waitForSelector(".se-main-container", { state: "attached", timeout: 15000 }); } catch {}
   // lazy images get their real src only after scrolling
   await page.evaluate(async () => {

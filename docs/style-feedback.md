@@ -1,7 +1,3 @@
-# 스타일 피드백 (초안 수정 패턴)
+# 스타일 피드백
 
-`/post` 체크포인트 ①에서 사용자가 draft.md를 고치고 승인하면, 원본과 수정본의 차이를 1~2줄로 적는다. 5개 이상 쌓이면 `/analyze-style`가 `style-guide.md`에 반영하고 이 파일을 비운다.
-
-형식: `- YYYY-MM-DD <가게명>: <무엇을 어떻게 바꿨나> → <규칙 후보>`
-
-(아직 없음)
+수정 기록은 [edit-requests.md](edit-requests.md) 한 곳에 모은다 (2027-01-01). `/analyze-style`는 그 표의 `항상` 항목이 `style-guide.md`에 반영됐는지 확인한다.

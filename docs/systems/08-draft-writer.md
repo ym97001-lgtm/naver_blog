@@ -1,0 +1,53 @@
+# 시스템 8: 임시저장 글 완성 (`/finish-draft`)
+
+사용자가 휴대폰에서 네이버 임시저장에 사진·영상·메모를 올리면, 방문 흐름대로 정리하고 글을 써서 **새 임시저장 글**로 만든다. 절차는 `.claude/skills/finish-draft/SKILL.md`, 글 틀은 `docs/post-template-food.md`.
+
+## 흐름
+
+```
+임시저장 원본 (읽기만)
+  → read-draft.mjs       원본 백업 + 사진
+  → find-place.mjs       지도·주소·영업시간·역 거리
+  → research.mjs         같은 가게 글 5편 (사실만)   keywords.mjs 검색어 확인
+  → blur_faces.py        detect → 눈으로 확인 → apply → upload-blurred.mjs
+  → post.md              사진 순서·묶음 먼저, 그다음 글
+  → build.py             네이버 글 형식으로 변환 + 검사
+  → write-draft.mjs      새 임시저장 → 화면 캡처
+  → 사용자가 확인하고 "발행"
+```
+
+ego-browser 실행: `"$USERPROFILE/.local/share/ego/active_version_dir/ego-browser.exe" nodejs -e "await import('file:///C:/Users/user/Desktop/blog/scripts/draft/<파일>.mjs')"`. 네이버 로그인은 사용자가 그 창에서 직접 한다.
+
+## 파일 (`scripts/draft/`)
+
+| 파일 | 하는 일 | 설정 |
+|---|---|---|
+| `editor.mjs` | 편집기 열기, 작성 중 글 백업, 임시저장 목록·열기 (공용) | — |
+| `read-draft.mjs` | 원본 → `original.json`, `photos/`, `photos.json` | `draft.config.json`: `blogId`, `logNo` 또는 `title`, `outDir` |
+| `outline.py` | 글 구성 출력 | `<outDir>` |
+| `find-place.mjs` | `place.json` (지도 블록 + 가게 정보) | `placeQuery`(가게명만), `placeAddress` |
+| `research.mjs`, `top_posts.py` | 블로그·인플루언서 글 읽기, 수치 비교 | `research.config.json` |
+| `keywords.mjs` | 네이버 자동완성 | 명령 인자 |
+| `blur_faces.py` | 얼굴 찾기·가리기 | `uv run --script` |
+| `upload-blurred.mjs` | 가린 사진 올리기 → `blurred.json` | |
+| `build.py` | `post.md` → `result.json`, 빠진 사진·긴 줄·표시 검사 | `<outDir> [--check]` |
+| `write-draft.mjs` | 임시저장, `saved.json`, `check/` 화면 | |
+
+`drafts/`와 설정 파일은 git에 올리지 않는다.
+
+## 알아 둘 것
+
+- **편집기 문서 직접 다루기:** `window.SmartEditor._editors.blogpc001`의 `getDocumentData()` / `setDocumentData()`. 이미 올라간 사진은 다시 올리지 않고 순서와 묶음만 바꿀 수 있다.
+- **사진 업로드:** 파일 창은 한 번만 쓸 수 있다. `setFiles`에 **전부 한꺼번에** 넣고 "개별사진"을 고르면 된다 (2027-01-01 사진 5장 성공). 한 장씩 여러 번 올리면 두 번째부터 Windows 창이 떠서 멈춘다.
+- **원본 보호:** 사용자가 결과 글을 직접 고친 뒤에는 `USER_EDITED_THE_POST`로 멈추고 `saved-by-user.json`에 남긴다. 덮어쓰지 않는다. `overwriteUserEdits`는 내가 만든 시험용 글에만 쓴다.
+- 나란히 놓는 사진의 너비는 가로세로 비율로 나눠 높이를 맞춘다.
+- 장소 검색은 지역명을 붙이면 안 나올 수 있다. 가게명만 넣고 주소로 고른다.
+- 태그는 임시저장에 남지 않는다. 발행할 때 넣는다.
+- 얼굴 모델은 `models/face_detection_yunet_2023mar.onnx` (OpenCV Zoo, MIT). 음식·조명을 얼굴로 잡거나 옆얼굴을 놓치므로 눈으로 확인하는 단계를 빼지 않는다. 영상은 처리하지 못한다.
+- 하루 방문자 수는 `m.blog.naver.com/<아이디>`에 공개돼 있다.
+
+## 점검
+
+- `read-draft.mjs`의 `failed`가 0인지, `write-draft.mjs`가 `created` 또는 `updated`를 내는지.
+- `EDITOR_CHANGED_THE_BLOCKS`가 나오면 네이버 문서 형식이 바뀐 것이다. 발행된 글을 수정 화면에서 열어(저장하지 않는다) `getDocumentData()`와 비교한다.
+- `LOGIN_REQUIRED`, `WRONG_ACCOUNT`면 사용자에게 ego-browser에서 로그인해 달라고 한다.
