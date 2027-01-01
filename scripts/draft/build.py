@@ -184,7 +184,6 @@ def check_campaign(b, parts, plain):
         print("억지 키워드 문장 (사용자가 지우는 말투, 정보나 이유로 바꾼다):", forced)
     rows_kw = (not crowded and not any("#" in l for l in plain.split("\n")), "키워드를 한 줄에 몰거나 본문에 해시태그로 나열하지 않음", str(crowded) if crowded else "")
     rows = [
-        (blocks[0].get("src") == c["banner"], "스폰서 배너가 본문 맨 위", "있음" if blocks[0].get("src") == c["banner"] else "없음"),
         (sum(w in title for w in c["keywords"]) >= c["titleTimes"], f"제목에 키워드 {c['titleTimes']}회", title),
         (min(counts.values()) >= c["bodyTimes"], f"본문 문장에 키워드마다 {c['bodyTimes']}회 (해시태그 빼고)", str(counts)),
         rows_kw,
@@ -193,6 +192,12 @@ def check_campaign(b, parts, plain):
         (0 <= last_map < len(blocks) * 0.3, "위쪽에 지도 (사용자 규칙)", f"{last_map + 1}/{len(blocks)}번째 블록"),
         ("내돈내산" not in plain + parts.get("태그", ""), "내돈내산 표현 없음", ""),
     ]
+    if c.get("banner"):
+        there = blocks[0].get("src") == c["banner"]
+        rows.insert(0, (there, "스폰서 배너가 본문 맨 위", "있음" if there else "없음"))
+    else:
+        out_note = "협찬 표시: 이 캠페인은 배너 주소가 없다. 표시 방법을 사용자에게 확인한다"
+        rows.append((any(w in plain for w in ("협찬", "제공받")), out_note, ""))
     # what the shop wants said about it: [{"name": "브루잉 커피", "any": ["브루잉"]}], words that count as mentioning it
     for f in c.get("features", []):
         hit = [w for w in f["any"] if w in text]
