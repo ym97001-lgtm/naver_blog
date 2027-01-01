@@ -180,11 +180,16 @@ def check_campaign(b, parts, plain):
         (min(counts.values()) >= c["bodyTimes"], f"본문에 키워드마다 {c['bodyTimes']}회", str(counts)),
         (len(photos) >= c["minPhotos"], f"사진 {c['minPhotos']}장", f"{len(photos)}장"),
         (len(text.replace(" ", "")) >= c["minChars"], f"글자 {c['minChars']}자", f"공백 빼고 {len(text.replace(' ', ''))}자"),
-        (not c["mapAtBottom"] or last_map > len(blocks) * 0.8, "아래쪽에 지도", f"{last_map + 1}/{len(blocks)}번째 블록"),
-        (not c["video"] or any(u.startswith("영상") for u in b.used), "동영상 포함", ""),
+        (0 <= last_map < len(blocks) * 0.3, "위쪽에 지도 (사용자 규칙)", f"{last_map + 1}/{len(blocks)}번째 블록"),
         ("내돈내산" not in plain + parts.get("태그", ""), "내돈내산 표현 없음", ""),
     ]
-    return [f"{'OK  ' if ok else 'MISS'} {rule} {have}".rstrip() for ok, rule, have in rows]
+    out = [f"{'OK  ' if ok else 'MISS'} {rule} {have}".rstrip() for ok, rule, have in rows]
+    # the user's own style wins over these two; still reported, because the shop asked for them
+    if c["mapAtBottom"]:
+        out.append("OWN  업체는 아래쪽 지도를 원하지만 위쪽에 둔다")
+    if c["video"] and not any(u.startswith("영상") for u in b.used):
+        out.append("OWN  업체는 동영상을 원하지만 넣지 않는다")
+    return out
 
 
 def check(b, parts):

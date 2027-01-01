@@ -32,7 +32,7 @@ ego-browser 실행: `"$USERPROFILE/.local/share/ego/active_version_dir/ego-brows
 | `upload-blurred.mjs` | 가린 사진 올리기 → `blurred.json` | |
 | `build.py` | `post.md` → `result.json`, 빠진 사진·긴 줄·표시 검사 | `<outDir> [--check]` |
 | `read-live.mjs`, `edits.py` | 사용자가 네이버에서 직접 고친 부분 찾기 (임시저장·발행 글) | `live.config.json`: `blogId`, `dirs` |
-| `upload-video.mjs` | 영상 올리기 → `videos.json` (`[영상 n]`으로 배치) | `videoFile`, `videoTitle` |
+| `upload-video.mjs` | 영상 올리기 → `videos.json` (`[영상 n]`으로 배치). **사용자가 영상을 원할 때만** 쓴다 | `videoFile`, `videoTitle` |
 | `write-draft.mjs` | 임시저장, `saved.json`, `check/` 화면 | |
 
 `drafts/`와 설정 파일은 git에 올리지 않는다.
