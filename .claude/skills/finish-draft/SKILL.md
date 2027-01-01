@@ -52,6 +52,7 @@ description: 네이버 블로그 임시저장에 올려 둔 사진·영상·메�
 
 ## 3. 얼굴 가리기 (건너뛰지 않는다)
 
+0. **대표사진을 만든다** (`docs/post-template-food.md` 대표사진): `<outDir>/cover.json` 작성 → `uv run -q --script scripts/draft/cover.py <outDir>` → 눈으로 보고 2~4번 고친다 → `photos/00.jpg`를 `faces/blurred/`에 복사해 아래 올리기 단계에서 함께 올리고, 본문 첫 사진으로 쓴다.
 1. `uv run -q --script scripts/draft/blur_faces.py detect <outDir>/photos <outDir>/faces`
 2. `preview/`를 **눈으로 본다.** 음식·조명·표지판에 잡힌 칸은 `faces.json`에서 지우고, 놓친 얼굴(옆모습, 위에서 찍은 얼굴, 유리 너머)은 직접 넣는다. 도구만 믿지 않는다.
 3. `apply` → `blurred/`를 다시 보고 확인 → `upload-blurred.mjs`.
