@@ -28,6 +28,7 @@ ego-browser 실행: `"$USERPROFILE/.local/share/ego/active_version_dir/ego-brows
 | `find-place.mjs` | `place.json` (지도 블록 + 가게 정보) | `placeQuery`(가게명만), `placeAddress` |
 | `research.mjs`, `top_posts.py` | 블로그·인플루언서 글 읽기, 수치 비교 | `research.config.json` |
 | `keywords.mjs` | 네이버 자동완성 | 명령 인자 |
+| `cover.py` | 대표사진 만들기: 원본 음식을 오려 가게 테이블에 꽉 채움 (생성·색 보정 없음) | `uv run --script` |
 | `blur_faces.py` | 얼굴 찾기·가리기 | `uv run --script` |
 | `upload-blurred.mjs` | 가린 사진 올리기 → `blurred.json` | |
 | `build.py` | `post.md` → `result.json`, 빠진 사진·긴 줄·표시 검사 | `<outDir> [--check]` |
