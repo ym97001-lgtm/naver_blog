@@ -42,6 +42,9 @@ STICKERS = {"등장": 1, "오랜만": 2, "찰칵": 5, "짱맛있어": 6, "추천
 EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 # Praise words that add up to an advertisement when they pile up
 PRAISE = re.compile(r"완전|대박|최고|강추|왕추천|무조건|인생 ?맛집|찐맛집|미쳤|엄[~]*청|너무|정말|진짜")
+# The two blocks the user always writes the same way (15 published posts, fixed 2027-01-01)
+INFO_BLOCK = re.compile(r"^\{머리:📌 위치\}\n[^\n{\[]+\n(?:[^\n{\[]+\n)?\n\{머리:📌 영업시간\}\n(?:[^\n{\[]+\n)+\{주의:[^\n]+\}\n\n?\[지도\]\n\{교통:[^\n]+\}", re.M)
+MENU_BOX = re.compile(r"^(?:\[사진 [^\n]+\]|[^\n\[]+)\n\[인용구\]\n\{굵게:[^\n]+\}\n(?:[^\n\[]+\n)*\[/인용구\]", re.M)
 MARK = re.compile(r"\{(%s):([^{}]*)\}" % "|".join(STYLES))
 
 
@@ -183,6 +186,10 @@ def check_campaign(b, parts, plain):
         (0 <= last_map < len(blocks) * 0.3, "위쪽에 지도 (사용자 규칙)", f"{last_map + 1}/{len(blocks)}번째 블록"),
         ("내돈내산" not in plain + parts.get("태그", ""), "내돈내산 표현 없음", ""),
     ]
+    # what the shop wants said about it: [{"name": "브루잉 커피", "any": ["브루잉"]}], words that count as mentioning it
+    for f in c.get("features", []):
+        hit = [w for w in f["any"] if w in text]
+        rows.append((bool(hit), f"가게 특징: {f['name']}", ", ".join(hit)))
     out = [f"{'OK  ' if ok else 'MISS'} {rule} {have}".rstrip() for ok, rule, have in rows]
     # the user's own style wins over these two; still reported, because the shop asked for them
     if c["mapAtBottom"]:
@@ -209,7 +216,13 @@ def check(b, parts):
         errors.append("unclosed or unknown {mark:}")
     first = next((c for c in b.out if c.get("internalResource", True) and c["@ctype"] in ("image", "imageStrip", "video")), None)
     lines = [l for l in plain.split("\n") if l and not l.startswith("[")]
-    emoji = EMOJI.findall(parts["제목"] + plain)
+    emoji = EMOJI.findall(parts["제목"] + re.sub(r"(?m)^📌 (위치|영업시간)$", "", plain))
+    if not INFO_BLOCK.search(body):
+        errors.append("위치·영업시간 block is not in the user's fixed form (docs/post-template-food.md)")
+    if not MENU_BOX.search(body):
+        errors.append("주문한 메뉴 box is not in the user's fixed form (docs/post-template-food.md)")
+    if re.search(r"\{머리:(?!📌 (?:위치|영업시간)\})", body):
+        errors.append("large headings are only for 📌 위치 and 📌 영업시간")
     if emoji:
         errors.append(f"emoji are not used (2027-01-01 rule): {emoji}")
     praise = PRAISE.findall(plain)
