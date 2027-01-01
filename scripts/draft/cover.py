@@ -6,9 +6,13 @@
 
   uv run --script cover.py <draft dir>     reads <dir>/cover.json, writes <dir>/photos/00.jpg and <dir>/check/cover-cuts.jpg
 
-Nothing is generated and no colour is touched: every dish keeps its own pixels, only cut, scaled evenly, turned and overlapped.
-cover.json: { "size": [w, h], "table": {"photo", "quad": [4 points, clockwise from top left], "light": 0-1},
-  "pieces": [{"name", "photo", "shapes": [{"ellipse": [cx, cy, a, b]} | {"poly": [[x, y], ...]}], "refine": px, "scale", "angle", "at": [x, y]}] }
+Looks like photos lifted and pasted on an iPhone: no shadow, no filter, no colour change, nothing generated.
+Every dish keeps its own pixels, only cut, scaled evenly, turned and overlapped.
+cover.json: { "size": [w, h],
+  "base": {"photo", "scale", "at": [x, y] of its top left corner},   the best food photo, whole, with its own table
+  "extend": [{"photo", "quad": [4 points, clockwise from top left], "to": [x, y, w, h], "over": true}],   more bare table beyond the base, or over it
+  "pieces": [{"name", "photo", "shapes": [{"ellipse": [cx, cy, a, b]} | {"poly": [[x, y], ...]}], "refine": px,
+              "scale", "angle", "at": [x, y]} | {..., "on_base": true}] }
 Pieces are drawn in order, the last one on top; "at" is the centre of the cut-out on the canvas.
 """
 import json
@@ -17,7 +21,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageOps
 
 SS = 4  # masks are drawn at 4x and reduced, for smooth edges
 
@@ -54,36 +58,52 @@ def refine(img, mask, band):
     return cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8)), (0, 0), 0.8)
 
 
-def cut(d, p):
+def cut(d, p, base):
     img = load(d, p["photo"])
     mask = shape_mask(p["shapes"], *img.shape[:2])
     if p.get("refine"):
         mask = refine(img, mask, p["refine"])
     im = Image.fromarray(np.dstack([img, mask]))
-    im = im.crop(im.getchannel("A").getbbox())
-    im = im.resize((round(im.width * p["scale"]), round(im.height * p["scale"])), Image.LANCZOS)
+    box = im.getchannel("A").getbbox()
+    scale = base["scale"] if p.get("on_base") else p["scale"]
+    if p.get("on_base"):  # the base photo's own dish, lifted over its neighbours without moving it
+        p["at"] = [base["at"][k] + (box[k] + box[k + 2]) / 2 * scale for k in (0, 1)]
+    im = im.crop(box)
+    im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
     return im.rotate(p.get("angle", 0), Image.BICUBIC, expand=True)
+
+
+def table(d, c):
+    """The best food photo as it is, with more of the same table where the photo ends."""
+    w, h = c["size"]
+    b = c["base"]
+    photo = Image.fromarray(load(d, b["photo"]))
+    photo = photo.resize((round(photo.width * b["scale"]), round(photo.height * b["scale"])), Image.LANCZOS)
+    out = Image.new("RGB", (w, h))
+    def lay(e):
+        x, y, ew, eh = e["to"]
+        M = cv2.getPerspectiveTransform(np.float32(e["quad"]), np.float32([[0, 0], [ew, 0], [ew, eh], [0, eh]]))
+        out.paste(Image.fromarray(cv2.warpPerspective(load(d, e["photo"]), M, (ew, eh), flags=cv2.INTER_CUBIC)), (x, y))
+
+    under = [e for e in c.get("extend", []) if not e.get("over")]
+    for e in under:
+        lay(e)
+    out.paste(photo, tuple(b["at"]))
+    for e in c.get("extend", []):
+        if e.get("over"):  # bare table over something of the base photo that should not show twice
+            lay(e)
+    return out.convert("RGBA")
 
 
 def main(d):
     c = json.loads((d / "cover.json").read_text(encoding="utf-8"))
-    w, h = c["size"]
-    q = np.float32(c["table"]["quad"])
-    M = cv2.getPerspectiveTransform(q, np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
-    out = Image.fromarray(cv2.warpPerspective(load(d, c["table"]["photo"]), M, (w, h), flags=cv2.INTER_CUBIC))
-    out = out.point(lambda v: round(v * c["table"].get("light", 1))).convert("RGBA")  # only the table, to match the light of the food photos
+    out = table(d, c)
     cuts = []
     for p in c["pieces"]:
-        im = cut(d, p)
+        im = cut(d, p, c["base"])
         cuts.append(im)
-        x, y = round(p["at"][0] - im.width / 2), round(p["at"][1] - im.height / 2)
-        a = Image.new("L", (w, h), 0)
-        a.paste(im.getchannel("A"), (x + 5, y + 9))
-        shade = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-        shade.putalpha(a.filter(ImageFilter.GaussianBlur(9)).point(lambda v: round(v * 0.55)))
-        out.alpha_composite(shade)
-        layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        layer.paste(im, (x, y))
+        layer = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        layer.paste(im, (round(p["at"][0] - im.width / 2), round(p["at"][1] - im.height / 2)))
         out.alpha_composite(layer)
     out.convert("RGB").save(d / "photos" / "00.jpg", quality=95, subsampling=0)
     sheet = Image.new("RGB", (sum(i.width + 10 for i in cuts), max(i.height for i in cuts)), (255, 0, 255))
