@@ -37,6 +37,9 @@
 
 ### 강남맛집
 
+- **선정된 캠페인의 글 조건**은 로그인한 `/cp/?id=<id>`에만 다 보인다 (`캠페인 가이드입니다` 상자, `#bann_imgt` 스폰서 배너). 글 검토 절차는 [../review-requirements.md](../review-requirements.md).
+- Chrome 프로필 2개에 확장이 켜져 있으면 호출이 번갈아 가서 `Tab ... is not in Claude's tab group` 오류가 난다 (2027-01-01). 이동과 읽기를 `browser_batch` 하나로 묶고, 오류가 나면 같은 묶음을 한 번 더 보낸다.
+
 - 신청 목록: `/cp/?ca=2005&loca_prt=서울&local_1=전체&local_2=서울`
 - 캠페인 페이지 `/cp/?id=<id>`의 버튼 `.go_apply.apply_btn`: `신청하기`면 미신청, `신청내용 수정하기`면 신청함. **신청 여부는 이 버튼 글자로만 본다.** 페이지 HTML 전체에는 미신청이어도 `신청내용 수정하기` 글자가 숨어 있어, 전체 문자열 검사로는 신청했다고 잘못 나온다 (2026-12-17 확인).
 - 저장된 신청서 확인: `/theme/go/skin/board/cmp/apply_cont.php?w=u&wr_id=<id>`의 `#req_msg`·`#req_option` 값 (`w=u` 없으면 빈 양식). `#req_msg`는 `#req_msg_ck`를 켜야 보인다. 제출 순서: `#rq_update` 클릭 → 확인창의 마지막 보이는 `신청하기` 버튼.

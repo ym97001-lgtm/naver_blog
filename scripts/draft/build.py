@@ -1,7 +1,7 @@
 """Turn post.md into a SmartEditor document, reusing the photos already uploaded in the user's draft.
 
 Usage: python build.py <draft dir> [--check]
-Reads  original.json, photos.json, place.json (for [지도]), blurred.json (optional), post.md
+Reads  original.json, photos.json, place.json (for [지도]), blurred.json (optional), campaign.json (체험단 only), post.md
 Writes result.json (the document write-draft.mjs saves as a NEW temp-saved post)
 
 post.md:
@@ -11,6 +11,7 @@ post.md:
   # 본문            one line = one paragraph, blank line = blank paragraph
 Blocks (alone on a line):
   [사진 03.jpg]  [사진 04.jpg 05.jpg]  (2-3 photos = side by side)  [영상 1]
+  [배너] the campaign's own sponsor banner, first block of a 체험단 post (campaign.json)
   [지도] [구분선] [스티커 짱맛있어] (names: STICKERS) [인용구] ... [/인용구]
 Inline marks: {메뉴:..} blue  {주의:..} red  {교통:..} green  {예약:..} orange  {형광:..} yellow
   {굵게:..} bold  {크게:..} fs19 bold  {머리:..} fs24 bold  {작게:..} fs13
@@ -38,6 +39,9 @@ STYLES = {
 # 내돈내산 may be used only when the user paid: never in a 체험단 (sponsored) post.
 STICKER_PACK = "ogq_5e3bd7cbf8b23"
 STICKERS = {"등장": 1, "오랜만": 2, "찰칵": 5, "짱맛있어": 6, "추천": 7, "하트": 9, "따봉": 10, "포옹": 12, "부끄": 14, "내돈내산": 20}
+EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
+# Praise words that add up to an advertisement when they pile up
+PRAISE = re.compile(r"완전|대박|최고|강추|왕추천|무조건|인생 ?맛집|찐맛집|미쳤|엄[~]*청|너무|정말|진짜")
 MARK = re.compile(r"\{(%s):([^{}]*)\}" % "|".join(STYLES))
 
 
@@ -83,8 +87,11 @@ class Builder:
         blurred = self.load("blurred.json") if (self.dir / "blurred.json").exists() else {}
         self.images, self.videos = {}, []
         self.collect(self.original)
+        if (self.dir / "videos.json").exists():  # uploaded by upload-video.mjs, numbered after the draft's own
+            self.videos += self.load("videos.json")
         for name, component in blurred.items():
             self.images[name] = component
+        self.campaign = self.load("campaign.json") if (self.dir / "campaign.json").exists() else None
         self.used, self.out, self.text = [], [], []
 
     def collect(self, o):
@@ -124,6 +131,11 @@ class Builder:
             v.update(id=new_id(), align="center")
             self.used.append(f"영상 {arg}")
             return v
+        if kind == "배너":  # the site counts the review through this address: never re-upload the picture
+            return {"id": new_id(), "layout": "default", "align": "center", "src": self.campaign["banner"], "internalResource": False, "represent": False,
+                    "domain": "https://blogfiles.pstatic.net", "fileSize": 0, "width": 86, "widthPercentage": 0, "height": 35, "originalWidth": 86, "originalHeight": 35,
+                    "caption": None, "format": "normal", "displayFormat": "normal", "imageLoaded": False, "mediaTags": [], "contentMode": "normal",
+                    "origin": {"srcFrom": "", "@ctype": "imageOrigin"}, "ai": False, "@ctype": "image"}
         if kind == "지도":
             return {**self.load("place.json")["component"], "id": new_id()}
         if kind == "구분선":
@@ -136,7 +148,7 @@ class Builder:
         quote = None
         for line in text.strip("\n").split("\n"):
             line = line.rstrip()
-            m = re.fullmatch(r"\[(사진|영상|지도|구분선|스티커)(?: (.+))?\]", line)
+            m = re.fullmatch(r"\[(배너|사진|영상|지도|구분선|스티커)(?: (.+))?\]", line)
             if line == "[인용구]":
                 self.flush()
                 quote = []
@@ -151,6 +163,28 @@ class Builder:
             else:
                 self.text.append(line)
         self.flush()
+
+
+def check_campaign(b, parts, plain):
+    """What the 체험단 page asks of the post. Each line: met or not, rule, what the post has."""
+    c, title, blocks = b.campaign, parts["제목"].strip(), b.out
+    photos = {u for u in b.used if not u.startswith("영상")}
+    text = "".join(l for l in plain.split("\n") if not l.startswith("["))
+    last_map = max((i for i, x in enumerate(blocks) if x["@ctype"] == "placesMap"), default=-1)
+    words = c["keywords"] + ([c["ownKeyword"]] if c.get("ownKeyword") else [])
+    counts = {w: text.count(w) for w in words}
+    rows = [
+        (blocks[0].get("src") == c["banner"], "스폰서 배너가 본문 맨 위", "있음" if blocks[0].get("src") == c["banner"] else "없음"),
+        ("제공받아" in plain, "제공받은 글이라는 문장", ""),
+        (sum(w in title for w in c["keywords"]) >= c["titleTimes"], f"제목에 키워드 {c['titleTimes']}회", title),
+        (min(counts.values()) >= c["bodyTimes"], f"본문에 키워드마다 {c['bodyTimes']}회", str(counts)),
+        (len(photos) >= c["minPhotos"], f"사진 {c['minPhotos']}장", f"{len(photos)}장"),
+        (len(text.replace(" ", "")) >= c["minChars"], f"글자 {c['minChars']}자", f"공백 빼고 {len(text.replace(' ', ''))}자"),
+        (not c["mapAtBottom"] or last_map > len(blocks) * 0.8, "아래쪽에 지도", f"{last_map + 1}/{len(blocks)}번째 블록"),
+        (not c["video"] or any(u.startswith("영상") for u in b.used), "동영상 포함", ""),
+        ("내돈내산" not in plain + parts.get("태그", ""), "내돈내산 표현 없음", ""),
+    ]
+    return [f"{'OK  ' if ok else 'MISS'} {rule} {have}".rstrip() for ok, rule, have in rows]
 
 
 def check(b, parts):
@@ -168,20 +202,25 @@ def check(b, parts):
             errors.append(f"line over {MAX_LINE} chars ({len(l)}): {l}")
     if re.search(r"\{[^}\n]*$|\{(?!%s)" % "|".join(STYLES), body, re.M):
         errors.append("unclosed or unknown {mark:}")
-    first = next((c for c in b.out if c["@ctype"] in ("image", "imageStrip", "video")), None)
+    first = next((c for c in b.out if c.get("internalResource", True) and c["@ctype"] in ("image", "imageStrip", "video")), None)
     lines = [l for l in plain.split("\n") if l and not l.startswith("[")]
-    emoji = len(re.findall(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", plain))
-    notes.append(f"chars {sum(map(len, lines))}, lines {len(lines)}, photos used {len(b.used)}/{len(every)}, emoji {emoji}, ㅎㅎ {len(re.findall('ㅎㅎ+', plain))}, "
+    emoji = EMOJI.findall(parts["제목"] + plain)
+    if emoji:
+        errors.append(f"emoji are not used (2027-01-01 rule): {emoji}")
+    praise = PRAISE.findall(plain)
+    notes.append(f"chars {sum(map(len, lines))}, lines {len(lines)}, photos used {len(b.used)}/{len(every)}, praise words {len(praise)} {sorted(set(praise))}, stickers {sum(c['@ctype'] == 'sticker' for c in b.out)}, ㅎㅎ {len(re.findall('ㅎㅎ+', plain))}, "
                  f"되묻기 {len(re.findall(r'[~?]*[?]', plain))}, first picture {first and first['@ctype']}")
     run = 0
     for c in b.out:
-        run = run + 1 if c["@ctype"] in ("image", "imageStrip", "video") else 0
+        run = run + 1 if c.get("internalResource", True) and c["@ctype"] in ("image", "imageStrip", "video") else 0
         if run >= 3:
             notes.append("3 picture blocks in a row without text")
-    notes += [f"to confirm: {l}" for l in plain.split("\n") if "[확인 필요]" in l]
+    notes += [f"to confirm: {l}" for l in plain.split("\n") if "[확인 필요" in l]
     twice = {n for n in b.used if b.used.count(n) > 1}
     if twice:
         notes.append(f"used twice (fine only for the picture after the divider): {sorted(twice)}")
+    if b.campaign:
+        notes += ["체험단 조건 " + c_row for c_row in check_campaign(b, parts, plain)]
     return errors, notes
 
 
@@ -196,7 +235,7 @@ def main():
     if "--check" in sys.argv:
         return
     for c in b.out:  # the first food picture is the cover
-        if c["@ctype"] in ("image", "imageStrip"):
+        if c["@ctype"] in ("image", "imageStrip") and c.get("internalResource", True):
             (c if c["@ctype"] == "image" else c["images"][0])["represent"] = True
             break
     title = copy.deepcopy(next(c for c in b.original["document"]["components"] if c["@ctype"] == "documentTitle"))
