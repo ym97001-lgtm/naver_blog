@@ -178,8 +178,15 @@ def check_campaign(b, parts, plain):
     words = c["keywords"] + ([c["ownKeyword"]] if c.get("ownKeyword") else [])
     # Only real sentences count: a hashtag line or a list of keywords is stuffing, not writing (user, 2027-01-01)
     said = [l for l in plain.split("\n") if l and not l.startswith("[") and "#" not in l]
-    counts = {w: sum(l.count(w) for l in said) for w in words}
-    crowded = [l for l in said if sum(w in l for w in c["keywords"]) > 1]
+    # A keyword inside a longer one (옥수동중식 in 옥수동중식맛집) counts only where it stands alone
+    def hits(line):
+        found = {}
+        for w in sorted(set(words), key=len, reverse=True):
+            found[w] = line.count(w)
+            line = line.replace(w, "\0")
+        return found
+    counts = {w: sum(hits(l)[w] for l in said) for w in words}
+    crowded = [l for l in said if sum(hits(l)[w] > 0 for w in c["keywords"]) > 1]
     forced = [l for l in said if any(w in l for w in words) and re.search(r"검색해서|찾아서|찾으시면|찾으시는 분들은|참고", l)]
     if forced:
         print("억지 키워드 문장 (사용자가 지우는 말투, 정보나 이유로 바꾼다):", forced)
