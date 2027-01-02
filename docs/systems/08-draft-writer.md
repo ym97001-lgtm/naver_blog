@@ -34,7 +34,7 @@ ego-browser 실행: `"$USERPROFILE/.local/share/ego/active_version_dir/ego-brows
 | `video_gif.py` | 영상마다 장면표(`scan`) → 눈으로 구간 선택 → 움짤(`make`) → `photos/videoNN.gif` | `uv run --script`, `<outDir>/videos/` |
 | `read-videos.mjs` | **발행된** 글의 영상 내려받기 (읽기만) | `publishedLogNo`, `outDir` |
 | `upload-blurred.mjs` | 가린 사진과 영상 움짤 올리기 → `blurred.json` | |
-| `build.py` | `post.md` → `result.json`, 빠진 사진·긴 줄·표시 검사 | `<outDir> [--check]` |
+| `build.py` | `post.md` → `result.json`, 빠진 사진·긴 줄·표시 검사, `notes.json`(사진마다 보이는 것, 다른 블로그에서 추가한 사실) 검사와 `check/match.md` | `<outDir> [--check]` |
 | `read-live.mjs`, `published.mjs`, `edits.py` | 사용자가 네이버에서 직접 고친 부분 찾기 (임시저장 글은 에디터, 발행 글은 공개 페이지에서 읽음. 수정 화면은 열지 않는다) | `live.config.json`: `blogId`, `dirs` |
 | `upload-video.mjs` | 영상 올리기 → `videos.json` (`[영상 n]`으로 배치). **사용자가 영상을 원할 때만** 쓴다 | `videoFile`, `videoTitle` |
 | `write-draft.mjs` | 임시저장, `saved.json`, `check/` 화면 | |
