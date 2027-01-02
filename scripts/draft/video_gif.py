@@ -11,7 +11,9 @@ Put the original files in <draft dir>/videos/, then:
 
 NN is the number of the video in the draft ([영상 NN]), found by file size, then by play time.
 scan only suggests the sharpest and steadiest stretch. It cannot tell food from a wall: the choice is made by eye.
-Same shape as the GIFs in the user's published posts: about 3 s, 10 frames a second, whole picture, no speed-up.
+Same shape as the GIFs in the user's published posts: about 3 s, 10 frames a second, no speed-up.
+A 16:9 video becomes 4:3 (upright 9:16 becomes 3:4) by cutting the long side, never by stretching (user, 2027-01-02).
+"focus" in gifs.json says which part stays: 0 = top or left, 0.5 = middle, 1 = bottom or right.
 """
 import json
 import os
@@ -54,6 +56,15 @@ def read(path, start=0.0, seconds=None, side=640):
     if not out:
         raise SystemExit(f"cannot read {path}")
     return out
+
+
+def to_4_3(frames, focus):
+    h, w = frames[0][1].shape[:2]
+    if max(w, h) / min(w, h) < 1.6:  # 4:3 and squarer videos stay as they are
+        return frames
+    long = round(min(w, h) * 4 / 3)
+    at = round((max(w, h) - long) * min(1, max(0, focus)))
+    return [(t, f[:, at:at + long] if w > h else f[at:at + long]) for t, f in frames]
 
 
 def suggest(frames):
@@ -141,7 +152,7 @@ def cmd_scan(folder):
         frames = scanned[p.name]
         sheet(frames, src / "sheets" / f"{p.stem}.jpg", max(3, -(-len(frames) // 30)))
         number = numbers.get(p.name) or next(free)
-        plan.append({**old.get(p.name, {"start": suggest(frames), "seconds": SECONDS, "why": ""}), "file": p.name, "gif": f"video{number:02d}.gif"})
+        plan.append({**old.get(p.name, {"start": suggest(frames), "seconds": SECONDS, "focus": 0.5, "why": ""}), "file": p.name, "gif": f"video{number:02d}.gif"})
         note = "" if p.name in numbers or not videos else "  NOT MATCHED to a video of the draft: set gif by hand"
         print(f"{p.name}  {seconds[p.name]:.1f}s  -> {plan[-1]['gif']}  start {plan[-1]['start']}{note}")
     plan_file.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -170,7 +181,8 @@ def save(frames, out):
 
 def make_one(job):
     folder, g = job
-    frames = read(folder / "videos" / g["file"], g["start"], g["seconds"])
+    # read larger than the GIF: cutting to 4:3 takes a quarter of the long side
+    frames = to_4_3(read(folder / "videos" / g["file"], g["start"], g["seconds"], side=1000), g.get("focus", 0.5))
     out = folder / "photos" / g["gif"]
     size = save(frames, out)
     sheet(frames, folder / "videos" / "check" / f"{out.stem}.jpg", 3)
