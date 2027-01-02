@@ -212,6 +212,37 @@ def check_campaign(b, parts, plain):
     return out
 
 
+def check_notes(b, plain):
+    """notes.json: what each photo really shows, and what other blogs about the shop added (user, 2027-01-03).
+    { "photos": {"01.jpg": "what is in focus"},
+      "facts": [{"fact": "", "sources": ["blogId/logNo"], "line": "the sentence in the post"} or {..., "skip": "why not"}] }"""
+    if not (b.dir / "notes.json").exists():
+        return ["notes.json is missing: look at every photo and read other blogs about the shop first (skill 1)"]
+    n, errors = b.load("notes.json"), []
+    unseen = sorted({u for u in b.used if not u.startswith("영상") and not n.get("photos", {}).get(u)})
+    if unseen:
+        errors.append(f"photos placed without a note of what they show: {unseen}")
+    read = {p["key"] for p in b.load("blogs.json")["posts"]} if (b.dir / "blogs.json").exists() else set()
+    facts = n.get("facts", [])
+    if not read:
+        errors.append("blogs.json is missing or empty: run research.mjs for this shop")
+    for f in facts:
+        if not f.get("sources") or not set(f["sources"]) <= read | {"place", "photo"}:
+            errors.append(f"fact without a post that was read: {f['fact']}")
+        if not f.get("skip") and (not f.get("line") or f["line"] not in plain):
+            errors.append(f"fact is not in the post: {f['fact']}")
+    if read and not any(f.get("line") and set(f["sources"]) & read for f in facts):
+        errors.append("nothing from other blogs was added to the post")
+    # photo | what it shows | the text under it: read this side by side before saving
+    blocks, rows = re.split(r"(?m)^(\[사진 [^\n]+\])\n", plain), []
+    for head, text in zip(blocks[1::2], blocks[2::2]):
+        seen = " / ".join(f"{p}: {n.get('photos', {}).get(p, '')}" for p in head[4:-1].split())
+        rows.append(f"## {seen}\n{text.strip()}\n")
+    (b.dir / "check").mkdir(exist_ok=True)
+    (b.dir / "check" / "match.md").write_text("\n".join(rows), encoding="utf-8")
+    return errors
+
+
 def check(b, parts):
     """Hard errors stop the build; notes are printed for the self-check in the skill."""
     errors, notes = [], []
@@ -255,6 +286,7 @@ def check(b, parts):
         if run >= 3:
             notes.append("3 picture blocks in a row without text")
     notes += [f"to confirm: {l}" for l in plain.split("\n") if "[확인 필요" in l]
+    errors += check_notes(b, plain)
     twice = {n for n in b.used if b.used.count(n) > 1}
     if twice:
         notes.append(f"used twice (fine only for the picture after the divider): {sorted(twice)}")
