@@ -10,7 +10,8 @@ post.md:
   # 미사용 사진     optional, e.g. "26.gif 비슷한 움짤" per line: left out on purpose
   # 본문            one line = one paragraph, blank line = blank paragraph
 Blocks (alone on a line):
-  [사진 03.jpg]  [사진 04.jpg 05.jpg]  (2-3 photos = side by side)  [영상 1]
+  [사진 03.jpg]  [사진 04.jpg 05.jpg]  (2-3 photos = side by side)
+  [사진 video01.gif] the draft's 1st video as a GIF (video_gif.py). [영상 1] only where the campaign site requires a video
   [배너] the campaign's own sponsor banner, first block of a 체험단 post (campaign.json)
   [지도] [구분선] [스티커 짱맛있어] (names: STICKERS) [인용구] ... [/인용구]
 Inline marks: {메뉴:..} blue  {주의:..} red  {교통:..} green  {예약:..} orange  {형광:..} yellow
@@ -218,7 +219,15 @@ def check(b, parts):
     plain = MARK.sub(r"\2", body)
     skipped = [l.split()[0] if not l.startswith("영상") else " ".join(l.split()[:2]) for l in parts.get("미사용 사진", "").split("\n") if l.strip()]
     every = list(b.images) + [f"영상 {i + 1}" for i in range(len(b.videos))]
-    missing = [n for n in every if n not in b.used and n not in skipped]
+    # A video counts as handled when its GIF is placed (user, 2027-01-02: every attached video becomes a GIF)
+    as_gif = {f"영상 {i + 1}" for i in range(len(b.videos)) if f"video{i + 1:02d}.gif" in b.used}
+    missing = [n for n in every if n not in b.used and n not in skipped and n not in as_gif]
+    no_gif = [n for n in missing if n.startswith("영상")]
+    if no_gif:
+        errors.append(f"videos not turned into GIFs (video_gif.py): {no_gif}")
+        missing = [n for n in missing if n not in no_gif]
+    if any(n.startswith("영상") for n in b.used) and not (b.campaign or {}).get("video"):
+        errors.append("a video is placed but no campaign asks for one: use its GIF")
     if missing:
         errors.append(f"photos neither used nor listed under 미사용 사진: {missing}")
     for l in plain.split("\n"):
