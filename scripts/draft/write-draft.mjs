@@ -26,6 +26,11 @@ if (shape(live.document.components) !== shape(result.components)) {
   console.log("want", shape(result.components)); console.log("have", shape(live.document.components));
   throw new Error("EDITOR_CHANGED_THE_BLOCKS nothing saved");
 }
+// A loading cover can sit over the whole editor for a while and swallow the click
+await page.waitForFunction(() => {
+  const cover = document.getElementById("nbm-loading-overlay");
+  return !cover || getComputedStyle(cover).display === "none" || cover.getBoundingClientRect().height === 0;
+}, undefined, { timeout: 25000 });
 await page.click("css:button[class*=save_btn]");
 await sleep(3500);
 const after = await listTemp(page, cfg.blogId);
