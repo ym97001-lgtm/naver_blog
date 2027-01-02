@@ -1,17 +1,20 @@
-// Upload the blurred copies (faces/blurred/*) once, all together, and keep their image blocks in
-// blurred.json so that build.py uses them instead of the originals. Saves no post on Naver.
+// Upload the blurred copies (faces/blurred/*) and the GIFs made from videos (photos/videoNN.gif) once, all together,
+// and keep their image blocks in blurred.json so that build.py can place them. Saves no post on Naver.
+// A GIF that needed blurring is taken from faces/blurred/, never from photos/.
 // One file dialog per run: a second one opens the real Windows dialog and freezes the browser.
 const fs = await import("node:fs/promises");
 const { readConfig, openBlankEditor, getDocument, sleep } = await import("file:///C:/Users/user/Desktop/blog/scripts/draft/editor.mjs");
 const cfg = await readConfig();
 const dir = cfg.outDir + "faces/blurred/";
-const files = (await fs.readdir(dir)).filter((f) => /\.(jpe?g|png|gif)$/i.test(f)).sort();
+const blurred = (await fs.readdir(dir).catch(() => [])).filter((f) => /\.(jpe?g|png|gif)$/i.test(f));
+const gifs = (await fs.readdir(cfg.outDir + "photos").catch(() => [])).filter((f) => /^video\d+\.gif$/.test(f) && !blurred.includes(f));
+const files = [...blurred, ...gifs].sort();
 if (!files.length) throw new Error("NOTHING_TO_UPLOAD");
 const page = await openBlankEditor({ listTaskSpaces, createTaskSpace, claimTaskSpace, takeOverTaskSpace, useTaskSpace }, cfg);
 
 const waiting = page.waitForFileChooser({ timeout: 10000 });
 await page.click("css:.se-image-toolbar-button");
-await (await waiting).setFiles(files.map((f) => dir + f));
+await (await waiting).setFiles(files.map((f) => (gifs.includes(f) ? cfg.outDir + "photos/" : dir) + f));
 
 const images = async () => {
   const out = [];
